@@ -71,6 +71,18 @@ job can stay one. (Leon, 2026-11-23: "easy idea super fast, then build out the r
 4. **Its dials are named.** Sizes, speeds and timings sit together at the top of its script as named
    values, so the workbench can show them and keep a person's tuning.
 5. **It runs in the browser only** (must 8, which a single page meets by itself).
+6. **The note button is always there** (Leon, 2026-12-01: "on every page in bloob haus everywhere"):
+   kinds idea / something broke, point at something, optional email, sent to the post office
+   (`https://post-office.bloob.haus/api/feedback`) with the page's context (the visualizer and its
+   version, what is open, theme, screen). It stays visible when the page's other tools are put away.
+7. **A way back to the shelf**: a quiet link to all visualizers (`../`), hidden when another app
+   holds the page.
+8. **Quiet by default**: the page is the drawing. Tools for writing and the dials stay put away until
+   the visitor opens them with one button, unless writing *is* the drawing (the compass: click a word to
+   change it).
+
+Today each page carries its own copy of the note button and the link; one shared piece both load is the
+next step (the one tool belt, cloud `DECISIONS.md` D5).
 
 What it may skip, until it climbs: a pure `parse` and `render` (must 3), working without script
 (must 4), and a closed view (must 5). At rung 0 the page is its own host, so it fetches its data

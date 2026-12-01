@@ -430,11 +430,15 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   function setState(t) { $("state").textContent = t; }
   let saveTimer = 0;
   function changed() {
+    // Held by a room: tell it at once (the room waits before saving), so a note from someone else
+    // can never land between this change and the room hearing of it. A note held back while typing
+    // is dropped: the room merges both and sends the result.
+    if (noteHome === "host") { pendingHostMd = null; try { if (hostOrigin) parent.postMessage({ type: "bloob-note-changed", md: toMarkdown(), rev: hostRev }, hostOrigin); } catch (_) {}
+      clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (!$("note").classList.contains("open") || document.activeElement !== $("md")) $("md").value = toMarkdown(); }, 300); return; }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       const md = toMarkdown();
       if (!$("note").classList.contains("open") || document.activeElement !== $("md")) $("md").value = md;
-      if (noteHome === "host") { try { if (hostOrigin) parent.postMessage({ type: "bloob-note-changed", md: toMarkdown(), rev: hostRev }, hostOrigin); } catch (_) {} return; }
       if (noteHome === "link") { setState("This compass came from a link. Copy the text file to keep your changes."); return; }
       try { localStorage.setItem(NOTE_KEY, JSON.stringify({ md, at: new Date().toISOString() })); setState("Saved in this browser."); }
       catch (_) { setState("This browser would not keep it. Copy the text file to keep your changes."); }

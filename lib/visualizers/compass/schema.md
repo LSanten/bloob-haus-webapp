@@ -62,7 +62,10 @@ Currently:
 **Held by a room** (`bloob.haus/viz/<code>`, cloud `docs/DECISIONS.md` D6): the room is the host
 above. A `bloob-note` that arrives while the visitor is typing waits until they pause for 1.2 s or
 leave the field, and the open point stays open. `{type: 'bloob-mode', mode: 'view'}` makes the page
-read-only (no writing, no adding, no dragging); `mode: 'edit'` turns it back. When the page is not
+read-only (no writing, no adding, no dragging); `mode: 'edit'` turns it back. The room also sends a version number with each note (`{type: 'bloob-note', md, rev}`) and
+`{type: 'bloob-rev', rev}` when it saved exactly what the page sent; every change the page sends back
+carries the version it started from (`{type: 'bloob-note-changed', md, rev}`), so the room merges it
+against the right one. When the page is not
 held, a "Make your own" button opens `/viz/new?v=compass`.
 
 ## Writing on it

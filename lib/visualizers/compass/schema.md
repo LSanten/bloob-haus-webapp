@@ -45,8 +45,8 @@ Currently:
   the selection in the same marks.
 - `## Heading` inside a point: a role. An optional `*one line in stars*` right under it says what
   the role is about.
-- `Aim:` how many people the role hopes for: `2`, `2 to 3`, `at least 4`, `any number`. Empty places
-  show as "open" until the lower number is reached; "+ Add your name" disappears at the upper one.
+- `Aim:` how many people the role hopes for: `2`, `2 to 3`, `at least 4`, `any number`. A hope, never a
+  limit: empty places show as "open" until the lower number is reached, and anyone can always add a name.
 - `Currently:` and a list of names: who holds the role. `- (add yourself)` means nobody yet.
 - `points:` in the top block: where each point sits, in degrees clockwise from north. Points without
   a number take north, east, south and west, then the widest gap. Dragging a point writes its number,

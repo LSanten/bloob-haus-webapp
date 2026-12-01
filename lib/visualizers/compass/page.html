@@ -702,9 +702,11 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
       });
       c.append(nm, x); slots.append(c);
     });
-    const min = r.aim ? r.aim[0] : 0, max = r.aim ? r.aim[1] : null;
+    // "Aim" is a hope, never a limit: dashed "open" spots invite people until the role has as many as it
+    // hopes for, and anyone can always add their name.
+    const min = r.aim ? r.aim[0] : 0;
     for (let k = r.people.length; k < min; k++) { const o = document.createElement("span"); o.className = "open-slot"; o.textContent = "open"; slots.append(o); }
-    if (max == null || r.people.length < max) {
+    {
       const add = document.createElement("button"); add.type = "button"; add.className = "add-me"; add.textContent = "+ Add your name";
       add.addEventListener("click", () => {
         const inp = document.createElement("input"); inp.className = "name-in"; inp.value = myName(); inp.placeholder = "Your name"; inp.setAttribute("aria-label", "Your name for " + r.name);
@@ -721,7 +723,6 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
       });
       slots.append(add);
     }
-    if (r.aim) { const c = document.createElement("span"); c.className = "count"; c.textContent = r.people.length + " of " + aimText(r.aim); slots.append(c); }
   }
 
   // ---- small things ------------------------------------------------------------------------------------

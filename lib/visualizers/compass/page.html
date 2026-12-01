@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compass · Bloob Haus visualizers</title>
+<meta name="description" content="A shared page for a group: its intentions, roles to sign up for and rhythms, laid out as the points of a compass and written on in place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and practical, a group's shared page, not a dashboard
+   IDEA: a paper compass. Its points are the sections; the chosen point's paper unfolds below and is written on in place
+   PICTURE: the rose with its brass needle, the paper beneath it
+   COLOUR and TYPE: fog paper, ink, one brass accent; Newsreader for names, Inter for text
+   LAYOUT: one column; the note (the text file) slides in from the side; the tool belt sits in the corner */
+:root {
+  --bg: #e8edeb; --paper: #fbfcfb; --ink: #1f2a27; --muted: #5f6e69; --line: #cdd7d2;
+  --brass: #a06f1f; --brass-soft: #f0e5d0; --slot: #93a39d; --glow: rgba(160, 111, 31, 0.18);
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121816; --paper: #1a2220; --ink: #e2eae6; --muted: #97a7a1; --line: #2c3834;
+    --brass: #d8a755; --brass-soft: #372c1a; --slot: #6d7f78; --glow: rgba(216, 167, 85, 0.2);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121816; --paper: #1a2220; --ink: #e2eae6; --muted: #97a7a1; --line: #2c3834;
+  --brass: #d8a755; --brass-soft: #372c1a; --slot: #6d7f78; --glow: rgba(216, 167, 85, 0.2);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15.5px; line-height: 1.6; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; border-radius: 6px; }
+
+.crumb { max-width: 880px; margin: 14px auto 0; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; }
+.crumb a { color: inherit; }
+.bar { max-width: 880px; margin: 6px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 8px; }
+.bar h1 { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; margin: 0; flex: 1 1 260px; min-width: 0; line-height: 1.2; text-wrap: balance; }
+.bar h1:focus { outline: none; box-shadow: 0 2px 0 var(--brass); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.state { font-size: 0.8rem; color: var(--muted); }
+.pill { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pill:hover { border-color: var(--slot); }
+.pill.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.linkish { border: none; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; cursor: pointer; font-size: inherit; }
+
+.stage { max-width: 880px; margin: 8px auto 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rose-wrap { position: relative; width: 100%; }
+.rose { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); display: block; }
+.rose .disc { fill: var(--paper); stroke: var(--line); }
+.rose .ring { fill: none; stroke: var(--line); }
+.rose .tick { stroke: var(--line); }
+.rose .tick.major { stroke: var(--slot); }
+.rose .star { fill: var(--bg); stroke: var(--line); }
+.rose .needle { fill: var(--brass); }
+.rose .needle-tail { fill: var(--slot); }
+.rose .hub { fill: var(--paper); stroke: var(--brass); stroke-width: 2; }
+.rose .spoke { stroke: var(--line); stroke-dasharray: 2 4; }
+.point { position: absolute; border: none; background: none; cursor: pointer; padding: 4px 6px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; line-height: 1.25; color: var(--muted); transition: color 200ms ease; touch-action: none; user-select: none; -webkit-user-select: none; }
+.point .dir { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; }
+.point .nm { font-family: var(--font-display); font-size: 1.08rem; text-align: center; text-wrap: balance; }
+.point:hover, .point[aria-current="true"] { color: var(--ink); }
+.point[aria-current="true"] .nm { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.point.dragging { cursor: grabbing; color: var(--ink); z-index: 5; }
+.add-point { margin-top: 2px; font-size: 0.82rem; color: var(--muted); background: none; border: 1px dashed var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.add-point:hover { color: var(--ink); border-color: var(--slot); }
+
+.paper { width: 100%; max-width: 720px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 28px clamp(18px, 4vw, 40px) 32px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 0 var(--line), 0 18px 40px -30px rgba(0,0,0,0.35); transform-origin: 50% 0; }
+.paper.unfold { animation: unfold 420ms cubic-bezier(.2,.7,.2,1); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-10px) scaleY(0.97); } to { opacity: 1; transform: none; } }
+.paper h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.7rem; margin: 0; line-height: 1.2; }
+.paper [contenteditable]:focus { outline: none; background: var(--glow); border-radius: 4px; }
+.blocks { display: flex; flex-direction: column; gap: 8px; }
+.blocks p, .blocks h3, .blocks li { margin: 0; max-width: 66ch; min-height: 1.6em; }
+.blocks h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.18rem; margin-top: 8px; }
+.blocks ul { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 4px; }
+[data-empty="true"]::before { content: attr(data-ph); color: var(--slot); pointer-events: none; }
+.roles { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.role { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.role-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.role h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; margin: 0; }
+.role .sub { color: var(--muted); font-size: 0.9rem; }
+.add-role { align-self: flex-start; font-size: 0.82rem; color: var(--muted); background: none; border: 1px dashed var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.slots { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+.slots .label { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 6px 4px 12px; background: var(--brass-soft); color: var(--ink); font-size: 0.9rem; }
+.chip.fresh { animation: grow 360ms cubic-bezier(.2,.8,.3,1.2); box-shadow: 0 0 0 4px var(--glow); }
+@keyframes grow { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.chip button { border: none; background: none; cursor: pointer; color: var(--muted); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
+.chip button:hover { color: var(--ink); background: var(--paper); }
+.open-slot { border: 1px dashed var(--slot); color: var(--slot); border-radius: 999px; padding: 4px 14px; font-size: 0.85rem; }
+.add-me { border: 1px solid var(--brass); color: var(--brass); background: none; border-radius: 999px; padding: 4px 14px; cursor: pointer; font-size: 0.88rem; }
+.add-me:hover { background: var(--brass-soft); }
+.name-in { font: inherit; font-size: 0.88rem; border: 1px solid var(--brass); border-radius: 999px; padding: 4px 12px; width: 11rem; background: var(--paper); color: var(--ink); }
+.count { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.core-line { max-width: 720px; width: 100%; margin: 14px 0 0; font-size: 0.85rem; color: var(--muted); text-align: center; text-wrap: balance; }
+
+.note { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 94vw); background: var(--paper); border-left: 1px solid var(--line); padding: calc(env(safe-area-inset-top, 0px) + 18px) max(18px, env(safe-area-inset-right, 0px)) 18px 20px; display: flex; flex-direction: column; gap: 10px; transform: translateX(102%); transition: transform 320ms cubic-bezier(.2,.7,.2,1); z-index: 30; visibility: hidden; }
+.note.open { transform: none; visibility: visible; }
+.note header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.note h4 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; }
+.note textarea { flex: 1; margin: 0; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.55; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px; resize: none; }
+.hint { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+.belt { position: fixed; right: max(18px, calc(env(safe-area-inset-right, 0px) + 18px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 25; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.belt-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 24px -16px rgba(0,0,0,0.5); color: var(--brass); }
+.belt-panel { width: min(320px, calc(100vw - 36px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transform-origin: bottom right; animation: popin 220ms ease; }
+@keyframes popin { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.tb-head { margin: 0; font-weight: 600; font-size: 0.95rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.seg button { border: none; background: none; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.86rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.tb-form { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
+.tb-kinds { display: flex; gap: 14px; font-size: 0.86rem; }
+.tb-form textarea, .tb-form input[type="email"] { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); color: var(--ink); }
+.tb-form textarea { min-height: 84px; resize: vertical; }
+.ctx { display: flex; flex-wrap: wrap; gap: 4px; }
+.ctx span { font-family: var(--font-mono); font-size: 0.68rem; background: var(--bg); border-radius: 6px; padding: 2px 6px; color: var(--muted); }
+.pick-outline { position: fixed; z-index: 60; pointer-events: none; border: 2px solid var(--brass); border-radius: 8px; box-shadow: 0 0 0 4px var(--glow); }
+.pick-hint { position: fixed; z-index: 61; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14px); transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: 0.86rem; pointer-events: none; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 8px 10px 8px 16px; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; z-index: 40; max-width: calc(100vw - 120px); }
+.toast button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: 0.82rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="bloob-compass-page">
+<p class="crumb"><a href="../">Bloob Haus visualizers</a><span class="state" id="state">An example. Your changes are kept in this browser.</span></p>
+
+<div class="bar">
+  <h1 id="title" contenteditable="true" spellcheck="true"></h1>
+  <div class="tools">
+    <button class="pill" id="startBlank" type="button">Start a blank one</button>
+  </div>
+</div>
+
+<main class="stage">
+  <div class="rose-wrap" id="roseWrap">
+    <svg class="rose" id="rose" viewBox="-150 -150 300 300" aria-hidden="true"></svg>
+  </div>
+  <button class="add-point" id="addPoint" type="button">+ add a point</button>
+  <article class="paper" id="paper"></article>
+  <p class="core-line">The core of this page is just a simple text file, so you can always grab it and make your own visualization of it. <button class="linkish" id="noteBtn" type="button" aria-expanded="false" aria-controls="note">See the text file</button></p>
+</main>
+
+<aside class="note" id="note" aria-label="The text file">
+  <header><h4>The text file</h4><div class="tools"><button class="pill" id="copyNote" type="button">Copy</button><button class="pill" id="useNote" type="button">Use what is written here</button><button class="pill" id="closeNote" type="button">Close</button></div></header>
+  <p class="hint">Everything on this compass lives in this plain text, and it changes as you edit. Copy it and keep it wherever you like, or paste a compass here and press "Use what is written here".</p>
+  <textarea id="md" spellcheck="false" aria-label="The compass as text"></textarea>
+</aside>
+
+<div class="belt">
+  <div class="belt-panel" id="beltPanel" hidden>
+    <p class="tb-head">Your settings</p>
+    <div class="seg" role="group" aria-label="Day or night" id="sky">
+      <button type="button" data-sky="auto" aria-pressed="true">auto</button>
+      <button type="button" data-sky="day" aria-pressed="false">day</button>
+      <button type="button" data-sky="night" aria-pressed="false">night</button>
+    </div>
+    <p class="hint">Kept in this browser only.</p>
+    <form id="fbForm" class="tb-form">
+      <p class="tb-head">Send a note</p>
+      <div class="tb-kinds" role="radiogroup" aria-label="What kind of note">
+        <label><input type="radio" name="kind" value="idea" checked> An idea</label>
+        <label><input type="radio" name="kind" value="bug"> Something broke</label>
+      </div>
+      <textarea id="fbText" name="text" rows="3" maxlength="3800" required aria-label="Your note" placeholder="What would you change, or what did you notice?"></textarea>
+      <button type="button" class="pill" id="fbPoint">Point at something on the page</button>
+      <p class="hint" id="fbPicked" hidden>Pointing at <span></span> <button type="button" class="linkish" id="fbUnpick" aria-label="Stop pointing">&times;</button></p>
+      <input type="email" id="fbEmail" name="email" maxlength="200" aria-label="Your email (optional)" placeholder="Your email, if you'd like an answer">
+      <div>
+        <p class="hint" style="margin-bottom:4px">Sent with it, so it can be replayed:</p>
+        <div class="ctx" id="ctx"></div>
+      </div>
+      <button type="submit" class="pill primary">Send</button>
+      <p class="hint" id="fbStatus" aria-live="polite"></p>
+    </form>
+  </div>
+  <button class="belt-btn" id="beltBtn" type="button" aria-expanded="false" aria-controls="beltPanel" aria-label="Your settings, and send a note">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+  </button>
+</div>
+
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script type="text/markdown" id="example">
+---
+bloob-shape: compass
+title: Our Collective Compass
+points:
+  Why we gather: 0
+  Roles: 90
+  Rhythms: 180
+  Next gathering: 270
+---
+
+# Why we gather
+
+This compass holds what our group is for, who is holding what, and how often we meet. It is a living page: anyone with the link can change it.
+
+# Roles
+
+Roles are fluid. Step into what you feel called to, and say so when your capacity shifts.
+
+## Caretakers
+
+*Logistics and care*
+
+Caretakers hold the container: the venue, the rhythm, and a warm welcome for new people.
+
+- Find and book the space.
+- Send a reminder two days before.
+
+Aim: 2 to 3
+
+Currently:
+- (add yourself)
+
+## Hosts
+
+*Teaching and leading*
+
+Hosts plan and lead one gathering, usually in pairs.
+
+Aim: at least 2
+
+Currently:
+- (add yourself)
+
+## Helpers
+
+*Anything that needs a hand*
+
+Setting up, cleaning up, taking photos.
+
+Aim: any number
+
+Currently:
+- (add yourself)
+
+## Guides
+
+*Advice when you want it*
+
+The people who started this, still around as sounding boards.
+
+Currently:
+- Ada
+- Sam
+
+# Rhythms
+
+We meet about once a month, for three hours: a part to learn and a part to simply be together.
+
+### Who do we need for a gathering?
+
+- One caretaker.
+- Two hosts.
+
+# Next gathering
+
+- Reflect and set intentions.
+- Sign up for roles.
+- Choose the next date.
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const VERSION = "compass 0.1 (rung 0)";
+  const NOTE_KEY = "bloob-compass:note", NAME_KEY = "bloob-compass:name", SKY_KEY = "bh-sky";
+  const FEEDBACK_URL = "https://post-office.bloob.haus/api/feedback";
+  const EXAMPLE_MD = $("example").textContent.trim() + "\n";
+  const BLANK_MD = "---\nbloob-shape: compass\ntitle: A new compass\n---\n\n# Why we gather\n\n\n# Roles\n\n## A role\n\nCurrently:\n- (add yourself)\n\n# Rhythms\n\n\n# Next gathering\n\n";
+
+  // ---- reading a compass note ---------------------------------------------------------------------
+  // A compass note is plain markdown: # headings are the points, ## headings inside a point are roles
+  // with "Currently:" and a list of names, "Aim: 2 to 3" says how many a role hopes for.
+  function parseAim(t) {
+    t = String(t || "").trim().toLowerCase();
+    let m;
+    if ((m = t.match(/^(\d+)\s*(?:to|-|–)\s*(\d+)$/))) return [+m[1], +m[2]];
+    if ((m = t.match(/^at least\s+(\d+)$/))) return [+m[1], null];
+    if (/^any( number)?$/.test(t)) return [0, null];
+    if ((m = t.match(/^(\d+)$/))) return [+m[1], +m[1]];
+    return null;
+  }
+  function parseBlocks(lines) {
+    const blocks = []; let para = [];
+    const flush = () => { if (para.length) { blocks.push({ t: "p", x: para.join(" ") }); para = []; } };
+    for (const raw of lines) {
+      const l = raw.trim();
+      if (!l) { flush(); continue; }
+      let m;
+      if ((m = l.match(/^[-*]\s+(.*)$/))) { flush(); blocks.push({ t: "li", x: m[1] }); }
+      else if ((m = l.match(/^#{3,6}\s+(.*)$/))) { flush(); blocks.push({ t: "h", x: m[1] }); }
+      else para.push(l);
+    }
+    flush();
+    return blocks;
+  }
+  function parseRole(name, lines) {
+    const r = { name, sub: "", aim: null, people: [], blocks: [] };
+    const body = []; let inList = false;
+    for (const raw of lines) {
+      const l = raw.trim(); let m;
+      if (inList) {
+        if ((m = l.match(/^[-*]\s+(.*)$/))) { if (!/^\(add yourself\)$/i.test(m[1].trim())) r.people.push(m[1].trim()); continue; }
+        if (!l) continue;
+        inList = false;
+      }
+      if (/^currently:?$/i.test(l)) { inList = true; continue; }
+      if ((m = l.match(/^aim:\s*(.*)$/i))) { r.aim = parseAim(m[1]); continue; }
+      if (!r.sub && !body.some((b) => b.trim()) && (m = l.match(/^\*([^*].*)\*$/))) { r.sub = m[1]; continue; }
+      body.push(raw);
+    }
+    r.blocks = parseBlocks(body);
+    return r;
+  }
+  function parseNote(md) {
+    md = String(md || "").replace(/\r\n?/g, "\n");
+    let title = "", points = {}, body = md;
+    const fm = md.match(/^---\n([\s\S]*?)\n---\n?/);
+    if (fm) {
+      body = md.slice(fm[0].length);
+      let inPoints = false;
+      for (const line of fm[1].split("\n")) {
+        let m;
+        if ((m = line.match(/^title:\s*(.*)$/))) { title = m[1].trim().replace(/^["']|["']$/g, ""); inPoints = false; }
+        else if (/^points:\s*$/.test(line)) inPoints = true;
+        else if (inPoints && (m = line.match(/^\s+(.+?):\s*(-?\d+(?:\.\d+)?)\s*$/))) points[m[1].trim()] = +m[2];
+        else if (/^\S/.test(line)) inPoints = false;
+      }
+    }
+    const sections = []; let sec = null, role = null, buf = [];
+    const close = () => {
+      if (role) { sec.roles.push(parseRole(role, buf)); role = null; }
+      else if (sec) sec.blocks = parseBlocks(buf);
+      buf = [];
+    };
+    for (const line of body.split("\n")) {
+      let m;
+      if ((m = line.match(/^#\s+(.*)$/))) { close(); sec = { name: m[1].trim(), blocks: [], roles: [] }; sections.push(sec); continue; }
+      if (sec && (m = line.match(/^##\s+(.*)$/))) { close(); role = m[1].trim(); continue; }
+      if (!sec && line.trim()) { sec = { name: title || "Intro", blocks: [], roles: [] }; sections.push(sec); }
+      buf.push(line);
+    }
+    close();
+    if (!sections.length) sections.push({ name: "Intro", blocks: [{ t: "p", x: "" }], roles: [] });
+    const defaults = [0, 90, 180, 270];
+    sections.forEach((s, i) => {
+      if (!s.blocks.length && !s.roles.length) s.blocks.push({ t: "p", x: "" });
+      s.angle = s.name in points ? ((points[s.name] % 360) + 360) % 360 : (i < 4 ? defaults[i] : null);
+    });
+    sections.forEach((s) => { if (s.angle == null) s.angle = gapAngle(sections.filter((o) => o.angle != null)); });
+    return { title: title || "A compass", sections };
+  }
+  function gapAngle(list) {
+    const angs = list.map((s) => s.angle).sort((a, b) => a - b);
+    if (!angs.length) return 0;
+    let best = -1, at = 45;
+    angs.forEach((a, k) => { const nxt = k + 1 < angs.length ? angs[k + 1] : angs[0] + 360; if (nxt - a > best) { best = nxt - a; at = (a + (nxt - a) / 2) % 360; } });
+    return (Math.round(at / 5) * 5) % 360;
+  }
+
+  // ---- writing it back ----------------------------------------------------------------------------
+  function aimText(aim) {
+    if (!aim) return "";
+    const [a, b] = aim;
+    if (b == null) return a > 0 ? "at least " + a : "any number";
+    return a === b ? String(a) : a + " to " + b;
+  }
+  function blocksMd(blocks) {
+    const out = [];
+    blocks.forEach((b, i) => {
+      if (b.t === "li") { out.push("- " + b.x); if (!blocks[i + 1] || blocks[i + 1].t !== "li") out.push(""); }
+      else if (b.t === "h") out.push("### " + b.x, "");
+      else if (b.x.trim()) out.push(b.x, "");
+    });
+    return out;
+  }
+  function toMarkdown() {
+    const out = ["---", "bloob-shape: compass", "title: " + doc.title, "points:"];
+    doc.sections.forEach((s) => out.push("  " + s.name + ": " + s.angle));
+    out.push("---", "");
+    doc.sections.forEach((s) => {
+      out.push("# " + s.name, "", ...blocksMd(s.blocks));
+      s.roles.forEach((r) => {
+        out.push("## " + r.name, "");
+        if (r.sub) out.push("*" + r.sub + "*", "");
+        out.push(...blocksMd(r.blocks));
+        if (r.aim) out.push("Aim: " + aimText(r.aim), "");
+        out.push("Currently:");
+        if (r.people.length) r.people.forEach((p) => out.push("- " + p)); else out.push("- (add yourself)");
+        out.push("");
+      });
+    });
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\n+$/, "\n");
+  }
+
+  // ---- where the note lives: this browser, a link, or a host page --------------------------------------
+  let doc, current = 0, noteHome = "browser", hostOrigin = null;
+  function loadStart() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTE_KEY) || "null");
+      if (saved && typeof saved.md === "string") { setState("Your own compass, kept in this browser."); return saved.md; }
+    } catch (_) {}
+    return EXAMPLE_MD;
+  }
+  function setState(t) { $("state").textContent = t; }
+  let saveTimer = 0;
+  function changed() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const md = toMarkdown();
+      if (!$("note").classList.contains("open") || document.activeElement !== $("md")) $("md").value = md;
+      if (noteHome === "host") { try { if (hostOrigin) parent.postMessage({ type: "bloob-note-changed", md: toMarkdown() }, hostOrigin); } catch (_) {} return; }
+      if (noteHome === "link") { setState("This compass came from a link. Copy the text file to keep your changes."); return; }
+      try { localStorage.setItem(NOTE_KEY, JSON.stringify({ md, at: new Date().toISOString() })); setState("Saved in this browser."); }
+      catch (_) { setState("This browser would not keep it. Copy the text file to keep your changes."); }
+    }, 300);
+  }
+  function plant(md, unfold) {
+    doc = parseNote(md);
+    current = Math.min(current, doc.sections.length - 1);
+    $("title").textContent = doc.title;
+    drawRose(); layoutPoints(); drawPaper(unfold);
+    $("md").value = toMarkdown();
+  }
+
+  // ---- the rose -----------------------------------------------------------------------------------------
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  let needle, spokes, needleAngle = null, raf = 0, geo = null;
+  const DIR16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  const dirOf = (ang) => DIR16[Math.round((((ang % 360) + 360) % 360) / 22.5) % 16];
+  function updateSpokes() {
+    spokes.textContent = "";
+    doc.sections.forEach((s) => { const a = (s.angle * Math.PI) / 180; spokes.append(el("line", { class: "spoke", x1: 0, y1: 0, x2: Math.sin(a) * 116, y2: -Math.cos(a) * 116 })); });
+  }
+  function drawRose() {
+    const svg = $("rose");
+    svg.textContent = "";
+    svg.append(el("circle", { class: "disc", r: 140 }), el("circle", { class: "ring", r: 116 }));
+    for (let d = 0; d < 360; d += 5) {
+      const major = d % 45 === 0, r1 = major ? 126 : 133, a = (d * Math.PI) / 180;
+      svg.append(el("line", { class: "tick" + (major ? " major" : ""), x1: Math.sin(a) * r1, y1: -Math.cos(a) * r1, x2: Math.sin(a) * 140, y2: -Math.cos(a) * 140 }));
+    }
+    spokes = el("g", {}); svg.append(spokes); updateSpokes();
+    svg.append(el("polygon", { class: "star", points: "0,-96 10,-10 96,0 10,10 0,96 -10,10 -96,0 -10,-10" }));
+    needle = el("g", {});
+    needle.append(el("polygon", { class: "needle", points: "0,-108 8,0 -8,0" }), el("polygon", { class: "needle-tail", points: "0,40 8,0 -8,0" }));
+    svg.append(needle, el("circle", { class: "hub", r: 7 }));
+    setNeedle(doc.sections[current].angle, true);
+  }
+  function setNeedle(target, instant) {
+    if (needleAngle == null) needleAngle = target;
+    const delta = (((target - needleAngle) % 360) + 540) % 360 - 180, from = needleAngle, to = needleAngle + delta;
+    cancelAnimationFrame(raf);
+    if (instant || reduced) { needleAngle = to; needle.setAttribute("transform", "rotate(" + to + ")"); return; }
+    const t0 = performance.now(), dur = 900;
+    const ease = (t) => 1 - Math.pow(1 - t, 3) + Math.sin(t * Math.PI) * 0.04 * (1 - t);
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      needleAngle = from + (to - from) * ease(t);
+      needle.setAttribute("transform", "rotate(" + needleAngle + ")");
+      if (t < 1) raf = requestAnimationFrame(step); else needleAngle = to;
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function layoutPoints() {
+    const wrap = $("roseWrap"), W = wrap.clientWidth, size = Math.max(150, Math.min(300, W - 220)), top = 52;
+    $("rose").style.width = size + "px"; $("rose").style.height = size + "px";
+    wrap.style.height = size + top * 2 + "px";
+    geo = { W, size, cx: W / 2, cy: top + size / 2, R: size / 2 + 12 };
+    wrap.querySelectorAll(".point").forEach((b) => b.remove());
+    doc.sections.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "point"; b.title = "Drag to move it around the compass";
+      b.setAttribute("aria-current", i === current ? "true" : "false");
+      const dir = document.createElement("span"); dir.className = "dir";
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = s.name;
+      b.append(dir, nm);
+      placePoint(b, s.angle);
+      dragPoint(b, i);
+      wrap.append(b);
+    });
+  }
+  function placePoint(b, angle) {
+    const { W, size, cx, cy, R } = geo, a = (angle * Math.PI) / 180, sx = Math.sin(a), cy2 = Math.cos(a);
+    b.querySelector(".dir").textContent = dirOf(angle);
+    b.style.left = cx + sx * R + "px"; b.style.top = cy - cy2 * R + "px";
+    const side = (W - size) / 2 - 18, nm = b.querySelector(".nm");
+    if (Math.abs(sx) < 0.35) { b.style.transform = "translate(-50%," + (cy2 > 0 ? "-100%" : "0") + ")"; b.style.maxWidth = "14rem"; b.style.alignItems = "center"; nm.style.textAlign = "center"; }
+    else { b.style.transform = sx > 0 ? "translate(0,-50%)" : "translate(-100%,-50%)"; b.style.maxWidth = Math.max(70, side) + "px"; b.style.alignItems = sx > 0 ? "flex-start" : "flex-end"; nm.style.textAlign = sx > 0 ? "left" : "right"; }
+  }
+  function dragPoint(b, i) {
+    let start = null, moved = false;
+    b.addEventListener("pointerdown", (e) => { start = { x: e.clientX, y: e.clientY }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+    b.addEventListener("pointermove", (e) => {
+      if (!start) return;
+      if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) return;
+      moved = true; b.classList.add("dragging");
+      const r = $("roseWrap").getBoundingClientRect(), dx = e.clientX - (r.left + geo.cx), dy = e.clientY - (r.top + geo.cy);
+      const ang = (Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 5) * 5) % 360;
+      doc.sections[i].angle = ang;
+      placePoint(b, ang); updateSpokes();
+      if (i === current) setNeedle(ang, true);
+    });
+    b.addEventListener("pointerup", () => {
+      if (!start) return;
+      start = null; b.classList.remove("dragging");
+      if (moved) { changed(); say(doc.sections[i].name + " moved to " + dirOf(doc.sections[i].angle)); } else go(i);
+    });
+    b.addEventListener("pointercancel", () => { start = null; b.classList.remove("dragging"); });
+    b.addEventListener("click", (e) => { if (e.detail === 0) go(i); });
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const s = doc.sections[i]; s.angle = (s.angle + (e.key === "ArrowRight" ? 5 : 355)) % 360;
+      placePoint(b, s.angle); updateSpokes(); if (i === current) setNeedle(s.angle, true); changed();
+    });
+  }
+  function go(i) {
+    if (i === current) return;
+    current = i;
+    setNeedle(doc.sections[i].angle);
+    layoutPoints(); drawPaper(true);
+  }
+
+  // ---- the paper: writing in place ------------------------------------------------------------------
+  function caretOffset(node) {
+    const sel = getSelection(); if (!sel.rangeCount) return 0;
+    const r = sel.getRangeAt(0), pre = r.cloneRange();
+    pre.selectNodeContents(node); pre.setEnd(r.startContainer, r.startOffset);
+    return pre.toString().length;
+  }
+  function placeCaret(node, off) {
+    node.focus();
+    const sel = getSelection(), r = document.createRange(), t = node.firstChild;
+    if (t && t.nodeType === 3) r.setStart(t, Math.min(off, t.length)); else r.setStart(node, 0);
+    r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+  }
+  function editable(tag, text, ph) {
+    const n = document.createElement(tag);
+    n.contentEditable = "true"; n.spellcheck = true; n.textContent = text;
+    if (ph) { n.dataset.ph = ph; n.dataset.empty = text ? "false" : "true"; }
+    n.addEventListener("paste", (e) => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\n+/g, " ")); });
+    return n;
+  }
+  function renderBlocks(host, blocks) {
+    host.textContent = "";
+    let ul = null;
+    const nodes = [];
+    blocks.forEach((b, i) => {
+      const tag = b.t === "li" ? "li" : b.t === "h" ? "h3" : "p";
+      const n = editable(tag, b.x, b.t === "li" ? "List item" : "Write here, or type - for a list");
+      n.dataset.i = i;
+      if (b.t === "li") { if (!ul) { ul = document.createElement("ul"); host.append(ul); } ul.append(n); }
+      else { ul = null; host.append(n); }
+      nodes.push(n);
+    });
+    const again = (i, off) => { renderBlocks(host, blocks); const n = host.querySelector('[data-i="' + i + '"]'); if (n) placeCaret(n, off); };
+    nodes.forEach((n) => {
+      const i = +n.dataset.i, b = blocks[i];
+      n.addEventListener("input", () => {
+        b.x = n.textContent; n.dataset.empty = b.x ? "false" : "true";
+        if (b.t === "p" && /^[-*] /.test(b.x)) { b.t = "li"; b.x = b.x.slice(2); again(i, b.x.length); }
+        else if (b.t === "p" && /^#{1,3} /.test(b.x)) { b.t = "h"; b.x = b.x.replace(/^#{1,3} /, ""); again(i, b.x.length); }
+        changed();
+      });
+      n.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          const off = caretOffset(n);
+          if (b.t === "li" && !b.x) { b.t = "p"; again(i, 0); changed(); return; }
+          const after = b.x.slice(off); b.x = b.x.slice(0, off);
+          blocks.splice(i + 1, 0, { t: b.t === "h" ? "p" : b.t, x: after });
+          again(i + 1, 0); changed();
+        } else if (e.key === "Backspace" && caretOffset(n) === 0 && getSelection().isCollapsed) {
+          if (b.t !== "p") { e.preventDefault(); b.t = "p"; again(i, 0); changed(); }
+          else if (i > 0) { e.preventDefault(); const prev = blocks[i - 1], pos = prev.x.length; prev.x += b.x; blocks.splice(i, 1); again(i - 1, pos); changed(); }
+        }
+      });
+    });
+  }
+  function drawPaper(unfold) {
+    const s = doc.sections[current], paper = $("paper");
+    paper.textContent = "";
+    const h = editable("h2", s.name, "Name this point");
+    h.addEventListener("input", () => { s.name = h.textContent.replace(/\s+/g, " ").trim(); h.dataset.empty = s.name ? "false" : "true"; layoutPoints(); changed(); });
+    h.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); h.blur(); } });
+    paper.append(h);
+    const blocks = document.createElement("div"); blocks.className = "blocks";
+    if (!s.blocks.length) s.blocks.push({ t: "p", x: "" });
+    renderBlocks(blocks, s.blocks);
+    paper.append(blocks);
+    const wrap = document.createElement("div"); wrap.className = "roles";
+    s.roles.forEach((r) => wrap.append(drawRole(s, r)));
+    const add = document.createElement("button"); add.type = "button"; add.className = "add-role"; add.textContent = "+ add a role people can sign up for";
+    add.addEventListener("click", () => { s.roles.push({ name: "A new role", sub: "", aim: null, people: [], blocks: [{ t: "p", x: "" }] }); drawPaper(false); changed(); });
+    wrap.append(add);
+    paper.append(wrap);
+    if (unfold && !reduced) { paper.classList.remove("unfold"); void paper.offsetWidth; paper.classList.add("unfold"); }
+  }
+  function drawRole(s, r) {
+    const box = document.createElement("section"); box.className = "role";
+    const head = document.createElement("div"); head.className = "role-head";
+    const h = editable("h3", r.name, "Name this role");
+    h.addEventListener("input", () => { r.name = h.textContent.replace(/\s+/g, " ").trim(); h.dataset.empty = r.name ? "false" : "true"; changed(); });
+    h.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); h.blur(); } });
+    const sub = editable("span", r.sub || "", "a short line"); sub.className = "sub";
+    sub.addEventListener("input", () => { r.sub = sub.textContent.replace(/\s+/g, " ").trim(); sub.dataset.empty = r.sub ? "false" : "true"; changed(); });
+    head.append(h, sub); box.append(head);
+    const blocks = document.createElement("div"); blocks.className = "blocks";
+    if (!r.blocks.length) r.blocks.push({ t: "p", x: "" });
+    renderBlocks(blocks, r.blocks); box.append(blocks);
+    const slots = document.createElement("div"); slots.className = "slots";
+    box.append(slots); drawSlots(r, slots);
+    return box;
+  }
+  function myName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (_) { return ""; } }
+  function drawSlots(r, slots, fresh) {
+    slots.textContent = "";
+    const lab = document.createElement("span"); lab.className = "label"; lab.textContent = "Currently"; slots.append(lab);
+    r.people.forEach((p, idx) => {
+      const c = document.createElement("span"); c.className = "chip" + (fresh === idx ? " fresh" : "");
+      const nm = document.createElement("span"); nm.textContent = p;
+      const x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "Remove " + p);
+      x.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      x.addEventListener("click", () => {
+        const gone = r.people.splice(idx, 1)[0];
+        drawSlots(r, slots); changed();
+        toast("Removed " + gone + " from " + r.name, () => { r.people.splice(idx, 0, gone); drawSlots(r, slots, idx); changed(); });
+      });
+      c.append(nm, x); slots.append(c);
+    });
+    const min = r.aim ? r.aim[0] : 0, max = r.aim ? r.aim[1] : null;
+    for (let k = r.people.length; k < min; k++) { const o = document.createElement("span"); o.className = "open-slot"; o.textContent = "open"; slots.append(o); }
+    if (max == null || r.people.length < max) {
+      const add = document.createElement("button"); add.type = "button"; add.className = "add-me"; add.textContent = "+ Add your name";
+      add.addEventListener("click", () => {
+        const inp = document.createElement("input"); inp.className = "name-in"; inp.value = myName(); inp.placeholder = "Your name"; inp.setAttribute("aria-label", "Your name for " + r.name);
+        add.replaceWith(inp); inp.focus(); inp.select();
+        let done = false;
+        const finish = (keep) => {
+          if (done) return; done = true;
+          const v = inp.value.replace(/\s+/g, " ").trim();
+          if (keep && v) { try { localStorage.setItem(NAME_KEY, v); } catch (_) {} r.people.push(v); drawSlots(r, slots, r.people.length - 1); changed(); say(v + " signed up for " + r.name); }
+          else drawSlots(r, slots);
+        };
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); finish(true); } if (e.key === "Escape") finish(false); });
+        inp.addEventListener("blur", () => finish(true));
+      });
+      slots.append(add);
+    }
+    if (r.aim) { const c = document.createElement("span"); c.className = "count"; c.textContent = r.people.length + " of " + aimText(r.aim); slots.append(c); }
+  }
+
+  // ---- small things ------------------------------------------------------------------------------------
+  let toastEl = null, toastTimer = 0;
+  function toast(msg, undo) {
+    if (toastEl) toastEl.remove(); clearTimeout(toastTimer);
+    toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status");
+    const s = document.createElement("span"); s.textContent = msg; toastEl.append(s);
+    if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; b.addEventListener("click", () => { undo(); toastEl.remove(); toastEl = null; }); toastEl.append(b); }
+    document.body.append(toastEl);
+    toastTimer = setTimeout(() => { if (toastEl) { toastEl.remove(); toastEl = null; } }, 5000);
+  }
+  function say(msg) { $("live").textContent = ""; setTimeout(() => ($("live").textContent = msg), 50); }
+
+  $("title").addEventListener("input", () => { doc.title = $("title").textContent.replace(/\s+/g, " ").trim() || "A compass"; changed(); });
+  $("title").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("title").blur(); } });
+  $("addPoint").addEventListener("click", () => {
+    doc.sections.push({ name: "New point", angle: gapAngle(doc.sections), blocks: [{ t: "p", x: "" }], roles: [] });
+    drawRose(); current = doc.sections.length - 2; go(doc.sections.length - 1); changed();
+    const h = $("paper").querySelector("h2"); if (h) { h.focus(); getSelection().selectAllChildren(h); }
+  });
+  $("startBlank").addEventListener("click", () => {
+    const keep = toMarkdown();
+    current = 0; plant(BLANK_MD, true); changed();
+    toast("Started a blank compass", () => { current = 0; plant(keep, true); changed(); });
+  });
+
+  const noteOpen = (o) => { $("note").classList.toggle("open", o); $("noteBtn").setAttribute("aria-expanded", String(o)); if (o) { $("md").value = toMarkdown(); $("md").focus(); } };
+  $("noteBtn").addEventListener("click", () => noteOpen(!$("note").classList.contains("open")));
+  $("closeNote").addEventListener("click", () => noteOpen(false));
+  $("copyNote").addEventListener("click", () => {
+    const ta = $("md"), fallback = () => { ta.focus(); ta.select(); $("copyNote").textContent = "Selected"; };
+    try { navigator.clipboard.writeText(ta.value).then(() => ($("copyNote").textContent = "Copied"), fallback); } catch (_) { fallback(); }
+  });
+  $("useNote").addEventListener("click", () => { const keep = toMarkdown(); current = 0; plant($("md").value, true); changed(); toast("The compass now shows what is written in the text file", () => { current = 0; plant(keep, true); changed(); }); });
+
+  // ---- the tool belt: day and night, and a note to Bloob Haus with its context -------------------------
+  let picked = null, pointing = false;
+  function context() {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const items = ["visualizer: " + VERSION, "note: " + noteHome, "open: " + (doc.sections[current] ? doc.sections[current].name : ""), "points: " + doc.sections.length, "theme: " + (dark ? "night" : "day"), "screen: " + innerWidth + "x" + innerHeight];
+    if (picked) items.push("pointed at: " + picked);
+    return items;
+  }
+  function drawCtx() { const c = $("ctx"); c.textContent = ""; context().forEach((t) => { const s = document.createElement("span"); s.textContent = t; c.append(s); }); }
+  const belt = (open) => { $("beltPanel").hidden = !open; $("beltBtn").setAttribute("aria-expanded", String(open)); if (open) drawCtx(); };
+  $("beltBtn").addEventListener("click", (e) => { e.stopPropagation(); belt($("beltPanel").hidden); });
+  $("beltPanel").addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", () => { if (!pointing) belt(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pointing) { belt(false); noteOpen(false); } });
+  function applySky(v) {
+    $("sky").querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.sky === v)));
+    if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v === "night" ? "dark" : "light";
+  }
+  try { const sv = localStorage.getItem(SKY_KEY); if (sv === "day" || sv === "night") applySky(sv); } catch (_) {}
+  $("sky").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { applySky(b.dataset.sky); try { localStorage.setItem(SKY_KEY, b.dataset.sky); } catch (_) {} drawCtx(); }));
+  const describe = (node) => { const t = (node.innerText || node.getAttribute("aria-label") || node.localName).trim().replace(/\s+/g, " "); return t.length > 60 ? t.slice(0, 59) + "…" : t; };
+  const showPicked = () => { $("fbPicked").hidden = !picked; if (picked) $("fbPicked").querySelector("span").textContent = "“" + picked + "”"; drawCtx(); };
+  $("fbPoint").addEventListener("click", () => {
+    pointing = true; $("beltPanel").hidden = true;
+    const outline = document.createElement("div"); outline.className = "pick-outline";
+    const hint = document.createElement("div"); hint.className = "pick-hint"; hint.textContent = "Click what your note is about. Esc to stop.";
+    document.body.append(outline, hint);
+    const target = (e) => { const n = document.elementFromPoint(e.clientX, e.clientY); return n && !n.closest(".belt, .pick-hint, .pick-outline") ? n : null; };
+    const move = (e) => { const n = target(e); outline.hidden = !n; if (!n) return; const r = n.getBoundingClientRect(); Object.assign(outline.style, { top: r.top - 3 + "px", left: r.left - 3 + "px", width: r.width + 6 + "px", height: r.height + 6 + "px" }); };
+    const finish = (n) => {
+      removeEventListener("pointermove", move, true); removeEventListener("click", click, true); removeEventListener("keydown", key, true);
+      outline.remove(); hint.remove();
+      if (n) picked = describe(n);
+      setTimeout(() => { pointing = false; belt(true); showPicked(); $("fbText").focus(); }, 0);
+    };
+    const click = (e) => { e.preventDefault(); e.stopImmediatePropagation(); finish(target(e)); };
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); } };
+    addEventListener("pointermove", move, true); addEventListener("click", click, true); addEventListener("keydown", key, true);
+  });
+  $("fbUnpick").addEventListener("click", () => { picked = null; showPicked(); });
+  $("fbForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("fbText").value.trim(); if (!text) return;
+    const kind = ($("fbForm").querySelector('input[name="kind"]:checked') || {}).value || "idea";
+    const now = new Date().toISOString();
+    const body = { kind, text, route: String(location.href).slice(0, 300), log: context().map((label) => ({ t: now, kind: label.startsWith("pointed at") ? "picked" : "context", label: label.slice(0, 120) })) };
+    const email = $("fbEmail").value.trim(); if (email) body.email = email;
+    $("fbStatus").textContent = "Sending…";
+    fetch(FEEDBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "include" })
+      .then((r) => { if (!r.ok) throw new Error(r.status === 429 ? "Too many notes for now. Try again in a while." : "That did not go through. Try again in a moment."); return r.json().catch(() => ({})); })
+      .then((res) => { $("fbForm").reset(); picked = null; showPicked(); $("fbStatus").textContent = res && res.signed ? "Sent, from your account. Thank you." : "Sent. Thank you."; })
+      .catch((err) => { $("fbStatus").textContent = err.message || "That did not go through."; });
+  });
+
+  // ---- start: the note named in the address, a host page's note, or this browser's -------------------
+  plant(loadStart(), false);
+  addEventListener("resize", () => layoutPoints());
+  function rawLink(u) {
+    const gh = u.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+    if (gh) return "https://raw.githubusercontent.com/" + gh[1] + "/" + gh[2] + "/" + gh[3];
+    return u;
+  }
+  const linked = new URLSearchParams(location.search).get('note');
+  if (linked) {
+    fetch(rawLink(linked)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+      .then((md) => { noteHome = "link"; current = 0; plant(md, true); setState("This compass came from a link. Copy the text file to keep your changes."); })
+      .catch(() => toast("That note could not be read from its link, so this shows the example."));
+  }
+  addEventListener("message", (e) => {
+    const d = e.data;
+    if (d && d.type === "bloob-note" && typeof d.md === "string" && e.source === parent) {
+      noteHome = "host"; hostOrigin = e.origin === "null" ? null : e.origin; current = 0; plant(d.md, true);
+      setState(hostOrigin ? "Changes go back to the page that holds this compass." : "This compass is held by another page.");
+    }
+  });
+  if (parent !== window) { try { parent.postMessage({ type: "bloob-ready" }, "*"); } catch (_) {} }
+})();
+</script>
+</body>
+</html>

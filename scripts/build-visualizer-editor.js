@@ -170,6 +170,11 @@ export async function build() {
   await fs.emptyDir(OUT);
   await publishEngine(OUT);
   const onePage = await publishPages(OUT);
+  // One-page visualizers get a card on the catalog too; the card opens the page itself.
+  const onePages = await Promise.all(onePage.map(async (name) => {
+    const m = JSON.parse(await fs.readFile(path.join(SHAPES, name, "manifest.json"), "utf-8"));
+    return { name, title: displayName(name), description: m.description || "" };
+  }));
 
   // The page: the editor host plus every live shape's own index.js, one bundle. Template shapes
   // (note, marble) have no index.js: the engine draws them from their templates, carried here.
@@ -183,7 +188,7 @@ export async function build() {
   const pageData = pages.map(({ schema, ...rest }) => rest);
   await esbuild.build({
     stdin: {
-      contents: `import { start } from ${JSON.stringify(path.join(EDITOR, "ui.js"))};\n${imports.join("\n")}\nstart({ modules: [${modules.join(",\n")}], pages: ${JSON.stringify(pageData)} });\n`,
+      contents: `import { start } from ${JSON.stringify(path.join(EDITOR, "ui.js"))};\n${imports.join("\n")}\nstart({ modules: [${modules.join(",\n")}], pages: ${JSON.stringify(pageData)}, onePages: ${JSON.stringify(onePages)} });\n`,
       resolveDir: ROOT,
       sourcefile: "visualizer-editor-entry.js",
     },

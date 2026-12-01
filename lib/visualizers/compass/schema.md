@@ -40,6 +40,9 @@ Currently:
 ```
 
 - `# Heading`: a point on the compass. Its paragraphs, `- lists` and `### small headings` are its paper.
+- Inside any line: `**bold**`, `*italic*` and `[a link](https://...)`. A paragraph shows them formatted
+  while nobody writes in it and its plain markdown while it is being written in; Ctrl+B and Ctrl+I wrap
+  the selection in the same marks.
 - `## Heading` inside a point: a role. An optional `*one line in stars*` right under it says what
   the role is about.
 - `Aim:` how many people the role hopes for: `2`, `2 to 3`, `at least 4`, `any number`. Empty places
@@ -66,7 +69,7 @@ read-only (no writing, no adding, no dragging); `mode: 'edit'` turns it back. Th
 `{type: 'bloob-rev', rev}` when it saved exactly what the page sent; every change the page sends back
 carries the version it started from (`{type: 'bloob-note-changed', md, rev}`), so the room merges it
 against the right one. When the page is not
-held, a "Make your own" button opens `/viz/new?v=compass`.
+held, a "Make your own" button sends a form to `/viz/new?v=compass` (sign in, then a new shared compass).
 
 ## Writing on it
 

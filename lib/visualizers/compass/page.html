@@ -134,6 +134,8 @@ button { font: inherit; color: inherit; }
 .toast button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: 0.82rem; }
 .viewonly .add-point, .viewonly .add-role, .viewonly .add-me, .viewonly .chip button, .viewonly #startBlank, .viewonly #useNote, .viewonly .open-slot { display: none; }
 .held .crumb, .held #makeOwn { display: none; }
+#makeOwn { margin: 0; }
+.blocks a { color: inherit; text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
 a.pill { text-decoration: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -145,7 +147,7 @@ a.pill { text-decoration: none; }
 <div class="bar">
   <h1 id="title" contenteditable="true" spellcheck="true"></h1>
   <div class="tools">
-    <a class="pill primary" id="makeOwn" href="/viz/new?v=compass">Make your own</a>
+    <form id="makeOwn" method="post" action="/viz/new?v=compass"><button class="pill primary" type="submit">Make your own</button></form>
     <button class="pill" id="startBlank" type="button">Start a blank one</button>
   </div>
 </div>
@@ -559,6 +561,35 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
     pre.selectNodeContents(node); pre.setEnd(r.startContainer, r.startOffset);
     return pre.toString().length;
   }
+  // Bold, italic and links: a paragraph shows them formatted while nobody writes in it, and its plain
+  // markdown while it is being written in, so what is typed is always exactly what the file holds.
+  const INLINE = /(\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\))/g;
+  function renderInline(node, text) {
+    node.textContent = "";
+    let last = 0;
+    for (const m of text.matchAll(INLINE)) {
+      if (m.index > last) node.append(document.createTextNode(text.slice(last, m.index)));
+      const t = m[0];
+      let el;
+      if (t.startsWith("**")) { el = document.createElement("strong"); el.textContent = t.slice(2, -2); }
+      else if (t.startsWith("*")) { el = document.createElement("em"); el.textContent = t.slice(1, -1); }
+      else {
+        const k = t.indexOf("](");
+        el = document.createElement("a"); el.textContent = t.slice(1, k);
+        el.href = t.slice(k + 2, -1); el.rel = "noopener noreferrer"; el.target = "_blank";
+      }
+      node.append(el);
+      last = m.index + t.length;
+    }
+    if (last < text.length) node.append(document.createTextNode(text.slice(last)));
+  }
+  function selOffsets(node) {
+    const sel = getSelection(); if (!sel.rangeCount) return [0, 0];
+    const r = sel.getRangeAt(0), a = r.cloneRange(), z = r.cloneRange();
+    a.selectNodeContents(node); a.setEnd(r.startContainer, r.startOffset);
+    z.selectNodeContents(node); z.setEnd(r.endContainer, r.endOffset);
+    return [a.toString().length, z.toString().length];
+  }
   function placeCaret(node, off) {
     node.focus();
     const sel = getSelection(), r = document.createRange(), t = node.firstChild;
@@ -587,6 +618,9 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
     const again = (i, off) => { renderBlocks(host, blocks); const n = host.querySelector('[data-i="' + i + '"]'); if (n) placeCaret(n, off); };
     nodes.forEach((n) => {
       const i = +n.dataset.i, b = blocks[i];
+      renderInline(n, b.x);
+      n.addEventListener("focus", () => { if (n.textContent !== b.x) { n.textContent = b.x; placeCaret(n, b.x.length); } });
+      n.addEventListener("blur", () => renderInline(n, b.x));
       n.addEventListener("input", () => {
         b.x = n.textContent; n.dataset.empty = b.x ? "false" : "true";
         if (b.t === "p" && /^[-*] /.test(b.x)) { b.t = "li"; b.x = b.x.slice(2); again(i, b.x.length); }
@@ -594,6 +628,15 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
         changed();
       });
       n.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === "b" || e.key === "i")) {
+          e.preventDefault();
+          const [a, z] = selOffsets(n), m = e.key === "b" ? "**" : "*";
+          b.x = b.x.slice(0, a) + m + b.x.slice(a, z) + m + b.x.slice(z);
+          n.textContent = b.x;
+          placeCaret(n, z + m.length * (z > a ? 2 : 1));
+          changed();
+          return;
+        }
         if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
           const off = caretOffset(n);

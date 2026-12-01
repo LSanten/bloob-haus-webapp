@@ -97,6 +97,14 @@ body[data-style=melt] .read .meta,body[data-style=melt] .read .ties{color:#d6c4d
 .cell-ed{display:block;margin:0;position:absolute;z-index:4;height:76px;padding:10px 12px;border:0;border-radius:14px;resize:none;background:rgba(255,252,240,.97);box-shadow:0 0 0 1px #a97c1a,0 0 18px rgba(226,172,62,.35);color:#2a2418;font:16px/1.35 Newsreader,Georgia,serif;text-align:center;outline:none}
 .cell-ed.note{background:rgba(255,241,186,.97);font:600 20px/1.2 Caveat,cursive}
 @media(max-width:760px){.wrap{grid-template-columns:1fr;height:auto}.fig{height:64vh;min-height:380px}.panel{overflow:visible}h1{font-size:36px}}
+/* The visualizer is the drawing. Its tools (the tool belt, the dials, the title and hints) stay put
+   away until the visitor opens them with the one button at the bottom; the choice is kept per browser. */
+body:not(.gui) .top,body:not(.gui) .panel,body:not(.gui) #belt,body:not(.gui) .fold,body:not(.gui) .hud{display:none}
+body:not(.gui) .wrap{grid-template-columns:minmax(0,1fr);height:100vh;min-height:0;padding:0}
+body:not(.gui) .fig{height:100vh;min-height:0;border-radius:0;border:0;box-shadow:none}
+.gui-toggle{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:20;min-height:40px;padding:0 15px 0 12px;border-radius:20px;border:0;background:rgba(255,252,240,.84);box-shadow:0 0 0 1px rgba(130,100,40,.16);color:#2a2418;font:500 14px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;gap:7px;cursor:pointer;transition:box-shadow .25s}
+.gui-toggle svg{width:18px;height:18px}
+.gui-toggle:hover,.gui-toggle:focus-visible,.gui .gui-toggle{box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4);outline:none}
 </style>
 </head>
 <body data-style="glassine">
@@ -157,6 +165,7 @@ body[data-style=melt] .read .meta,body[data-style=melt] .read .ties{color:#d6c4d
     <p class="note">Your slider settings are kept in this browser. The cells grow from one markdown note. Open this page with ?note= and a link to a .md, or paste a note under The note.</p>
   </aside>
 </main>
+<button class="gui-toggle" id="guiToggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>edit and dials</span></button>
 <script type="text/markdown" id="seeds">
 ---
 title: Cells
@@ -1009,6 +1018,17 @@ document.fonts?.ready.then(() => wrapCache.clear());
 
 /* ---------- loop ---------- */
 const hud = document.getElementById('hud');
+// the one button: open the tools and dials, or put them away again (reading only)
+const guiToggle = document.getElementById('guiToggle');
+function setGui(on, keep){
+  document.body.classList.toggle('gui', on);
+  guiToggle.setAttribute('aria-pressed', String(on));
+  guiToggle.querySelector('span').textContent = on ? 'put tools away' : 'edit and dials';
+  if (!on) setTool('read');
+  if (keep) { try { localStorage.setItem('bloob-cells:gui', on ? 'on' : 'off'); } catch {} }
+}
+{ let on = false; try { on = localStorage.getItem('bloob-cells:gui') === 'on'; } catch {} setGui(on, false); }
+guiToggle.addEventListener('click', () => setGui(!document.body.classList.contains('gui'), true));
 let last = performance.now(), acc = 0, T = 0, frames = 0, fpsT = 0, fps = 60;
 function frame(now){
   const dt = Math.min((now - last)/1000, 1/30); LDT = dt; last = now; T += dt; acc += dt;

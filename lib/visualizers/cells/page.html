@@ -97,9 +97,38 @@ body[data-style=melt] .read .meta,body[data-style=melt] .read .ties{color:#d6c4d
 .cell-ed{display:block;margin:0;position:absolute;z-index:4;height:76px;padding:10px 12px;border:0;border-radius:14px;resize:none;background:rgba(255,252,240,.97);box-shadow:0 0 0 1px #a97c1a,0 0 18px rgba(226,172,62,.35);color:#2a2418;font:16px/1.35 Newsreader,Georgia,serif;text-align:center;outline:none}
 .cell-ed.note{background:rgba(255,241,186,.97);font:600 20px/1.2 Caveat,cursive}
 @media(max-width:760px){.wrap{grid-template-columns:1fr;height:auto}.fig{height:64vh;min-height:380px}.panel{overflow:visible}h1{font-size:36px}}
+/* The visualizer is the drawing. Its tools (the tool belt, the dials, the title and hints) stay put
+   away until the visitor opens them with the one button at the bottom; the choice is kept per browser. */
+body:not(.gui) .top,body:not(.gui) .panel,body:not(.gui) #belt,body:not(.gui) .fold,body:not(.gui) .hud{display:none}
+body:not(.gui) .wrap{grid-template-columns:minmax(0,1fr);height:100vh;min-height:0;padding:0}
+body:not(.gui) .fig{height:100vh;min-height:0;border-radius:0;border:0;box-shadow:none}
+.corner{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.corner__row{display:flex;gap:8px}
+.gui-toggle,.note-btn{min-height:40px;padding:0 15px 0 12px;border-radius:20px;border:0;background:rgba(255,252,240,.84);box-shadow:0 0 0 1px rgba(130,100,40,.16);color:#2a2418;font:500 14px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;gap:7px;cursor:pointer;transition:box-shadow .25s}
+.gui-toggle svg,.note-btn svg{width:18px;height:18px}
+.shelf-link{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);z-index:20;min-height:34px;padding:0 13px;border-radius:17px;background:rgba(255,252,240,.84);box-shadow:0 0 0 1px rgba(130,100,40,.16);color:#2a2418;font:500 13.5px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;text-decoration:none}
+.shelf-link:hover,.shelf-link:focus-visible{box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4);outline:none}
+body.gui .shelf-link{position:static;display:inline-flex;margin:12px 0 0 max(3vw,16px)}
+body.board .shelf-link{display:none}
+.note-panel{width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;padding:14px;border-radius:16px;background:rgba(255,252,240,.96);box-shadow:0 0 0 1px rgba(130,100,40,.16),0 8px 28px rgba(120,90,30,.12);color:#2a2418;font:14px/1.45 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;gap:9px}
+.note-panel[hidden]{display:none}
+.note-panel b{font-weight:600;font-size:15px}
+.note-panel .kinds{display:flex;gap:14px;font-size:13.5px}
+.note-panel textarea,.note-panel input[type=email]{font:inherit;border:0;border-radius:10px;box-shadow:0 0 0 1px rgba(130,100,40,.22);background:rgba(255,253,246,.92);padding:8px 10px;color:#2a2418}
+.note-panel textarea{display:block;width:100%;height:auto;margin:0;min-height:84px;resize:vertical}
+.note-panel .ctx{display:flex;flex-wrap:wrap;gap:4px}
+.note-panel .ctx span{font:300 11px "JetBrains Mono",ui-monospace,monospace;background:rgba(169,124,26,.08);border-radius:6px;padding:2px 6px;color:#776a4c}
+.note-panel .small{font-size:12.5px;color:#776a4c;margin:0}
+.note-panel .row2{display:flex;gap:8px;flex-wrap:wrap}
+.note-panel button{font:500 13.5px "Instrument Sans",system-ui,sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,252,240,.9);box-shadow:0 0 0 1px rgba(130,100,40,.22);color:#2a2418;cursor:pointer}
+.note-panel button.send{background:#2a2418;color:#fbf6e8}
+.pick-outline{position:fixed;z-index:60;pointer-events:none;border:2px solid #a97c1a;border-radius:8px;box-shadow:0 0 0 4px rgba(226,172,62,.25)}
+.pick-hint{position:fixed;z-index:61;left:50%;top:14px;transform:translateX(-50%);background:#2a2418;color:#fbf6e8;border-radius:999px;padding:6px 14px;font:13.5px "Instrument Sans",system-ui,sans-serif;pointer-events:none}
+.gui-toggle:hover,.gui-toggle:focus-visible,.gui .gui-toggle{box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4);outline:none}
 </style>
 </head>
 <body data-style="glassine">
+<a class="shelf-link" href="../">← all visualizers</a>
 <header class="top">
   <h1>Cells</h1>
   <p id="hint">Any note of nested bullets, grown as cells. Rest on a cell to read it. Click to let it bud. Click an open cell to fold it back in. Esc folds the last one.</p>
@@ -157,6 +186,27 @@ body[data-style=melt] .read .meta,body[data-style=melt] .read .ties{color:#d6c4d
     <p class="note">Your slider settings are kept in this browser. The cells grow from one markdown note. Open this page with ?note= and a link to a .md, or paste a note under The note.</p>
   </aside>
 </main>
+<div class="corner">
+  <form class="note-panel" id="notePanel" hidden>
+    <b>A note to Bloob Haus</b>
+    <div class="kinds" role="radiogroup" aria-label="What kind of note">
+      <label><input type="radio" name="kind" value="idea" checked> An idea</label>
+      <label><input type="radio" name="kind" value="bug"> Something broke</label>
+    </div>
+    <textarea id="fbText" maxlength="3800" required aria-label="Your note" placeholder="What would you change, or what did you notice?"></textarea>
+    <div class="row2"><button type="button" id="fbPoint">Point at something</button></div>
+    <p class="small" id="fbPicked" hidden></p>
+    <input type="email" id="fbEmail" maxlength="200" aria-label="Your email (optional)" placeholder="Your email, if you'd like an answer">
+    <p class="small">Sent with it, so it can be replayed:</p>
+    <div class="ctx" id="fbCtx"></div>
+    <div class="row2"><button type="submit" class="send">Send</button></div>
+    <p class="small" id="fbStatus" aria-live="polite"></p>
+  </form>
+  <div class="corner__row">
+    <button class="note-btn" id="noteBtn" type="button" aria-expanded="false" aria-controls="notePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0v4l1.5 3h-15L6 14z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>send a note</span></button>
+    <button class="gui-toggle" id="guiToggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>edit and dials</span></button>
+  </div>
+</div>
 <script type="text/markdown" id="seeds">
 ---
 title: Cells
@@ -1009,6 +1059,65 @@ document.fonts?.ready.then(() => wrapCache.clear());
 
 /* ---------- loop ---------- */
 const hud = document.getElementById('hud');
+// the one button: open the tools and dials, or put them away again (reading only)
+const guiToggle = document.getElementById('guiToggle');
+function setGui(on, keep){
+  document.body.classList.toggle('gui', on);
+  guiToggle.setAttribute('aria-pressed', String(on));
+  guiToggle.querySelector('span').textContent = on ? 'put tools away' : 'edit and dials';
+  if (!on) setTool('read');
+  if (keep) { try { localStorage.setItem('bloob-cells:gui', on ? 'on' : 'off'); } catch {} }
+}
+{ let on = false; try { on = localStorage.getItem('bloob-cells:gui') === 'on'; } catch {} setGui(on, false); }
+guiToggle.addEventListener('click', () => setGui(!document.body.classList.contains('gui'), true));
+
+// the note button: always there, even with the tools put away. A note carries what was on screen.
+{
+  const panel = document.getElementById('notePanel'), btn = document.getElementById('noteBtn');
+  const fbText = document.getElementById('fbText'), fbStatus = document.getElementById('fbStatus'), fbPicked = document.getElementById('fbPicked'), fbCtx = document.getElementById('fbCtx');
+  let picked = null, pointing = false;
+  const context = () => {
+    const items = ["visualizer: cells (rung 0)", "note: " + noteHome, "tools: " + (document.body.classList.contains('gui') ? "open" : "put away"), "style: " + (document.body.dataset.style || ""), "screen: " + innerWidth + "x" + innerHeight];
+    if (picked) items.push("pointed at: " + picked);
+    return items;
+  };
+  const drawCtx = () => { fbCtx.textContent = ''; for (const t of context()){ const s = document.createElement('span'); s.textContent = t; fbCtx.append(s); } };
+  const show = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open){ drawCtx(); fbText.focus(); } };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); show(panel.hidden); });
+  panel.addEventListener('pointerdown', (e) => e.stopPropagation());
+  document.addEventListener('pointerdown', (e) => { if (!pointing && !e.target.closest('.corner')) show(false); });
+  document.getElementById('fbPoint').addEventListener('click', () => {
+    pointing = true; panel.hidden = true;
+    const outline = document.createElement('div'); outline.className = 'pick-outline';
+    const hint = document.createElement('div'); hint.className = 'pick-hint'; hint.textContent = 'Click what your note is about. Esc to stop.';
+    document.body.append(outline, hint);
+    const target = (e) => { const n = document.elementFromPoint(e.clientX, e.clientY); return n && !n.closest('.corner, .pick-hint, .pick-outline') ? n : null; };
+    const move = (e) => { const n = target(e); outline.hidden = !n; if (!n) return; const r = n.getBoundingClientRect(); Object.assign(outline.style, {top: r.top - 3 + 'px', left: r.left - 3 + 'px', width: r.width + 6 + 'px', height: r.height + 6 + 'px'}); };
+    const finish = (n, e) => {
+      removeEventListener('pointermove', move, true); removeEventListener('click', click, true); removeEventListener('keydown', key, true);
+      outline.remove(); hint.remove();
+      if (n){ const t = (n.id === 'cv' && e) ? 'the cells, at ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) : (n.innerText || n.getAttribute('aria-label') || n.localName).trim().replace(/\s+/g, ' '); picked = t.length > 60 ? t.slice(0, 59) + '…' : t; }
+      fbPicked.hidden = !picked; fbPicked.textContent = picked ? 'Pointing at “' + picked + '”' : '';
+      setTimeout(() => { pointing = false; show(true); }, 0);
+    };
+    const click = (e) => { e.preventDefault(); e.stopImmediatePropagation(); finish(target(e), e); };
+    const key = (e) => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finish(null); } };
+    addEventListener('pointermove', move, true); addEventListener('click', click, true); addEventListener('keydown', key, true);
+  });
+  panel.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = fbText.value.trim(); if (!text) return;
+    const kind = (panel.querySelector('input[name="kind"]:checked') || {}).value || 'idea';
+    const now = new Date().toISOString();
+    const body = {kind, text, route: String(location.href).slice(0, 300), log: context().map(label => ({t: now, kind: label.startsWith('pointed at') ? 'picked' : 'context', label: label.slice(0, 120)}))};
+    const email = document.getElementById('fbEmail').value.trim(); if (email) body.email = email;
+    fbStatus.textContent = 'Sending…';
+    fetch("https://post-office.bloob.haus/api/feedback", {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'include'})
+      .then(r => { if (!r.ok) throw new Error(r.status === 429 ? 'Too many notes for now. Try again in a while.' : 'That did not go through. Try again in a moment.'); return r.json().catch(() => ({})); })
+      .then(res => { fbText.value = ''; picked = null; fbPicked.hidden = true; drawCtx(); fbStatus.textContent = res && res.signed ? 'Sent, from your account. Thank you.' : 'Sent. Thank you.'; })
+      .catch(err => { fbStatus.textContent = err.message; });
+  });
+}
 let last = performance.now(), acc = 0, T = 0, frames = 0, fpsT = 0, fps = 60;
 function frame(now){
   const dt = Math.min((now - last)/1000, 1/30); LDT = dt; last = now; T += dt; acc += dt;
@@ -1046,7 +1155,7 @@ if (linked){
 // 2. a board that holds this page hands it a note, and gets every change back
 addEventListener('message', e => {
   const d = e.data;
-  if (d && d.type === 'bloob-note' && typeof d.md === 'string'){ noteHome = 'board'; hostOrigin = e.origin === 'null' ? '*' : e.origin; plant(parseNote(d.md), true); beltState.textContent = 'Changes go back to the board.'; }
+  if (d && d.type === 'bloob-note' && typeof d.md === 'string'){ document.body.classList.add('board'); noteHome = 'board'; hostOrigin = e.origin === 'null' ? '*' : e.origin; plant(parseNote(d.md), true); beltState.textContent = 'Changes go back to the board.'; }
 });
 if (parent !== window){ try { parent.postMessage({type:'bloob-ready'}, '*'); } catch {} }
 if (staleDraft) toast('The note was updated since your changes here, so this shows the new one.');

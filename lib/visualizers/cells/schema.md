@@ -64,3 +64,9 @@ came from a link, and sent back to the host when a host holds it.
 
 Shape, growth and feel are named dials in the side panel, kept in the visitor's browser
 (`ui-principles.md` #30). "copy settings" and "paste settings" carry them between pages.
+
+## Quiet by default
+
+The page is the drawing: at rest only the cells and the reading strip show. One button at the bottom
+right, "edit and dials", brings out the title, the tool belt and the dials, and puts them away again;
+the choice is kept in the visitor's browser (`bloob-cells:gui`).

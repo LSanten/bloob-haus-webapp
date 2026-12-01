@@ -21,13 +21,13 @@
     </div>
     <p class="toolbelt__note">Kept in this browser only.</p>
     <form class="bloob-feedback" data-feedback-url="{{ site.feedback_url or 'https://post-office.bloob.haus/api/feedback' }}">
-      <p class="toolbelt__heading">Send a note</p>
+      <p class="toolbelt__heading">Feedback or a wish</p>
       <div class="bloob-feedback__kinds" role="radiogroup" aria-label="What kind of note">
         <label><input type="radio" name="kind" value="idea" checked> An idea</label>
         <label><input type="radio" name="kind" value="bug"> Something broke</label>
       </div>
       <textarea name="text" rows="3" maxlength="3800" required aria-label="Your note" placeholder="What would you change, or what did you notice?"></textarea>
-      <button type="button" class="bloob-feedback__point" data-feedback-point>Point at something on the page</button>
+      <button type="button" class="bloob-feedback__point" data-feedback-point><svg class="target" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg> Point at something on the page</button>
       <p class="bloob-feedback__picked" hidden>Pointing at <span></span> <button type="button" data-feedback-unpick aria-label="Stop pointing">×</button></p>
       <input type="email" name="email" maxlength="200" aria-label="Your email (optional)" placeholder="Your email, if you'd like an answer">
       <button type="submit" class="bloob-feedback__send">Send</button>

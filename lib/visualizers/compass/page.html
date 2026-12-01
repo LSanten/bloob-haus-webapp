@@ -159,6 +159,7 @@ a.pill { text-decoration: none; }
   <button class="add-point" id="addPoint" type="button">+ add a point</button>
   <article class="paper" id="paper"></article>
   <p class="core-line">The core of this page is just a simple text file, so you can always grab it and make your own visualization of it. <button class="linkish" id="noteBtn" type="button" aria-expanded="false" aria-controls="note">See the text file</button></p>
+  <p class="core-line">This visualizer is still growing: feedback and wishes are read and built in. <button class="pill primary" id="fbFooter" type="button">Feedback or a wish</button></p>
 </main>
 
 <aside class="note" id="note" aria-label="The text file">
@@ -177,13 +178,14 @@ a.pill { text-decoration: none; }
     </div>
     <p class="hint">Kept in this browser only.</p>
     <form id="fbForm" class="tb-form">
-      <p class="tb-head">Send a note</p>
+      <p class="tb-head">Feedback or a wish</p>
+      <p class="hint">Every visualizer is still growing. What you write here is read and built in.</p>
       <div class="tb-kinds" role="radiogroup" aria-label="What kind of note">
         <label><input type="radio" name="kind" value="idea" checked> An idea</label>
         <label><input type="radio" name="kind" value="bug"> Something broke</label>
       </div>
       <textarea id="fbText" name="text" rows="3" maxlength="3800" required aria-label="Your note" placeholder="What would you change, or what did you notice?"></textarea>
-      <button type="button" class="pill" id="fbPoint">Point at something on the page</button>
+      <button type="button" class="pill" id="fbPoint"><svg class="target" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg> Point at something on the page</button>
       <p class="hint" id="fbPicked" hidden>Pointing at <span></span> <button type="button" class="linkish" id="fbUnpick" aria-label="Stop pointing">&times;</button></p>
       <input type="email" id="fbEmail" name="email" maxlength="200" aria-label="Your email (optional)" placeholder="Your email, if you'd like an answer">
       <div>
@@ -194,7 +196,7 @@ a.pill { text-decoration: none; }
       <p class="hint" id="fbStatus" aria-live="polite"></p>
     </form>
   </div>
-  <button class="belt-btn" id="beltBtn" type="button" aria-expanded="false" aria-controls="beltPanel" aria-label="Your settings, and send a note">
+  <button class="belt-btn" id="beltBtn" type="button" aria-expanded="false" aria-controls="beltPanel" aria-label="Your settings, and feedback or a wish">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
   </button>
 </div>
@@ -770,6 +772,7 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   function drawCtx() { const c = $("ctx"); c.textContent = ""; context().forEach((t) => { const s = document.createElement("span"); s.textContent = t; c.append(s); }); }
   const belt = (open) => { $("beltPanel").hidden = !open; $("beltBtn").setAttribute("aria-expanded", String(open)); if (open) drawCtx(); };
   $("beltBtn").addEventListener("click", (e) => { e.stopPropagation(); belt($("beltPanel").hidden); });
+  $("fbFooter").addEventListener("click", (e) => { e.stopPropagation(); belt(true); $("fbText").focus(); });
   $("beltPanel").addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", () => { if (!pointing) belt(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pointing) { belt(false); noteOpen(false); } });

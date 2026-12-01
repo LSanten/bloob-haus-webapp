@@ -121,6 +121,7 @@ body.board .shelf-link{display:none}
 .note-panel .small{font-size:12.5px;color:#776a4c;margin:0}
 .note-panel .row2{display:flex;gap:8px;flex-wrap:wrap}
 .note-panel button{font:500 13.5px "Instrument Sans",system-ui,sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,252,240,.9);box-shadow:0 0 0 1px rgba(130,100,40,.22);color:#2a2418;cursor:pointer}
+.note-panel button{display:inline-flex;align-items:center;gap:6px}
 .note-panel button.send{background:#2a2418;color:#fbf6e8}
 .pick-outline{position:fixed;z-index:60;pointer-events:none;border:2px solid #a97c1a;border-radius:8px;box-shadow:0 0 0 4px rgba(226,172,62,.25)}
 .pick-hint{position:fixed;z-index:61;left:50%;top:14px;transform:translateX(-50%);background:#2a2418;color:#fbf6e8;border-radius:999px;padding:6px 14px;font:13.5px "Instrument Sans",system-ui,sans-serif;pointer-events:none}
@@ -188,13 +189,14 @@ body.board .shelf-link{display:none}
 </main>
 <div class="corner">
   <form class="note-panel" id="notePanel" hidden>
-    <b>A note to Bloob Haus</b>
+    <b>Feedback or a wish</b>
+    <p class="small">Every visualizer is still growing. What you write here is read and built in.</p>
     <div class="kinds" role="radiogroup" aria-label="What kind of note">
       <label><input type="radio" name="kind" value="idea" checked> An idea</label>
       <label><input type="radio" name="kind" value="bug"> Something broke</label>
     </div>
     <textarea id="fbText" maxlength="3800" required aria-label="Your note" placeholder="What would you change, or what did you notice?"></textarea>
-    <div class="row2"><button type="button" id="fbPoint">Point at something</button></div>
+    <div class="row2"><button type="button" id="fbPoint"><svg class="target" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg> Point at something</button></div>
     <p class="small" id="fbPicked" hidden></p>
     <input type="email" id="fbEmail" maxlength="200" aria-label="Your email (optional)" placeholder="Your email, if you'd like an answer">
     <p class="small">Sent with it, so it can be replayed:</p>
@@ -203,7 +205,7 @@ body.board .shelf-link{display:none}
     <p class="small" id="fbStatus" aria-live="polite"></p>
   </form>
   <div class="corner__row">
-    <button class="note-btn" id="noteBtn" type="button" aria-expanded="false" aria-controls="notePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0v4l1.5 3h-15L6 14z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>send a note</span></button>
+    <button class="note-btn" id="noteBtn" type="button" aria-expanded="false" aria-controls="notePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>feedback or a wish</span></button>
     <button class="gui-toggle" id="guiToggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>edit and dials</span></button>
   </div>
 </div>

@@ -132,6 +132,9 @@ button { font: inherit; color: inherit; }
 .pick-hint { position: fixed; z-index: 61; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14px); transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: 0.86rem; pointer-events: none; }
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 8px 10px 8px 16px; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; z-index: 40; max-width: calc(100vw - 120px); }
 .toast button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: 0.82rem; }
+.viewonly .add-point, .viewonly .add-role, .viewonly .add-me, .viewonly .chip button, .viewonly #startBlank, .viewonly #useNote, .viewonly .open-slot { display: none; }
+.held .crumb, .held #makeOwn { display: none; }
+a.pill { text-decoration: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -142,6 +145,7 @@ button { font: inherit; color: inherit; }
 <div class="bar">
   <h1 id="title" contenteditable="true" spellcheck="true"></h1>
   <div class="tools">
+    <a class="pill primary" id="makeOwn" href="/viz/new?v=compass">Make your own</a>
     <button class="pill" id="startBlank" type="button">Start a blank one</button>
   </div>
 </div>
@@ -413,7 +417,7 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   }
 
   // ---- where the note lives: this browser, a link, or a host page --------------------------------------
-  let doc, current = 0, noteHome = "browser", hostOrigin = null;
+  let doc, current = 0, noteHome = "browser", hostOrigin = null, viewOnly = false;
   function loadStart() {
     try {
       const saved = JSON.parse(localStorage.getItem(NOTE_KEY) || "null");
@@ -510,9 +514,9 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   }
   function dragPoint(b, i) {
     let start = null, moved = false;
-    b.addEventListener("pointerdown", (e) => { start = { x: e.clientX, y: e.clientY }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+    b.addEventListener("pointerdown", (e) => { if (viewOnly) { start = { x: e.clientX, y: e.clientY }; moved = false; return; } start = { x: e.clientX, y: e.clientY }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
     b.addEventListener("pointermove", (e) => {
-      if (!start) return;
+      if (!start || viewOnly) return;
       if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) return;
       moved = true; b.classList.add("dragging");
       const r = $("roseWrap").getBoundingClientRect(), dx = e.clientX - (r.left + geo.cx), dy = e.clientY - (r.top + geo.cy);
@@ -529,7 +533,7 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
     b.addEventListener("pointercancel", () => { start = null; b.classList.remove("dragging"); });
     b.addEventListener("click", (e) => { if (e.detail === 0) go(i); });
     b.addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (viewOnly || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
       e.preventDefault();
       const s = doc.sections[i]; s.angle = (s.angle + (e.key === "ArrowRight" ? 5 : 355)) % 360;
       placePoint(b, s.angle); updateSpokes(); if (i === current) setNeedle(s.angle, true); changed();
@@ -557,7 +561,7 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   }
   function editable(tag, text, ph) {
     const n = document.createElement(tag);
-    n.contentEditable = "true"; n.spellcheck = true; n.textContent = text;
+    n.contentEditable = viewOnly ? "false" : "true"; n.spellcheck = true; n.textContent = text;
     if (ph) { n.dataset.ph = ph; n.dataset.empty = text ? "false" : "true"; }
     n.addEventListener("paste", (e) => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\n+/g, " ")); });
     return n;
@@ -773,12 +777,48 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
       .then((md) => { noteHome = "link"; current = 0; plant(md, true); setState("This compass came from a link. Copy the text file to keep your changes."); })
       .catch(() => toast("That note could not be read from its link, so this shows the example."));
   }
+  // ---- held by a room (bloob.haus/viz/<code>): other people's changes arrive as bloob-note --------
+  // A note that arrives while the visitor is typing waits until they pause or leave the field, so
+  // nobody's words or caret are lost; the open point stays open.
+  const TYPING_IDLE_MS = 1200;
+  let lastTyped = 0, pendingHostMd = null, pendingTimer = 0;
+  document.addEventListener("input", () => { lastTyped = Date.now(); }, true);
+  document.addEventListener("keydown", () => { lastTyped = Date.now(); }, true);
+  function typing() {
+    const a = document.activeElement;
+    return !!a && (a.isContentEditable || a.classList.contains("name-in")) && Date.now() - lastTyped < TYPING_IDLE_MS;
+  }
+  function applyHostNote(md) {
+    if (md === toMarkdown()) { pendingHostMd = null; return; }
+    if (typing()) {
+      pendingHostMd = md;
+      clearTimeout(pendingTimer);
+      pendingTimer = setTimeout(() => { if (pendingHostMd != null) applyHostNote(pendingHostMd); }, TYPING_IDLE_MS);
+      return;
+    }
+    pendingHostMd = null;
+    const a = document.activeElement, eds = [...$("paper").querySelectorAll("[contenteditable]")], idx = eds.indexOf(a), off = idx >= 0 ? caretOffset(a) : 0;
+    plant(md, false);
+    applyMode();
+    if (idx >= 0) { const again = [...$("paper").querySelectorAll("[contenteditable]")][idx]; if (again) placeCaret(again, off); }
+  }
+  document.addEventListener("focusout", () => {
+    setTimeout(() => { if (pendingHostMd != null && !typing()) applyHostNote(pendingHostMd); }, 0);
+  });
+  function applyMode() {
+    document.body.classList.toggle("viewonly", viewOnly);
+    $("title").contentEditable = viewOnly ? "false" : "true";
+    document.querySelectorAll("#paper [contenteditable]").forEach((n) => { n.contentEditable = viewOnly ? "false" : "true"; });
+  }
   addEventListener("message", (e) => {
     const d = e.data;
     if (d && d.type === "bloob-note" && typeof d.md === "string" && e.source === parent) {
-      noteHome = "host"; hostOrigin = e.origin === "null" ? null : e.origin; current = 0; plant(d.md, true);
+      const first = noteHome !== "host";
+      noteHome = "host"; hostOrigin = e.origin === "null" ? null : e.origin; document.body.classList.add("held");
+      if (first) { pendingHostMd = null; plant(d.md, false); applyMode(); } else applyHostNote(d.md);
       setState(hostOrigin ? "Changes go back to the page that holds this compass." : "This compass is held by another page.");
     }
+    if (d && d.type === "bloob-mode" && e.source === parent) { viewOnly = d.mode === "view"; applyMode(); }
   });
   if (parent !== window) { try { parent.postMessage({ type: "bloob-ready" }, "*"); } catch (_) {} }
 })();

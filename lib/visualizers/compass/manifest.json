@@ -1,0 +1,7 @@
+{
+  "name": "compass",
+  "format": "page",
+  "rung": 0,
+  "description": "A shared page for a group: each section is a point on a compass, written on in place, with roles people sign up for.",
+  "detect": { "selectors": [".bloob-compass-page"] }
+}

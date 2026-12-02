@@ -869,7 +869,8 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   function showAccount(a) {
     const inn = !!(a && a.signedIn);
     $("fbAccount").hidden = !inn; $("fbGuest").hidden = inn;
-    if (a && a.signIn) $("fbSignIn").href = a.signIn;
+    // Only a Bloob Haus sign-in over https: a page that frames this one must not hand it a javascript: link.
+    if (a && typeof a.signIn === "string") { try { const u = new URL(a.signIn); if (u.protocol === "https:" && (u.hostname === "bloob.haus" || u.hostname.endsWith(".bloob.haus"))) $("fbSignIn").href = u.href; } catch (_) {} }
   }
   function drawCtx() { const c = $("ctx"); c.textContent = ""; context().forEach((t) => { const s = document.createElement("span"); s.textContent = t; c.append(s); }); }
   const belt = (open) => { $("beltPanel").hidden = !open; $("beltBtn").setAttribute("aria-expanded", String(open)); if (open) drawCtx(); };
@@ -980,8 +981,9 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
       setState(hostOrigin ? "Changes go back to the page that holds this compass." : "This compass is held by another page.");
     }
     if (d && d.type === "bloob-mode" && e.source === parent) { viewOnly = d.mode === "view"; applyMode(); }
-    if (d && d.type === "bloob-picked" && e.source === parent && pickDone) pickDone(typeof d.label === "string" ? d.label : "");
-    if (d && d.type === "bloob-account" && e.source === parent) showAccount(d);
+    if (d && d.type === "bloob-picked" && e.source === parent && e.origin === location.origin && pickDone) pickDone(typeof d.label === "string" ? d.label : "");
+    // From the room only: it is this page's own origin (bloob.haus/viz), never a page framing it from elsewhere.
+    if (d && d.type === "bloob-account" && e.source === parent && e.origin === location.origin) showAccount(d);
     // the room saved exactly what this page sent: the page now shows that version
     if (d && d.type === "bloob-rev" && e.source === parent && typeof d.rev === "number" && pendingHostMd == null) hostRev = d.rev;
   });

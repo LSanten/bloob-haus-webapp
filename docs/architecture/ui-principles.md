@@ -92,6 +92,11 @@ design. *Leon, 2026-11-23.*
 
 ## Moving through space
 
+31. **On a phone, a dialog is a centred modal.** A panel that slides in from the side is for wide
+    screens; on a phone the same thing opens in the middle over a dimmed page, closed by a tap
+    outside or Esc. *Firm. Leon, 2026-12-02 (2ddeb4db): the compass's text file opened as a side
+    panel on his phone; "if this continues to break like this, this is really annoying".*
+
 23. **The middle holds still.** In layered or centred navigation, every layer's centre sits on the
     same point, so going deeper never moves your eye. *Default. Leon, 2026-11-23. A case of #14.*
 24. **Empty space means back, and shows it.** A click on open space goes back one step. That zone
@@ -112,6 +117,11 @@ design. *Leon, 2026-11-23.*
 
 ## Words
 
+32. **Words written in YAML can carry links.** A frontmatter field that ends up on a page (an
+    author, a subtitle, a byline) is rendered as inline markdown (`| mdinline`), so `[Leon](https://…)`
+    is a link; and the template never puts words in front of it that make it read wrong ("By Yours,
+    Leon"). *Firm. Leon, 2026-11-24 (6d859cda).*
+
 10. **No em dashes in product copy.** Short plain sentences. A privacy note is one plain line.
     *Firm.*
 11. **Say it where it matters, once.** A warning sits next to the thing it is about, at the moment
@@ -126,6 +136,10 @@ design. *Leon, 2026-11-23.*
     font services, no remote images in letters (a remote image is a read receipt). *Firm.*
 13. **Build the real thing, in the real place.** URLs and flows are made the way they should finally
     look; a link sent to a person can never be migrated. *Firm.*
+33. **Feedback never carries what someone wrote.** A note sends the note, what its sender pointed at,
+    and, if they leave the box ticked, how the page is set up (which part is open, theme, screen);
+    never the words on the page. Signed in, it goes with the account, and the form says so instead
+    of asking for an email. *Firm. Leon, 2026-12-02 (34398d7e, 07e66bc8).*
 30. **A dial you moved stays moved.** Settings and tuning survive reloads and updates; an update
     never silently resets them. Matters most while testing and designing artifacts. *Firm. Leon,
     2026-11-23: a republish reset the sliders he liked.*

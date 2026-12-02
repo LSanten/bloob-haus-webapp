@@ -644,7 +644,7 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
       const sel = getSelection().toString();
       // An address pasted over selected words links them, as in most editors; alone, it stays the
       // address and shows as a link once you leave the line.
-      if (/^https?:\/\/\S+$/.test(t) && sel && !/[\[\]\n]/.test(sel)) document.execCommand("insertText", false, "[" + sel + "](" + t + ")");
+      if (/^https?:\/\/[^\s()]+$/.test(t) && sel && !/[\[\]()\n]/.test(sel)) document.execCommand("insertText", false, "[" + sel + "](" + t + ")");
       else document.execCommand("insertText", false, t);
     });
     return n;
@@ -757,7 +757,7 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
         const at = current, gone = doc.sections.splice(at, 1)[0];
         current = Math.max(0, Math.min(at, doc.sections.length - 1));
         drawRose(); layoutPoints(); drawPaper(true); changed();
-        toast("Removed " + (gone.name || "the point"), () => { doc.sections.splice(at, 0, gone); current = at; drawRose(); layoutPoints(); drawPaper(true); changed(); });
+        toast("Removed " + (gone.name || "the point"), () => { const back = Math.min(at, doc.sections.length); doc.sections.splice(back, 0, gone); current = back; drawRose(); layoutPoints(); drawPaper(true); changed(); });
       });
       paper.append(rm);
     }

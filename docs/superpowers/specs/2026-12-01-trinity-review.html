@@ -1,0 +1,430 @@
+<title>Trinity Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; each finding is a row with an id you can comment on, a kind chip, and a proposed move. */
+:root {
+  --bg: #f3f5f6;
+  --paper: #ffffff;
+  --ink: #1d2428;
+  --muted: #5d6a71;
+  --line: #d9e0e3;
+  --accent: #3f5bb5;
+  --accent-soft: #e6ebf8;
+  --fix: #2f7a55;      --fix-soft: #e2f1e9;
+  --loosen: #9a6a12;   --loosen-soft: #f6eedc;
+  --new: #7a3f9e;      --new-soft: #f0e6f6;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14191c; --paper: #1b2226; --ink: #e4eaed; --muted: #9aa8b0; --line: #2c363c;
+    --accent: #8ea6f0; --accent-soft: #232c45;
+    --fix: #7cc9a2; --fix-soft: #1d3329; --loosen: #e0b765; --loosen-soft: #362c18; --new: #c79ae6; --new-soft: #31233c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14191c; --paper: #1b2226; --ink: #e4eaed; --muted: #9aa8b0; --line: #2c363c;
+  --accent: #8ea6f0; --accent-soft: #232c45;
+  --fix: #7cc9a2; --fix-soft: #1d3329; --loosen: #e0b765; --loosen-soft: #362c18; --new: #c79ae6; --new-soft: #31233c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+main { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 2.1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--accent-soft); padding: 0.05em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.08rem; color: var(--ink); }
+.meta { color: var(--muted); font-size: 0.92rem; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.section-intro { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; color: var(--muted); }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 500; }
+.chip.fix { color: var(--fix); background: var(--fix-soft); }
+.chip.loosen { color: var(--loosen); background: var(--loosen-soft); }
+.chip.new { color: var(--new); background: var(--new-soft); }
+.chip.keep { color: var(--accent); background: var(--accent-soft); }
+.list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.item { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.item .id { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); font-weight: 500; padding-top: 2px; }
+.item .body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.item .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.item .where { font-size: 0.85rem; color: var(--muted); }
+.item .move { font-size: 0.94rem; }
+.item .move b { font-weight: 600; }
+.core { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.core ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 8px; }
+.core li { max-width: 66ch; }
+.diagram { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.diagram text { font-family: var(--font-body); fill: var(--ink); }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.qs { display: flex; flex-direction: column; gap: 10px; }
+.q { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 14px; }
+.q .id { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); font-weight: 500; }
+.round2 .core .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.id-big { font-family: var(--font-mono); color: var(--accent); font-weight: 500; }
+.round2 .core p { max-width: 68ch; }
+footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 520px) {
+  h1 { font-size: 1.7rem; }
+  .item, .q { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">Review · 2026-12-01 · for comments</div>
+  <h1>Reshaping the trinity docs</h1>
+  <p class="lede">The three visualizer docs (<code>ontology.md</code>, <code>shapes.md</code>, <code>visualizers.md</code>) still hold good ideas, but some definitions were written before the post office, the rungs, the cells lens and the Any calls. This page proposes how to loosen them without losing what holds, and lists every place they no longer match.</p>
+  <p class="meta">Comment on any line by its id (P2, S5, L3 ...). Nothing in the three docs changes until you have. Sources: all three docs in full, <code>making-visualizers.md</code>, the 2026-10-25 and 2026-11-01 digs, and the summaries and decisions of the four Any calls (the full word-for-word transcripts were not read).</p>
+  <div class="legend">
+    <span><span class="chip fix">fix</span> out of date, just correct it</span>
+    <span><span class="chip loosen">loosen</span> was a definition, becomes current understanding</span>
+    <span><span class="chip new">new</span> missing idea, enters when something built proves it</span>
+    <span><span class="chip keep">keep</span> holds, leave it</span>
+  </div>
+</header>
+
+<section class="round2">
+  <div class="eyebrow">Round 2 · after your 26 comments</div>
+  <h2>Your comments, my thinking</h2>
+  <p class="section-intro">Agreed items are applied below as edits. These are the ones where I have something to add, or changed my mind.</p>
+  <div class="list">
+    <div class="item"><div class="id">P4</div><div class="body">
+      <p class="move">Applied your wording: <b>they are the same thing.</b> The three words are three metaphors that call up different feelings, so we use each in its moment. Technically there is no difference today.</p>
+    </div></div>
+    <div class="item"><div class="id">P2</div><div class="body">
+      <p class="move">In the ontology I'd write it your way: <b>truth is defined by what we build.</b> A metaphor stays play until something real proves it.</p>
+    </div></div>
+    <div class="item"><div class="id">K3</div><div class="body">
+      <p class="move">Agreed, we are defining too much. I'd drop <b>leaf</b> and <b>container</b> as defined kinds. When it matters, one plain question is enough: <b>does this thing hold other things?</b> Same spirit as your L2 comment: don't define what doesn't exist yet.</p>
+    </div></div>
+    <div class="item"><div class="id">K2</div><div class="body">
+      <p class="move">I changed my mind: drop the words <b>flow</b> and <b>stock</b>. Keep the two decisions they carried, in plain words. A <b>sent</b> thing (a letter) never changes and keeps the look it was sent with. A <b>kept</b> thing (a room, a compass) can change and always follows the newest version of its visualizer.</p>
+    </div></div>
+    <div class="item"><div class="id">C3</div><div class="body">
+      <p class="move">Refined (edited below): the outside can <b>always</b> be drawn from the top block alone. When the inside is open to read, the outside may use it too, the way leons uses first lines and pictures. <code>shapes.md</code> already allows this for template visualizers; the core rule just has to say it.</p>
+    </div></div>
+    <div class="item"><div class="id">C4</div><div class="body">
+      <p class="move">"Drawing is pure" in plain words: <b>the drawing code only draws.</b> It gets the note and gives back the picture, and does nothing else: no fetching, no saving, no touching the page. The same note gives the same picture on any site. That's why the post office can draw the webapp's letter without its own copy of the logic. Renamed below.</p>
+    </div></div>
+    <div class="item"><div class="id">C5 C6</div><div class="body">
+      <p class="move">"For now" added to both. C5 holds until there is a review system for shared code; C6 until we decide to encrypt unlisted things too.</p>
+    </div></div>
+    <div class="item"><div class="id">S9 S10</div><div class="body">
+      <p class="move">S9 becomes one line: we keep it safe, and where things are saved is decided when it makes sense. S10: magic machines leave these docs entirely. They are your little apps and unrelated to visualizers.</p>
+    </div></div>
+    <div class="item"><div class="id">L5</div><div class="body">
+      <p class="move">How important is it? <b>Not for the compass.</b> It only matters once you want to edit your own haus notes through a visualizer on the site. But your Drive comment on C2 shows it's the same question as A1 below: where the markdown lives.</p>
+    </div></div>
+    <div class="item"><div class="id">FB</div><div class="body">
+      <p class="move">From chat: the feedback bell on a visualizer sends its context with the note: which visualizer and its version, the made object's code, what is open (a section, a card), what you pointed at, theme and screen size, and the note's revision. Then a report like "this slot jumped" can be replayed exactly. Added to the compass plan.</p>
+    </div></div>
+  </div>
+
+  <div class="core">
+    <div class="head"><span class="id-big">A1</span><h3>Where the markdown lives</h3><span class="chip new">new</span></div>
+    <p>Your idea on C2: people keep their markdown wherever they like, and Bloob Haus is the lens and the place to edit it, the way Any plugs into many kinds of storage. I think this is the clearest frame we've had. It splits into three parts:</p>
+    <ol>
+      <li><b>Storage:</b> where the <code>.md</code> lives. A plug: our bucket in Paris (the default), your GitHub vault (that is L5), Google Drive, later a folder on your own computer.</li>
+      <li><b>The room:</b> live editing. Who is here, the change log, history. It writes the markdown out to storage whenever edits settle.</li>
+      <li><b>The lens:</b> the visualizer. It reads the markdown and draws it, and sends every touch back as one change.</li>
+    </ol>
+    <p><b>Compass on Google Drive right away?</b> Possible. The owner signs in with Google and allows access only to files Bloob Haus creates (Google's narrowest Drive permission). The room writes the <code>.md</code> into the owner's Drive. Visitors never get Drive access; our server writes on the owner's behalf. Two cautions: Whitney asked to move <i>off</i> Google, so Drive should be an option, not the default. And Google reviews apps that ask for Drive access; the narrow permission should be the light review, but I'd check before promising.</p>
+    <p><b>My recommendation:</b> compass v0 saves to our bucket, with "download the .md" always visible. Drive is the first plug after it, and GitHub (L5) the second. The room and the lens stay the same for all three.</p>
+    <p><b>Question:</b> Drive in v0, or right after?</p>
+  </div>
+</section>
+
+<section>
+  <h2>How we change the docs</h2>
+  <p class="section-intro">The same move <code>making-visualizers.md</code> made with rungs: a few things that must hold, and room for everything else to be tried.</p>
+  <div class="list">
+    <div class="item"><div class="id">P1</div><div class="body">
+      <div class="head"><h3>A short core, then current understanding</h3><span class="chip loosen">loosen</span></div>
+      <p class="move">Each doc opens with the few rules that hold (below). Everything else is written as <b>"today we think"</b>: containers, placement, metabolism, the haus as a room, flows and stocks. It can change without a ceremony.</p>
+    </div></div>
+    <div class="item"><div class="id">P2</div><div class="body">
+      <div class="head"><h3>Metaphors enter through something built</h3><span class="chip new">new</span></div>
+      <p class="move">Pond, stream, moving doors, chimney smoke, forge, seed bank, mood rings are play, and they live in <code>our-seeds.md</code> in the shared Drive. One enters the ontology once a built thing proves it, the way the letter brought in flows and stocks. This is the ontology's own design ethic: materials tell us things.</p>
+    </div></div>
+    <div class="item"><div class="id">P3</div><div class="body">
+      <div class="head"><h3>History moves out</h3><span class="chip fix">fix</span></div>
+      <p class="move">The many "corrected 2026-09-20 ..." passages move to <code>shape-authoring-log.md</code>. The three docs say only what is true now, which makes them shorter and easier to loosen.</p>
+    </div></div>
+    <div class="item"><div class="id">P4</div><div class="body">
+      <div class="head"><h3>One line on words</h3><span class="chip fix">fix</span></div>
+      <p class="move">At the top of all three: <b>a bloob object, a bloob shape and a bloob visualizer are the same thing.</b> "Visualizer" is the word in public copy and URLs. Today <code>ontology.md</code> Q2 still says "bloob object" is only the identity facet.</p>
+    </div></div>
+    <div class="item"><div class="id">P5</div><div class="body">
+      <div class="head"><h3>The standing invitation stays</h3><span class="chip keep">keep</span></div>
+      <p class="move">Whoever finds a contradiction says so and fixes it in the same change. It worked; it just has not been run across all three docs at once.</p>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>The core that holds</h2>
+  <p class="section-intro">Proposed. Each one is already earned by something built and relied on.</p>
+  <div class="core">
+    <ol>
+      <li><b>Note first.</b> The object comes from markdown a person could have typed, and that note still reads well in Obsidian.</li>
+      <li><b>The file is the object.</b> Markdown is how an object is saved and carried. When people edit together, the change log is the live truth and the markdown is what it writes out. Some objects may also export data (JSON), but markdown is the default.</li>
+      <li><b>The outside can always be drawn without the inside.</b> A closed view needs only the top block, so a locked object can still be seen. When the inside is open to read, the outside may use it too (first lines, a picture), the way leons does.</li>
+      <li><b>From rung 1, the drawing code only draws.</b> It gets the note and gives back the picture: no fetching, no saving, no touching the page. The same note gives the same picture on any site.</li>
+      <li><b>For now, strangers' code runs only in the browser,</b> until there is a review system for shared code.</li>
+      <li><b>For now, public and unlisted are plaintext; private is locked.</b> Unlisted means reachable only by its long link, encrypted on disk, readable by Bloob Haus. Private means the server cannot read it. Unlisted may be encrypted later.</li>
+      <li><b>Nothing is wrong, only more or less defined.</b> A pile of notes is a valid state; objects stabilize over time.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>The new idea: a lens that runs both ways</h2>
+  <p class="section-intro">From your drawing of 2026-12-01. The notes are the light, the visualizer bends them into a view, and editing is light going back through it.</p>
+  <div class="diagram" role="img" aria-label="Notes flow through a visualizer to a view; an edit on the view flows back as one change to the notes; a host holds the notes for one person or many.">
+    <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--new)"/></marker>
+      </defs>
+      <rect x="10" y="20" width="740" height="210" rx="12" fill="none" stroke="var(--line)" stroke-dasharray="5 5"/>
+      <text x="26" y="44" class="small">host: your vault, the post office, an app that embeds the page (one person or many)</text>
+      <rect x="40" y="80" width="150" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <text x="115" y="125" text-anchor="middle" font-size="26" font-family="JetBrains Mono, monospace" fill="var(--accent)">#</text>
+      <text x="115" y="152" text-anchor="middle" font-size="14">the notes</text>
+      <text x="115" y="171" text-anchor="middle" class="small">markdown, the field</text>
+      <ellipse cx="380" cy="135" rx="34" ry="62" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="380" y="216" text-anchor="middle" font-size="14">visualizer</text>
+      <rect x="570" y="80" width="150" height="110" rx="10" fill="var(--paper)" stroke="var(--ink)"/>
+      <text x="645" y="132" text-anchor="middle" font-size="14">the view</text>
+      <text x="645" y="151" text-anchor="middle" class="small">what you see and touch</text>
+      <line x1="194" y1="112" x2="342" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="418" y1="112" x2="566" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr)"/>
+      <text x="268" y="102" text-anchor="middle" class="small">read</text>
+      <text x="492" y="102" text-anchor="middle" class="small">draw</text>
+      <line x1="566" y1="160" x2="418" y2="160" stroke="var(--new)" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="342" y1="160" x2="194" y2="160" stroke="var(--new)" stroke-width="2" marker-end="url(#arr2)"/>
+      <text x="492" y="180" text-anchor="middle" class="small">an edit</text>
+      <text x="268" y="180" text-anchor="middle" class="small">exactly one change</text>
+    </svg>
+  </div>
+  <p>Proposed sentence for <code>ontology.md</code>: <b>a visualizer is a lens that runs both ways, held by a host that may be shared.</b> How good a visualizer is for editing comes down to how cleanly it runs backwards: every touch becomes one change a person could have typed. The rule already exists (<code>shapes.md</code> convention 6, builders round-trip); this makes it central instead of a builder detail.</p>
+</section>
+
+<section>
+  <h2>Stale facts</h2>
+  <div class="list">
+    <div class="item"><div class="id">S1</div><div class="body">
+      <div class="head"><h3>The address of a haus</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>ontology.md</code> → Q6</div>
+      <p class="move">Says <code>bloob.haus/leon/</code>, with subdomains "a later routing rule". Live is <code>leons.bloob.haus</code>. Describe what runs.</p>
+    </div></div>
+    <div class="item"><div class="id">S2</div><div class="body">
+      <div class="head"><h3>The haus is a pile, not a room</h3><span class="chip loosen">loosen</span></div>
+      <div class="where"><code>ontology.md</code> → Q5</div>
+      <p class="move">"A literal room is too expensive for V1." Rooms are live on leons now, and the calls reach past a house: a world map, neighborhoods sorted by place or shared values, doors that move between them. Becomes current understanding: a haus is one possible world, and a haus may sit among others.</p>
+    </div></div>
+    <div class="item"><div class="id">S3</div><div class="body">
+      <div class="head"><h3>"Bloob object" is only the identity facet</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>ontology.md</code> → Q2, "What is a bloob object?"</div>
+      <p class="move">Replace with P4: object, shape and visualizer are one thing. The identity facet (icon, banner, display name) stays, named as a facet.</p>
+    </div></div>
+    <div class="item"><div class="id">S4</div><div class="body">
+      <div class="head"><h3>"Every container in this repo is unbuilt"</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>ontology.md</code> → "What a shape is"</div>
+      <p class="move">Rooms (a folder with <code>_index.md</code>) exist on leons since the base haus work of 2026-11-02. To check against the code before rewriting.</p>
+    </div></div>
+    <div class="item"><div class="id">S5</div><div class="body">
+      <div class="head"><h3>"Space view does not exist"</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>ontology.md</code> → Q4</div>
+      <p class="move">The cells lens and the base haus rooms are both space views now, on leons. Name them.</p>
+    </div></div>
+    <div class="item"><div class="id">S6</div><div class="body">
+      <div class="head"><h3>Dates that lie</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>ontology.md</code> footer, <code>visualizers.md</code> header</div>
+      <p class="move">"Last updated 2026-06-06" and "Updated 2026-07-20", while both have sections from November.</p>
+    </div></div>
+    <div class="item"><div class="id">S7</div><div class="body">
+      <div class="head"><h3><code>visualizers.md</code> contradicts itself</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>visualizers.md</code> → "Current Implementation" → "Not yet implemented"</div>
+      <p class="move">Lists per-page CSS/JS as not built; the <code>detect</code> block in the same doc shipped it on 2026-07-27. (The stale "Implementation Phases" table was deleted on 2026-12-01.)</p>
+    </div></div>
+    <div class="item"><div class="id">S8</div><div class="body">
+      <div class="head"><h3>Most of <code>visualizers.md</code> is the build pipeline</h3><span class="chip loosen">loosen</span></div>
+      <div class="where"><code>visualizers.md</code> → four activation types, folder structure, current implementation, build process</div>
+      <p class="move">Proposed: <code>visualizers.md</code> keeps the idea (pure drawing, the hosts, appear whole, tokens). The Eleventy mechanics move to their own pipeline doc, so the trinity stops describing one site builder.</p>
+    </div></div>
+    <div class="item"><div class="id">S9</div><div class="body">
+      <div class="head"><h3>Uploading visualizers</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>visualizers.md</code> → "Site-Wide Visualizers" vs <code>shapes.md</code> → "The safety model"</div>
+      <p class="move">One says "upload custom JS/CSS, code lives in our infrastructure, not the user's repo". The other says vault-local <code>_bloob-shapes/</code> and strangers' code only in the browser. Keep the safety model, rewrite the other.</p>
+    </div></div>
+    <div class="item"><div class="id">S10</div><div class="body">
+      <div class="head"><h3>Magic machines as the "write counterpart"</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>visualizers.md</code> → Related Documents</div>
+      <p class="move">Writing is now a face of the visualizer (its builder), and scene-nav's magic machine was deleted. To check whether <code>magic-machines.md</code> still describes anything live.</p>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Known contradictions, still open</h2>
+  <p class="section-intro">Found by the 2026-11-01 base haus dig (findings 33 to 36); none fixed yet.</p>
+  <div class="list">
+    <div class="item"><div class="id">K1</div><div class="body">
+      <div class="head"><h3>Lock and seal</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>shapes.md</code> → "Sealing", <code>ontology.md</code></div>
+      <p class="move">You split the words on 2026-10-25: lock means encryption, seal means the one-time first opening. The product follows it; the docs still use "seal" for encryption.</p>
+    </div></div>
+    <div class="item"><div class="id">K2</div><div class="body">
+      <div class="head"><h3>Sealing stocks</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>shapes.md</code> → "Open question: sealing and the two site-builder flows"</div>
+      <p class="move">Says a stock "can be private but is not sealed"; <code>letters-and-envelopes.md</code> settled that private is always locked. With "unlisted" as the third word (core rule 6), the fix is one sentence.</p>
+    </div></div>
+    <div class="item"><div class="id">K3</div><div class="body">
+      <div class="head"><h3>Leaf shapes have "no meaningful closed state"</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>ontology.md</code> → "What a shape is"</div>
+      <p class="move">The note is a leaf, and its closed state (the scroll) is the whole point. So is the letter's envelope.</p>
+    </div></div>
+    <div class="item"><div class="id">K4</div><div class="body">
+      <div class="head"><h3>Two signatures for the closed face</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>bloob-haus-cloud/docs/architecture/letters-and-envelopes.md</code></div>
+      <p class="move">Still says <code>renderClosed(envelope, state)</code>; <code>shapes.md</code> corrected it to one input. Outside the trinity, same pass.</p>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Lenses and editing</h2>
+  <div class="list">
+    <div class="item"><div class="id">L1</div><div class="body">
+      <div class="head"><h3>"Lens" means three things</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>shapes.md</code> ("transformation lens" = override), <code>making-visualizers.md</code> (a visualizer that reads many notes), your drawing (every visualizer)</div>
+      <p class="move">Keep yours as a way of speaking, not a separate kind. <code>shapes.md</code> just says "override". How many notes a visualizer reads is a size, not a kind.</p>
+    </div></div>
+    <div class="item"><div class="id">L2</div><div class="body">
+      <div class="head"><h3>A lens is called a container</h3><span class="chip fix">fix</span></div>
+      <div class="where"><code>making-visualizers.md</code> → "What a visualizer is"</div>
+      <p class="move">By the room-vs-shelf test, cells over a haus holds nothing: delete it and every note is still there. A view is not a place. This matters once views are editable, because a room decides what is allowed inside it and a view cannot.</p>
+    </div></div>
+    <div class="item"><div class="id">L3</div><div class="body">
+      <div class="head"><h3>Editing assumes one person</h3><span class="chip new">new</span></div>
+      <div class="where"><code>shapes.md</code> → "What a room allows", builder passages</div>
+      <p class="move">Nothing on several people at once, seeing each other, merging or history. "What a room allows" defines only the locker (never edit). The compass is the first case: add a short section on co-tending once it is built.</p>
+    </div></div>
+    <div class="item"><div class="id">L4</div><div class="body">
+      <div class="head"><h3>No shared host</h3><span class="chip new">new</span></div>
+      <div class="where"><code>visualizers.md</code> → "three hosts, one renderer"</div>
+      <p class="move">The fourth host, an app that embeds the page in three messages, exists. A shared host is that seam for many people: it holds the note and syncs it, and the visualizer does not change.</p>
+    </div></div>
+    <div class="item"><div class="id">L5</div><div class="body">
+      <div class="head"><h3>No way back to the vault</h3><span class="chip new">new</span></div>
+      <div class="where"><code>making-visualizers.md</code> → rung-0 rule 2, the field</div>
+      <p class="move">The field is read-only. An edit made through cells on leons lives only in the browser tab. The way back is the GitHub loop: the page saves, the change becomes a commit to the vault, the next build shows it.</p>
+    </div></div>
+    <div class="item"><div class="id">L6</div><div class="body">
+      <div class="head"><h3>Who writes: a person, a group, an agent</h3><span class="chip new">new</span></div>
+      <div class="where">not in the docs</div>
+      <p class="move">The calls added AI as a third writer (a wand that reads a board and changes it). The same two-way rule applies: an agent's edit is one change a person could have typed, and it shows who made it.</p>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>From the calls, beyond the docs</h2>
+  <p class="section-intro">Candidates, not definitions (P2). Each waits for something built.</p>
+  <div class="list">
+    <div class="item"><div class="id">B1</div><div class="body">
+      <div class="head"><h3>"Pond" means two things</h3><span class="chip loosen">loosen</span></div>
+      <p class="move">In the ontology a pond turns everything into marbles. In the calls a pond is an inflow: a stream that brings things in and filters them before they land. The second is a delivery idea, closer to flows.</p>
+    </div></div>
+    <div class="item"><div class="id">B2</div><div class="body">
+      <div class="head"><h3>Things that fade</h3><span class="chip new">new</span></div>
+      <p class="move">Chimney smoke as a status, notes on a board that fade in the sun, wispy letters next to instant messages. The docs have flows and stocks, but nothing that decays. Candidate: fading as metabolism over time.</p>
+    </div></div>
+    <div class="item"><div class="id">B3</div><div class="body">
+      <div class="head"><h3>Rituals for entering</h3><span class="chip new">new</span></div>
+      <p class="move">Matching moods to unlock a shared room, ritual logins. Fits "enter, see, open" and the gesture rule the dig found but <code>shapes.md</code> question 9 does not hold yet: the more people an opening touches, the more deliberate the gesture.</p>
+    </div></div>
+    <div class="item"><div class="id">B4</div><div class="body">
+      <div class="head"><h3>A layer above the haus</h3><span class="chip new">new</span></div>
+      <p class="move">Neighborhoods, a world map, doors that move between hauses. The context stack starts at the haus. Candidate: a neighborhood or world layer, and doors as things that can be placed.</p>
+    </div></div>
+    <div class="item"><div class="id">B5</div><div class="body">
+      <div class="head"><h3>Beings</h3><span class="chip new">new</span></div>
+      <p class="move">A greeter who welcomes visitors, agents with personalities, a keeper at the counter. The ontology has objects and places, no beings. Candidate for when the first one is built.</p>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>What stays</h2>
+  <div class="list">
+    <div class="item"><div class="id">H1</div><div class="body">
+      <div class="head"><h3>Kept as they are</h3><span class="chip keep">keep</span></div>
+      <p class="move">Flows and stocks (it decides real things: every letter lands in a locker, letters are never edited, flows pin their version and stocks follow). Enter, see, open. The closed state as the soul. Metabolism as the last layer. Placement is the new backlink, with the canvas note. The rungs. The founding question.</p>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Three questions for you</h2>
+  <div class="qs">
+    <div class="q"><div class="id">Q1</div><p>Does <code>visualizers.md</code> split into the idea and a separate pipeline doc (S8)?</p></div>
+    <div class="q"><div class="id">Q2</div><p>Is the core list (C1 to C7) right: anything missing, anything that should be loosened instead?</p></div>
+    <div class="q"><div class="id">Q3</div><p>This page names the calls' metaphors but no people. Is that the right line for a copy that lives in the webapp repo?</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Where this stands · end of 2026-12-01</div>
+  <h2>Still open</h2>
+  <p class="section-intro">Agreed in the comments: P1 to P5, the core C1 to C7 (with the round-2 edits), the lens that runs both ways, K1 to K4, S1 to S10, L1 to L6. None of it is in the three docs yet. What is left to do or decide:</p>
+  <div class="list">
+    <div class="item"><div class="id">D1</div><div class="body">
+      <div class="head"><h3>The pass over the three docs</h3><span class="chip fix">to do</span></div>
+      <p class="move">One careful session: apply everything agreed above to <code>ontology.md</code>, <code>shapes.md</code> and <code>visualizers.md</code>, move the history out (P3), and add the core and the "object, shape, visualizer" line at the top of each.</p>
+    </div></div>
+    <div class="item"><div class="id">Q1</div><div class="body">
+      <div class="head"><h3>Split <code>visualizers.md</code>?</h3><span class="chip loosen">to decide</span></div>
+      <p class="move">Keep the idea there and move the Eleventy pipeline to its own doc (S8). Not answered yet.</p>
+    </div></div>
+    <div class="item"><div class="id">Q3</div><div class="body">
+      <div class="head"><h3>Naming the calls' metaphors in the repo</h3><span class="chip loosen">to decide</span></div>
+      <p class="move">This page names the metaphors from the Any calls but no people. Is that the right line? Not answered yet.</p>
+    </div></div>
+    <div class="item"><div class="id">A1</div><div class="body">
+      <div class="head"><h3>Storage plugs</h3><span class="chip keep">decided</span></div>
+      <p class="move">Scaleway now (live: the shared compass at <code>bloob.haus/viz</code>); Google Drive as the first plug later, GitHub (L5) after.</p>
+    </div></div>
+    <div class="item"><div class="id">P1</div><div class="body">
+      <div class="head"><h3>One place for all of a person's objects</h3><span class="chip new">talk first</span></div>
+      <p class="move">Leon's model (cloud <code>docs/BACKLOG.md</code> P1): the post office stays its own place; a haus places objects that are stored anywhere. Its own architecture talk.</p>
+    </div></div>
+    <div class="item"><div class="id">B1–B5</div><div class="body">
+      <div class="head"><h3>Candidates from the calls</h3><span class="chip new">wait</span></div>
+      <p class="move">Pond as inflow, things that fade, rituals for entering, a layer above the haus, beings: each enters the docs once something built proves it (P2).</p>
+    </div></div>
+  </div>
+</section>
+
+<footer>Repo copy: <code>bloob-haus-webapp/docs/superpowers/specs/2026-12-01-trinity-review.html</code>. After your comments: one pass over the three docs, then the compass design page.</footer>
+</main>

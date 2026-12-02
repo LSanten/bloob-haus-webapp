@@ -1178,34 +1178,6 @@ GRAPH_DEFAULTS (preprocess-hook.js)
 
 ---
 
-## Implementation Phases
-
-| Phase | Milestone |
-|-------|-----------|
-| Phase 1 ✓ | Checkbox tracker working (Hugo) |
-| M4 ✓ | Modular visualizer architecture, esbuild bundling, auto-discovery (Eleventy) |
-| ✓ | Page preview visualizer — modal overlay with preview button on cards/search/tags |
-| ✓ | Auto-generated CSS/JS includes via `visualizers.json` data file |
-| ✓ | Architecture: code fence embedding syntax, `schema.md` spec, activation hierarchy |
-| Phase 2 ✓ | `graph.json` API — bidirectional link graph, always generated (`graph-builder.js`) |
-| Phase 2 ✓ | Graph visualizer — hybrid type; force-graph CDN; local + global; code fence positioning; settings ladder |
-| Phase 2 ✓ | `preprocess-hook.js` convention — visualizer-owned build-time logic, auto-discovered, zero shared-script changes |
-| Phase 2 ✓ | Graph hover tooltip — `position:fixed` mouse-following card with OG image preview + title; image field in `graph.json` nodes |
-| ✓ | `:::` container visualizers: `image-grid` (team section) + `testimonials` (Swiper carousel with autoplay) |
-| ✓ | `inject-container-raw.js` utility — extracts raw `:::` block content → `data-vis-raw` before markdown-it; enables shared parser/renderer code across Eleventy, browser, and Obsidian plugin |
-| ✓ | `browser.js` ownership convention — hybrid visualizers destroy + reinitialize third-party lib instances |
-| ✓ | Settings flow: container settings → `data-vis-settings` → renderer bakes `data-*` attrs → browser.js reads at runtime |
-| **Next** | `card-preview` visualizer (alter-engineers projects section) |
-| Next | `musings` and `slideshow` container visualizers |
-| Next | `folder-preview` extended with `style: slider-cards` (uses `node.image` from graph.json) |
-| Next | Per-page visualizer activation via frontmatter `visualizers:` field |
-| Next | Folder config (`.bloob/visualizers.json`) |
-| Future | Per-page CSS/JS inclusion (vs. all-on-every-page) |
-| Future | Webapp visualizer library, user uploads, UI configuration |
-| Future | Obsidian plugin — for `:::` containers: apply layout CSS to Obsidian-rendered content; for code fences: share parser logic directly (same as Mermaid pattern) |
-
----
-
 ## Related Documents
 
 - [Magic Machines Architecture](magic-machines.md) - The "write" counterpart to visualizers

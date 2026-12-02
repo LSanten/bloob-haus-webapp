@@ -8,7 +8,8 @@
     <h1 class="article-title">{{ (title_md if title_md else title) | mdinline | safe }}</h1>
     {% if subtitle %}<p class="article-subtitle" data-pagefind-meta="subtitle[content]" content="{{ subtitle | mdplain }}">{{ subtitle | mdinline | safe }}</p>{% endif %}
     {% if typeData and typeData.banner_text and not inside_object %}<p class="article-banner-text">{{ typeData.banner_text }}</p>{% endif %}
-    {% if author %}<p class="article-author">By {{ author }}</p>{% endif %}
+    {#- "By" only before a plain name; an author written as a phrase, with links, stands as written (6d859cda). -#}
+    {% if author %}<p class="article-author">{% if author | needsBy %}By {% endif %}{{ author | mdinline | safe }}</p>{% endif %}
     {% if byline %}<p class="article-byline">{{ byline }}</p>{% endif %}
 
     {#

@@ -1,3 +1,4 @@
+import { needsBy } from "./scripts/utils/author-line.js";
 import { readdirSync, readFileSync, existsSync, mkdirSync, copyFileSync, statSync } from "fs";
 import { execSync } from "child_process";
 import sharp from "sharp";
@@ -202,6 +203,8 @@ export default async function (eleventyConfig) {
   // | mdplain — the words of inline markdown, no syntax (`A [Redwood](https://…) Project` →
   // `A Redwood Project`), for places that show text: search metadata, attributes.
   eleventyConfig.addFilter("mdplain", (str) => stripInlineMarkdown(String(str ?? "")).trim());
+  // | needsBy — whether an author line reads "By <author>" or stands as written (scripts/utils/author-line.js).
+  eleventyConfig.addFilter("needsBy", needsBy);
 
   // The markdown-it setup lives in one place, shared with the live visualizer
   // editor, so a note renders the same in both hosts (scripts/utils/markdown-setup.js).

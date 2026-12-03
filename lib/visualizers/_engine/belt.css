@@ -20,7 +20,8 @@
   --belt-accent: #f0c86a; --belt-glow: rgba(240, 200, 106, 0.28); --belt-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
 }
 .bh-belt [hidden] { display: none !important; }
-.bh-belt button, .bh-belt input, .bh-belt textarea { font: inherit; color: inherit; }
+/* A host's own button and field looks (rings, pills) stop at the belt. */
+.bh-belt button, .bh-belt input, .bh-belt textarea { font: inherit; color: inherit; box-shadow: none; }
 .bh-belt svg { display: block; width: 20px; height: 20px; }
 .bh-belt__icon { display: grid; place-items: center; }
 
@@ -80,6 +81,7 @@
   border-radius: 10px; border: 1px solid var(--belt-line); background: transparent; font-size: 14px;
 }
 .bh-belt__card textarea { resize: vertical; min-height: 88px; }
+.bh-belt__card input:focus-visible, .bh-belt__card textarea:focus, .bh-belt__btn:focus-visible, .bh-belt__linkish:focus-visible, .bh-belt__sky button:focus-visible { outline: 2px solid var(--belt-accent); outline-offset: 1px; }
 .bh-belt__btn {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; margin: 0;
   border-radius: 999px; border: 1px solid var(--belt-line); background: transparent; color: var(--belt-ink);
@@ -87,8 +89,9 @@
 }
 .bh-belt__btn svg { width: 16px; height: 16px; }
 .bh-belt__btn--primary { background: var(--belt-ink); color: var(--belt-paper); border-color: var(--belt-ink); }
-.bh-belt__btn:disabled { opacity: 0.45; cursor: default; }
-.bh-belt__linkish { background: none; border: 0; padding: 4px 0; margin: 0; font-size: 12px; color: var(--belt-muted); text-decoration: underline; cursor: pointer; }
+.bh-belt__btn:disabled { cursor: default; }
+.bh-belt__btn--primary:disabled { background: transparent; color: var(--belt-muted); border-color: var(--belt-line); }
+.bh-belt__linkish { display: inline; background: none; border: 0; border-radius: 0; padding: 4px 0; margin: 0; font-size: 12px; color: var(--belt-muted); text-decoration: underline; cursor: pointer; }
 .bh-belt__picked { margin: 0 0 8px; font-size: 12.5px; color: var(--belt-muted); word-break: break-word; }
 .bh-belt__check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 12px; color: var(--belt-muted); }
 .bh-belt__check input { margin-top: 2px; }

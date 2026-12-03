@@ -13,6 +13,9 @@
    PICTURE: the live cell cluster fills the stage; the tuning panel sits beside it like lab notes
    COLOUR and TYPE: MELT's purple-mauve field, indigo cells, rose center; Caveat for titles, Quicksand for text
    LAYOUT: stage left, panel right; under 760px the stage stacks above the panel */
+/* The shared tokens (docs/architecture/tokens.md): the one tool belt wears them, in the post office
+   glassine the cells' own tools wear. */
+:root{--card-bg:#fffcf0;--surface-text-color:#2a2418;--border-color:#d8ccae;--accent-color:#a97c1a}
 :root{color-scheme:dark;--ink:#f6eef8;--mute:#d6c4df;--line:rgba(255,255,255,.16);--acc:#f3a9c4;--panel:rgba(24,10,40,.40)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -42,7 +45,7 @@ body[data-style=glassine] .fold{color:#2a2418}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .hud{position:absolute;left:16px;top:16px;font-size:13px;color:var(--mute);pointer-events:none}
 .fig:not([data-style=melt]) .hud{color:#6a6175}
-.fold{position:absolute;right:120px;top:12px;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:rgba(20,8,36,.35);color:var(--ink);font:600 14px Quicksand,sans-serif;cursor:pointer}
+.fold{position:absolute;right:12px;top:12px;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:rgba(20,8,36,.35);color:var(--ink);font:600 14px Quicksand,sans-serif;cursor:pointer}
 .fig:not([data-style=melt]) .fold{background:rgba(255,255,255,.7);color:#2a2140;border-color:rgba(0,0,0,.12)}
 .toast{position:absolute;left:50%;top:60px;transform:translate(-50%,-8px);max-width:min(440px,86%);padding:10px 16px;border-radius:18px;background:rgba(20,8,36,.78);color:#fff;font-size:14px;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -79,53 +82,37 @@ textarea{width:100%;height:120px;margin-top:8px;font:13px ui-monospace,monospace
 body[data-style=melt] .read{background:rgba(20,8,36,.62);color:#f6eef8;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
 body[data-style=melt] .read .meta,body[data-style=melt] .read .ties{color:#d6c4df}
 #noteIn{display:block;height:150px}
-.belt{position:absolute;right:12px;top:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.belt__open{min-height:40px;padding:0 14px 0 11px;border-radius:20px;border:0;background:rgba(255,252,240,.84);box-shadow:0 0 0 1px rgba(130,100,40,.16);color:#2a2418;font:500 14px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;gap:7px;cursor:pointer;transition:box-shadow .25s}
-.belt__open svg{width:18px;height:18px}
-.belt__open[aria-expanded=true],.belt__open.on{box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4)}
-.belt__tools{width:238px;padding:8px;border-radius:16px;background:rgba(255,252,240,.94);box-shadow:0 0 0 1px rgba(130,100,40,.16),0 8px 28px rgba(120,90,30,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:3px}
-.belt__tools[hidden]{display:none}
-.belt .tool{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:#2a2418;font:500 14px "Instrument Sans",system-ui,sans-serif;cursor:pointer;text-align:left}
-.belt .tool:hover{background:rgba(169,124,26,.08)}
-.belt .tool[aria-pressed=true]{background:rgba(169,124,26,.14);box-shadow:inset 0 0 0 1px rgba(169,124,26,.45)}
-.belt .tool svg{width:18px;height:18px;flex:none}
-.belt__sep{height:1px;background:rgba(130,100,40,.16);margin:5px 4px}
-.belt__name{display:flex;flex-direction:column;gap:4px;font:300 12px "JetBrains Mono",ui-monospace,monospace;color:#776a4c;padding:2px 10px 4px}
-.belt__name input{font:15px Newsreader,Georgia,serif;min-height:36px;border-radius:10px;border:0;box-shadow:0 0 0 1px rgba(130,100,40,.22);background:rgba(255,253,246,.92);padding:0 10px;color:#2a2418}
-.belt__state{margin:2px 10px 4px;font:13px/1.35 "Instrument Sans",system-ui,sans-serif;color:#776a4c}
+/* The cells' own tools, inside the one tool belt's card (belt.js; Leon, 2026-12-03: one belt per page). */
+.cells-tools[hidden]{display:none}
+.cells-tools{display:flex;flex-direction:column;gap:3px;min-width:220px}
+.cells-tools .tool{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.cells-tools .tool:hover{background:color-mix(in srgb,var(--accent-color) 9%,transparent)}
+.cells-tools .tool[aria-pressed=true]{background:color-mix(in srgb,var(--accent-color) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-color) 45%,transparent)}
+.cells-tools .tool svg{width:18px;height:18px;flex:none}
+.cells-tools .sep{height:1px;background:var(--border-color);margin:5px 4px}
+.cells-tools .name{display:flex;flex-direction:column;gap:4px;font-size:12px;opacity:.8;padding:2px 10px 4px}
+.cells-tools .name input{font:15px Newsreader,Georgia,serif;min-height:36px;border-radius:10px;border:0;box-shadow:0 0 0 1px var(--border-color);background:rgba(255,253,246,.92);padding:0 10px;color:#2a2418}
+.cells-tools .state{margin:2px 10px 4px;font-size:13px;line-height:1.35;opacity:.8}
+/* Which tool is in hand, while the belt is closed: a tap puts it down. */
+.mode-chip{position:absolute;right:12px;top:60px;z-index:3;min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(255,252,240,.88);box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4);color:#2a2418;font:500 13.5px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.mode-chip[hidden]{display:none}
 .cell-ed[hidden]{display:none}
 .cell-ed{display:block;margin:0;position:absolute;z-index:4;height:76px;padding:10px 12px;border:0;border-radius:14px;resize:none;background:rgba(255,252,240,.97);box-shadow:0 0 0 1px #a97c1a,0 0 18px rgba(226,172,62,.35);color:#2a2418;font:16px/1.35 Newsreader,Georgia,serif;text-align:center;outline:none}
 .cell-ed.note{background:rgba(255,241,186,.97);font:600 20px/1.2 Caveat,cursive}
 @media(max-width:760px){.wrap{grid-template-columns:1fr;height:auto}.fig{height:64vh;min-height:380px}.panel{overflow:visible}h1{font-size:36px}}
-/* The visualizer is the drawing. Its tools (the tool belt, the dials, the title and hints) stay put
-   away until the visitor opens them with the one button at the bottom; the choice is kept per browser. */
-body:not(.gui) .top,body:not(.gui) .panel,body:not(.gui) #belt,body:not(.gui) .fold,body:not(.gui) .hud{display:none}
+/* The visualizer is the drawing. Its dials, title and hints stay put away until the visitor opens them
+   from the one tool belt ("Dials"); the choice is kept per browser. */
+body:not(.gui) .top,body:not(.gui) .panel,body:not(.gui) .fold,body:not(.gui) .hud{display:none}
 body:not(.gui) .wrap{grid-template-columns:minmax(0,1fr);height:100vh;min-height:0;padding:0}
+/* the words of a cell sit above the one tool belt at the bottom */
+body:not(.gui) .read{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 body:not(.gui) .fig{height:100vh;min-height:0;border-radius:0;border:0;box-shadow:none}
-.corner{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.corner__row{display:flex;gap:8px}
-.gui-toggle,.note-btn{min-height:40px;padding:0 15px 0 12px;border-radius:20px;border:0;background:rgba(255,252,240,.84);box-shadow:0 0 0 1px rgba(130,100,40,.16);color:#2a2418;font:500 14px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;gap:7px;cursor:pointer;transition:box-shadow .25s}
-.gui-toggle svg,.note-btn svg{width:18px;height:18px}
 .shelf-link{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);z-index:20;min-height:34px;padding:0 13px;border-radius:17px;background:rgba(255,252,240,.84);box-shadow:0 0 0 1px rgba(130,100,40,.16);color:#2a2418;font:500 13.5px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;text-decoration:none}
 .shelf-link:hover,.shelf-link:focus-visible{box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4);outline:none}
 body.gui .shelf-link{position:static;display:inline-flex;margin:12px 0 0 max(3vw,16px)}
 body.board .shelf-link{display:none}
-.note-panel{width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;padding:14px;border-radius:16px;background:rgba(255,252,240,.96);box-shadow:0 0 0 1px rgba(130,100,40,.16),0 8px 28px rgba(120,90,30,.12);color:#2a2418;font:14px/1.45 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;gap:9px}
-.note-panel[hidden]{display:none}
-.note-panel b{font-weight:600;font-size:15px}
-.note-panel .kinds{display:flex;gap:14px;font-size:13.5px}
-.note-panel textarea,.note-panel input[type=email]{font:inherit;border:0;border-radius:10px;box-shadow:0 0 0 1px rgba(130,100,40,.22);background:rgba(255,253,246,.92);padding:8px 10px;color:#2a2418}
-.note-panel textarea{display:block;width:100%;height:auto;margin:0;min-height:84px;resize:vertical}
-.note-panel .ctx{display:flex;flex-wrap:wrap;gap:4px}
-.note-panel .ctx span{font:300 11px "JetBrains Mono",ui-monospace,monospace;background:rgba(169,124,26,.08);border-radius:6px;padding:2px 6px;color:#776a4c}
-.note-panel .small{font-size:12.5px;color:#776a4c;margin:0}
-.note-panel .row2{display:flex;gap:8px;flex-wrap:wrap}
-.note-panel button{font:500 13.5px "Instrument Sans",system-ui,sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,252,240,.9);box-shadow:0 0 0 1px rgba(130,100,40,.22);color:#2a2418;cursor:pointer}
-.note-panel button{display:inline-flex;align-items:center;gap:6px}
-.note-panel button.send{background:#2a2418;color:#fbf6e8}
 .pick-outline{position:fixed;z-index:60;pointer-events:none;border:2px solid #a97c1a;border-radius:8px;box-shadow:0 0 0 4px rgba(226,172,62,.25)}
 .pick-hint{position:fixed;z-index:61;left:50%;top:14px;transform:translateX(-50%);background:#2a2418;color:#fbf6e8;border-radius:999px;padding:6px 14px;font:13.5px "Instrument Sans",system-ui,sans-serif;pointer-events:none}
-.gui-toggle:hover,.gui-toggle:focus-visible,.gui .gui-toggle{box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4);outline:none}
 </style>
 <style>
 /* Opening is a motion, never a cut: an exact copy of OPENING_CSS and ARRIVE_SCRIPT in
@@ -151,21 +138,7 @@ body.board .shelf-link{display:none}
   <div class="fig" id="fig" data-style="glassine" data-bh-opens>
     <canvas id="cv" aria-hidden="true"></canvas>
     <button class="fold" id="foldLast" type="button">fold last</button>
-    <div class="belt" id="belt">
-      <button class="belt__open" id="beltOpen" type="button" aria-expanded="false" aria-controls="beltTools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 10.5-10.5-3-3L5 16z"/><path d="M13.5 7l3 3"/></svg><span id="beltLabel">tools</span></button>
-      <div class="belt__tools" id="beltTools" hidden>
-        <button class="tool" type="button" data-tool="read" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>read and open</button>
-        <button class="tool" type="button" data-tool="edit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 10.5-10.5-3-3L5 16z"/><path d="M13.5 7l3 3"/></svg>edit words</button>
-        <button class="tool" type="button" data-tool="add" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="13" r="6.5"/><circle cx="18.5" cy="6.5" r="3.4"/><path d="M18.5 5v3M17 6.5h3"/></svg>add a cell</button>
-        <button class="tool" type="button" data-tool="note" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v10.5L14.5 19H5z"/><path d="M14.5 19v-4.5H19"/></svg>add a note</button>
-        <button class="tool" type="button" data-tool="tie" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="7" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.3 8.6c4.2 1.2 2.6 6 7.6 7"/></svg>tie two cells</button>
-        <div class="belt__sep"></div>
-        <label class="belt__name">your name, on your notes<input id="myName" maxlength="40" autocomplete="name" spellcheck="false"></label>
-        <button class="tool" type="button" id="copyNote">copy the note</button>
-        <button class="tool" type="button" id="resetNote">back to the original</button>
-        <p class="belt__state" id="beltState">Changes write the note. They are kept in this browser.</p>
-      </div>
-    </div>
+    <button class="mode-chip" id="modeChip" type="button" hidden></button>
     <textarea class="cell-ed" id="cellEd" hidden aria-label="Words of this cell" spellcheck="true"></textarea>
     <div class="hud" id="hud"></div>
     <div class="toast" id="toast" role="status"></div>
@@ -200,29 +173,21 @@ body.board .shelf-link{display:none}
     <p class="note">Your slider settings are kept in this browser. The cells grow from one markdown note. Open this page with ?note= and a link to a .md, or paste a note under The note.</p>
   </aside>
 </main>
-<div class="corner">
-  <form class="note-panel" id="notePanel" hidden>
-    <b>Feedback or a wish</b>
-    <p class="small">Every visualizer is still growing. What you write here is read and built in.</p>
-    <div class="kinds" role="radiogroup" aria-label="What kind of note">
-      <label><input type="radio" name="kind" value="idea" checked> An idea</label>
-      <label><input type="radio" name="kind" value="bug"> Something broke</label>
-    </div>
-    <textarea id="fbText" maxlength="3800" required aria-label="Your note" placeholder="What would you change, or what did you notice?"></textarea>
-    <div class="row2"><button type="button" id="fbPoint"><svg class="target" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg> Point at something</button></div>
-    <p class="small" id="fbPicked" hidden></p>
-    <input type="email" id="fbEmail" maxlength="200" aria-label="Your email (optional)" placeholder="Your email, if you'd like an answer">
-    <p class="small">Signed in at Bloob Haus, a note goes with your account, which helps us trust it; you can send it without.</p>
-    <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fbSendCtx" checked style="margin-top:3px"> <span>Send how the page is set up with it (tools, style, screen size).</span></label>
-    <div class="ctx" id="fbCtx"></div>
-    <p class="small">What is written in the cells is never sent, only your note and what you point at.</p>
-    <div class="row2"><button type="submit" class="send">Send</button></div>
-    <p class="small" id="fbStatus" aria-live="polite"></p>
-  </form>
-  <div class="corner__row">
-    <button class="note-btn" id="noteBtn" type="button" aria-expanded="false" aria-controls="notePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>feedback or a wish</span></button>
-    <button class="gui-toggle" id="guiToggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>edit and dials</span></button>
-  </div>
+<div class="cells-tools" id="cellsTools" hidden>
+  <button class="tool" type="button" data-tool="read" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>read and open</button>
+  <button class="tool" type="button" data-tool="edit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 10.5-10.5-3-3L5 16z"/><path d="M13.5 7l3 3"/></svg>edit words</button>
+  <button class="tool" type="button" data-tool="add" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="13" r="6.5"/><circle cx="18.5" cy="6.5" r="3.4"/><path d="M18.5 5v3M17 6.5h3"/></svg>add a cell</button>
+  <button class="tool" type="button" data-tool="note" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v10.5L14.5 19H5z"/><path d="M14.5 19v-4.5H19"/></svg>add a note</button>
+  <button class="tool" type="button" data-tool="tie" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="7" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.3 8.6c4.2 1.2 2.6 6 7.6 7"/></svg>tie two cells</button>
+  <div class="sep"></div>
+  <label class="name">your name, on your notes<input id="myName" maxlength="40" autocomplete="name" spellcheck="false"></label>
+  <button class="tool" type="button" id="copyNote">copy the note</button>
+  <button class="tool" type="button" id="resetNote">back to the original</button>
+  <p class="state" id="beltState">Changes write the note. They are kept in this browser.</p>
+</div>
+<div class="cells-tools" id="dialsTool" hidden>
+  <button class="tool" type="button" id="guiToggle" aria-pressed="false">show the dials</button>
+  <p class="state">The dials tune how the cells feel and look. Kept in this browser.</p>
 </div>
 <script type="text/markdown" id="seeds">
 ---
@@ -913,22 +878,22 @@ addEventListener('keydown', e => {
 });
 
 /* accessible mirror of the visible cells */
-/* ---------- the tool belt: every tool writes the note ---------- */
+/* ---------- the cells' tools, in the one tool belt: every tool writes the note ---------- */
 const NOTE_KEY = 'bloob-cells:note', NAME_KEY = 'bloob-cells:name';
-const ed = document.getElementById('cellEd'), beltOpen = document.getElementById('beltOpen'), beltTools = document.getElementById('beltTools'), beltState = document.getElementById('beltState'), myName = document.getElementById('myName');
+const ed = document.getElementById('cellEd'), cellsTools = document.getElementById('cellsTools'), modeChip = document.getElementById('modeChip'), beltState = document.getElementById('beltState'), myName = document.getElementById('myName');
 const HINT = {read:'', edit:'Click any words to change them. Enter keeps them, Esc stops.', add:'Click a cell to grow a new cell from it, then type.', note:'Click a cell to pin a note to it, then type.', tie:'Click one cell, then another, to tie them.'};
-const LABEL = {read:'tools', edit:'editing words', add:'adding cells', note:'adding notes', tie:'tying cells'};
+const LABEL = {read:'', edit:'editing words', add:'adding cells', note:'adding notes', tie:'tying cells'};
 function setTool(t){
   tool = t; tieFrom = null;
-  beltTools.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
-  document.getElementById('beltLabel').textContent = LABEL[t];
-  beltOpen.classList.toggle('on', t !== 'read');
+  cellsTools.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
+  modeChip.hidden = t === 'read'; modeChip.textContent = LABEL[t] ? LABEL[t] + ' ×' : '';
+  modeChip.setAttribute('aria-label', LABEL[t] ? 'Stop ' + LABEL[t] : '');
   if (HINT[t]) toast(HINT[t]);
 }
-function showBelt(open){ beltTools.hidden = !open; beltOpen.setAttribute('aria-expanded', String(open)); }
-beltOpen.addEventListener('click', () => showBelt(beltTools.hidden));
-document.addEventListener('pointerdown', e => { if (!document.getElementById('belt').contains(e.target)) showBelt(false); });
-beltTools.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b){ setTool(b.dataset.tool); showBelt(false); } });
+let belt = null;   // the one tool belt, once it has arrived (see "the one tool belt" below)
+function showBelt(open){ if (belt){ if (open) belt.open('cells'); else belt.close(); } }
+modeChip.addEventListener('click', () => setTool('read'));
+cellsTools.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b){ setTool(b.dataset.tool); showBelt(false); } });
 try { myName.value = localStorage.getItem(NAME_KEY) || ''; } catch {}
 myName.addEventListener('input', () => { try { localStorage.setItem(NAME_KEY, myName.value.trim()); } catch {} });
 function hashOf(s){ let x = 5381; for (let i = 0; i < s.length; i++) x = (x*33 + s.charCodeAt(i)) >>> 0; return x.toString(36); }
@@ -1080,66 +1045,68 @@ document.fonts?.ready.then(() => wrapCache.clear());
 
 /* ---------- loop ---------- */
 const hud = document.getElementById('hud');
-// the one button: open the tools and dials, or put them away again (reading only)
+// the dials, from the belt: show them, or put them away again (reading only)
 const guiToggle = document.getElementById('guiToggle');
 function setGui(on, keep){
   document.body.classList.toggle('gui', on);
   guiToggle.setAttribute('aria-pressed', String(on));
-  guiToggle.querySelector('span').textContent = on ? 'put tools away' : 'edit and dials';
+  guiToggle.textContent = on ? 'put the dials away' : 'show the dials';
   if (!on) setTool('read');
   if (keep) { try { localStorage.setItem('bloob-cells:gui', on ? 'on' : 'off'); } catch {} }
 }
 { let on = false; try { on = localStorage.getItem('bloob-cells:gui') === 'on'; } catch {} setGui(on, false); }
 guiToggle.addEventListener('click', () => setGui(!document.body.classList.contains('gui'), true));
 
-// the note button: always there, even with the tools put away. A note carries what was on screen.
+// the one tool belt (belt.js, put in at the bh:belt mark by the build): always there, even with the
+// dials put away. It carries the cells' tools and the dials as its own, and a note to us says how the
+// page is set up (never what the cells say). One belt on every page (Leon, 2026-12-03).
 {
-  const panel = document.getElementById('notePanel'), btn = document.getElementById('noteBtn');
-  const fbText = document.getElementById('fbText'), fbStatus = document.getElementById('fbStatus'), fbPicked = document.getElementById('fbPicked'), fbCtx = document.getElementById('fbCtx');
-  let picked = null, pointing = false;
-  const context = () => {
-    const items = ["visualizer: cells (rung 0)", "note: " + noteHome, "tools: " + (document.body.classList.contains('gui') ? "open" : "put away"), "style: " + (document.body.dataset.style || ""), "screen: " + innerWidth + "x" + innerHeight];
-    const out = document.getElementById('fbSendCtx').checked ? items : ["visualizer: cells (rung 0)"];
-    if (picked) out.push("pointed at: " + picked);
-    return out;
-  };
-  document.getElementById('fbSendCtx').addEventListener('change', () => drawCtx());
-  const drawCtx = () => { fbCtx.textContent = ''; for (const t of context()){ const s = document.createElement('span'); s.textContent = t; fbCtx.append(s); } };
-  const show = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open){ drawCtx(); fbText.focus(); } };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); show(panel.hidden); });
-  panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-  document.addEventListener('pointerdown', (e) => { if (!pointing && !e.target.closest('.corner')) show(false); });
-  document.getElementById('fbPoint').addEventListener('click', () => {
-    pointing = true; panel.hidden = true;
+  const SVG = (b) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>';
+  const bloobHref = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && (x.hostname === 'bloob.haus' || x.hostname.endsWith('.bloob.haus')) ? x.href : null; } catch { return null; } };
+  let signIn = 'https://post-office.bloob.haus/login?callbackURL=' + encodeURIComponent(String(location.href).split('#')[0]);
+  const who = () => fetch('/viz/mine.json', {credentials: 'same-origin', cache: 'no-store'})
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && typeof j.signIn === 'string' && bloobHref(j.signIn)) signIn = bloobHref(j.signIn); return j && j.signedIn ? {name: j.name || '', email: j.email || ''} : null; }, () => null);
+  const context = () => ["visualizer: cells (rung 0)", "note: " + noteHome, "tool: " + tool, "dials: " + (document.body.classList.contains('gui') ? "open" : "put away"), "style: " + (document.body.dataset.style || ""), "screen: " + innerWidth + "x" + innerHeight];
+  // Pointing, this page's way: a spot on the drawing says where on it.
+  const pointOnPage = (done) => {
     const outline = document.createElement('div'); outline.className = 'pick-outline';
     const hint = document.createElement('div'); hint.className = 'pick-hint'; hint.textContent = 'Click what your note is about. Esc to stop.';
     document.body.append(outline, hint);
-    const target = (e) => { const n = document.elementFromPoint(e.clientX, e.clientY); return n && !n.closest('.corner, .pick-hint, .pick-outline') ? n : null; };
+    const target = (e) => { const n = document.elementFromPoint(e.clientX, e.clientY); return n && !n.closest('.bh-belt, .pick-hint, .pick-outline') ? n : null; };
     const move = (e) => { const n = target(e); outline.hidden = !n; if (!n) return; const r = n.getBoundingClientRect(); Object.assign(outline.style, {top: r.top - 3 + 'px', left: r.left - 3 + 'px', width: r.width + 6 + 'px', height: r.height + 6 + 'px'}); };
+    let ended = false;
+    const end = () => { if (ended) return false; ended = true; removeEventListener('pointermove', move, true); removeEventListener('click', click, true); removeEventListener('keydown', key, true); outline.remove(); hint.remove(); return true; };
     const finish = (n, e) => {
-      removeEventListener('pointermove', move, true); removeEventListener('click', click, true); removeEventListener('keydown', key, true);
-      outline.remove(); hint.remove();
-      if (n){ const t = (n.id === 'cv' && e) ? 'the cells, at ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) : (n.innerText || n.getAttribute('aria-label') || n.localName).trim().replace(/\s+/g, ' '); picked = t.length > 60 ? t.slice(0, 59) + '…' : t; }
-      fbPicked.hidden = !picked; fbPicked.textContent = picked ? 'Pointing at “' + picked + '”' : '';
-      setTimeout(() => { pointing = false; show(true); }, 0);
+      if (!end()) return;
+      let label = null;
+      if (n){ const t = (n.id === 'cv' && e) ? 'the cells, at ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) : (n.innerText || n.getAttribute('aria-label') || n.localName).trim().replace(/\s+/g, ' '); label = t.length > 60 ? t.slice(0, 59) + '…' : t; }
+      setTimeout(() => done(label, n || null), 0);
     };
     const click = (e) => { e.preventDefault(); e.stopImmediatePropagation(); finish(target(e), e); };
     const key = (e) => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finish(null); } };
     addEventListener('pointermove', move, true); addEventListener('click', click, true); addEventListener('keydown', key, true);
-  });
-  panel.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = fbText.value.trim(); if (!text) return;
-    const kind = (panel.querySelector('input[name="kind"]:checked') || {}).value || 'idea';
-    const now = new Date().toISOString();
-    const body = {kind, text, route: String(location.href).slice(0, 300), log: context().map(label => ({t: now, kind: label.startsWith('pointed at') ? 'picked' : 'context', label: label.slice(0, 120)}))};
-    const email = document.getElementById('fbEmail').value.trim(); if (email) body.email = email;
-    fbStatus.textContent = 'Sending…';
-    fetch("https://post-office.bloob.haus/api/feedback", {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'include'})
-      .then(r => { if (!r.ok) throw new Error(r.status === 429 ? 'Too many notes for now. Try again in a while.' : 'That did not go through. Try again in a moment.'); return r.json().catch(() => ({})); })
-      .then(res => { fbText.value = ''; picked = null; fbPicked.hidden = true; drawCtx(); fbStatus.textContent = res && res.signed ? 'Sent, from your account. Thank you.' : 'Sent. Thank you.'; })
-      .catch(err => { fbStatus.textContent = err.message; });
-  });
+    return end;
+  };
+  const dialsTool = document.getElementById('dialsTool');
+  const mount = (B) => {
+    belt = B.mountBelt({
+      who,
+      signIn: () => signIn,
+      links: [{label: 'Your visualizers', href: 'https://bloob.haus/viz/mine'}],
+      send: (body) => B.sendNote('https://post-office.bloob.haus/api/feedback', body),
+      route: () => String(location.href).slice(0, 300),
+      sky: false,
+      point: pointOnPage,
+      context: {label: 'Send how the page is set up with it (tools, style, screen size).', read: context},
+      privacyLine: 'What is written in the cells is never sent, only your note and what you point at.',
+      tools: [
+        {id: 'cells', label: 'Edit the cells', icon: SVG('<path d="M4 20l4-1 10.5-10.5-3-3L5 16z"/><path d="M13.5 7l3 3"/>'), build: (card) => { cellsTools.hidden = false; card.append(cellsTools); }},
+        {id: 'dials', label: 'Dials: tune the feel', icon: SVG('<circle cx="12" cy="12" r="7.5"/><path d="M12 12l3.6-3.6"/><path d="M12 2.5v2M21.5 12h-2M4.5 12h-2"/>'), build: (card) => { dialsTool.hidden = false; card.append(dialsTool); }},
+      ],
+    });
+  };
+  if (window.BloobBelt) mount(window.BloobBelt); else addEventListener('bloob-belt', () => mount(window.BloobBelt), {once: true});
 }
 let last = performance.now(), acc = 0, T = 0, frames = 0, fpsT = 0, fps = 60;
 function frame(now){
@@ -1185,5 +1152,6 @@ if (staleDraft) toast('The note was updated since your changes here, so this sho
 requestAnimationFrame(frame);
 }
 </script>
+<!-- bh:belt -->
 </body>
 </html>

@@ -144,3 +144,16 @@ describe("one belt, every page", () => {
     expect(src).toContain("if (e.pointerType !== \"mouse\" || pinned || openTool || pointing) return;");
   });
 });
+
+describe("a note says how the page is set up (2026-12-03, compass and cells on the one belt)", () => {
+  it("context lines go first in the log, as context entries", () => {
+    const b = noteBody({ kind: "idea", text: "hi", context: ["screen: 10x10", "  ", "theme: day"], log: [{ t: "x", kind: "click", label: "a" }], now: "T" });
+    expect(b.log).toEqual([{ t: "T", kind: "context", label: "screen: 10x10" }, { t: "T", kind: "context", label: "theme: day" }, { t: "x", kind: "click", label: "a" }]);
+  });
+  it("no context and no log: no log at all", () => {
+    expect(noteBody({ kind: "idea", text: "hi", context: [] }).log).toBeUndefined();
+  });
+  it("a page without day and night can leave the sky tool out", () => {
+    expect(src).toContain('!(t.id === "sky" && opts.sky === false)');
+  });
+});

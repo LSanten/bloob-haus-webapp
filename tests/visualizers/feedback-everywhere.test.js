@@ -3,8 +3,8 @@ import { readFileSync } from "fs";
 
 // Leon, 2026-12-01: every Bloob Haus page carries the feedback button, it says what it is for
 // ("Feedback or a wish"), and pointing at something is marked with a target, so it reads at a glance.
-// Since 2026-12-03 the haus and the catalog wear the one tool belt (belt.js), so they say it the same
-// way by being the same thing; the compass and cells pages still carry their own until they join it.
+// Since 2026-12-03 every page wears the one tool belt (belt.js), so they say it the same way by being
+// the same thing: the haus, the catalog, and the compass and cells pages (put in at their bh:belt mark).
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf-8");
 const belt = read("lib/visualizers/_engine/belt.js");
 const own = {
@@ -24,12 +24,18 @@ describe("feedback reads the same everywhere", () => {
     expect(read("lib/visualizer-editor/ui.js")).not.toContain("bloob-feedback");
   });
   for (const [name, src] of Object.entries(own)) {
-    it(`${name}: calls it "Feedback or a wish"`, () => {
-      expect(src).toContain("Feedback or a wish");
-      expect(src).not.toMatch(/>\s*Send a note\s*</);
+    it(`${name}: wears the one belt, put in at its mark, and mounts it once`, () => {
+      expect(src.split("<!-- bh:belt -->").length).toBe(2);
+      expect(src.match(/\.mountBelt\(/g)).toHaveLength(1);
     });
-    it(`${name}: pointing carries the target symbol`, () => {
-      expect(src).toMatch(/class="?target"?|class: "target"/);
+    it(`${name}: carries no belt or note form of its own`, () => {
+      expect(src).not.toMatch(/id="(fbForm|notePanel|beltPanel|beltBtn|beltOpen|fbText|fbPoint)"/);
+      expect(src).not.toMatch(/fetch\([^)]*api\/feedback/);
     });
   }
+  it("cells: its own tools ride in the belt, as page tools", () => {
+    expect(own.cells).toMatch(/id: 'cells', label: 'Edit the cells'/);
+    expect(own.cells).toMatch(/id: 'dials', label: 'Dials: tune the feel'/);
+    expect(own.cells).toContain("sky: false");
+  });
 });

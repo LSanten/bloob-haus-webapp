@@ -9,31 +9,40 @@
 /* VOICE: calm and practical, a group's shared page, not a dashboard
    IDEA: a paper compass. Its points are the sections; the chosen point's paper unfolds below and is written on in place
    PICTURE: the rose with its brass needle, the paper beneath it
-   COLOUR and TYPE: the post office's warm world (Leon, 2026-12-02, 53d0804a): ochre light by day, a warm dark by
-   night, soft colour gradients behind, brass accents; its serif for names, system faces only (no font requests)
+   COLOUR and TYPE: three skies (Leon, 2026-12-02 evening, c971ca16 + f7c8dfd5): day is near-white paper on a flat,
+   barely warm ground, close to the first fog-paper look; dawn sits between, dimmer sand under a soft peach and
+   lavender sky (the only sky with a gradient); night is a warm dark with more contrast than before. Brass accents;
+   a serif for names, system faces only (no font requests)
    LAYOUT: one column; the note (the text file) slides in from the side; the tool belt sits in the corner */
 :root {
-  --bg: #f8f1d8; --paper: #fffaf0; --ink: #2a2418; --muted: #6f6347; --line: #e6d7ae;
-  --brass: #a97c1a; --brass-soft: #f7e7b8; --slot: #b3a37a; --glow: rgba(226, 172, 62, 0.22);
-  --world-1: #fbe6a4; --world-2: #f8dcc0; --world-3: #eef0cf; --halo: rgba(226, 172, 62, 0.32);
+  --bg: #efeee9; --paper: #fdfcf9; --ink: #1d1c18; --muted: #57534a; --line: #d9d5ca;
+  --brass: #9a6c16; --brass-soft: #f1e6cc; --slot: #9c9686; --glow: rgba(154, 108, 22, 0.14);
+  --world-1: transparent; --world-2: transparent; --world-3: transparent; --halo: rgba(120, 100, 60, 0.12);
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1a1812; --paper: #24211a; --ink: #f3ecda; --muted: #c4b48f; --line: #3a3324;
-    --brass: #e9c162; --brass-soft: #3a2f17; --slot: #8a7c5c; --glow: rgba(233, 193, 98, 0.18);
-    --world-1: #2f2913; --world-2: #34241a; --world-3: #1c2117; --halo: rgba(233, 193, 98, 0.2);
+  :root:not([data-theme="light"]):not([data-theme="dawn"]) {
+    --bg: #121110; --paper: #1d1b17; --ink: #f8f4ea; --muted: #d6cbb0; --line: #48412f;
+    --brass: #f0c86a; --brass-soft: #3d3119; --slot: #9a8c69; --glow: rgba(240, 200, 106, 0.16);
+    --world-1: transparent; --world-2: transparent; --world-3: transparent; --halo: rgba(240, 200, 106, 0.12);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1a1812; --paper: #24211a; --ink: #f3ecda; --muted: #c4b48f; --line: #3a3324;
-  --brass: #e9c162; --brass-soft: #3a2f17; --slot: #8a7c5c; --glow: rgba(233, 193, 98, 0.18);
-  --world-1: #2f2913; --world-2: #34241a; --world-3: #1c2117; --halo: rgba(233, 193, 98, 0.2);
+  --bg: #121110; --paper: #1d1b17; --ink: #f8f4ea; --muted: #d6cbb0; --line: #48412f;
+  --brass: #f0c86a; --brass-soft: #3d3119; --slot: #9a8c69; --glow: rgba(240, 200, 106, 0.16);
+  --world-1: transparent; --world-2: transparent; --world-3: transparent; --halo: rgba(240, 200, 106, 0.12);
   color-scheme: dark;
+}
+/* Dawn: between day and night, dimmer than day, a soft sky behind. */
+:root[data-theme="dawn"] {
+  --bg: #ddd3c6; --paper: #f1ebe1; --ink: #24201b; --muted: #5b5247; --line: #c9bcaa;
+  --brass: #9a6a1e; --brass-soft: #ead9bd; --slot: #998a76; --glow: rgba(200, 120, 90, 0.16);
+  --world-1: #ebc7b3; --world-2: #cdc2d8; --world-3: #e3d3b0; --halo: rgba(214, 140, 110, 0.22);
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -82,6 +91,10 @@ button { font: inherit; color: inherit; }
 .point:hover, .point[aria-current="true"] { color: var(--ink); }
 .point[aria-current="true"] .nm { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .point.dragging { cursor: grabbing; color: var(--ink); z-index: 5; }
+/* Who is at this point now (79d55eef): a dot in their colour, a third of the room's faces, and tiny initials. */
+.here { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: 3px; justify-content: inherit; pointer-events: none; }
+.who { display: inline-flex; align-items: center; gap: 3px; font: 600 0.58rem/1 var(--font-body); letter-spacing: 0.04em; color: var(--muted); }
+.who i { width: 9px; height: 9px; border-radius: 50%; display: block; box-shadow: 0 0 0 1.5px var(--paper); }
 .add-point { margin-top: 2px; font-size: 0.82rem; color: var(--muted); background: none; border: 1px dashed var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
 .add-point:hover { color: var(--ink); border-color: var(--slot); }
 
@@ -199,9 +212,10 @@ a.pill { text-decoration: none; }
 <div class="belt">
   <div class="belt-panel" id="beltPanel" hidden>
     <p class="tb-head">Your settings</p>
-    <div class="seg" role="group" aria-label="Day or night" id="sky">
+    <div class="seg" role="group" aria-label="Day, dawn or night" id="sky">
       <button type="button" data-sky="auto" aria-pressed="true">auto</button>
       <button type="button" data-sky="day" aria-pressed="false">day</button>
+      <button type="button" data-sky="dawn" aria-pressed="false">dawn</button>
       <button type="button" data-sky="night" aria-pressed="false">night</button>
     </div>
     <p class="hint">Kept in this browser only.</p>
@@ -544,7 +558,24 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
       dragPoint(b, i);
       wrap.append(b);
     });
+    drawHere();
   }
+  // ---- who is where (79d55eef): the room that holds this page says where everyone else is ----------------
+  let here = [];
+  function drawHere() {
+    const pts = $("roseWrap").querySelectorAll(".point");
+    pts.forEach((b) => { const h = b.querySelector(".here"); if (h) h.remove(); });
+    here.forEach((p) => {
+      const b = pts[p.point]; if (!b) return;
+      let h = b.querySelector(".here");
+      if (!h) { h = document.createElement("span"); h.className = "here"; b.append(h); }
+      const w = document.createElement("span"); w.className = "who"; w.title = p.name + " is here";
+      const dot = document.createElement("i"); dot.style.background = p.color;
+      w.append(dot, document.createTextNode(p.initials));
+      h.append(w);
+    });
+  }
+  const tellAt = () => { if (noteHome === "host" && hostOrigin) { try { parent.postMessage({ type: "bloob-at", point: current }, hostOrigin); } catch (_) {} } };
   function placePoint(b, angle) {
     const { W, size, cx, cy, R } = geo, a = (angle * Math.PI) / 180, sx = Math.sin(a), cy2 = Math.cos(a);
     b.querySelector(".dir").textContent = dirOf(angle);
@@ -585,6 +616,7 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
     current = i;
     setNeedle(doc.sections[i].angle);
     layoutPoints(); drawPaper(true);
+    tellAt();
   }
 
   // ---- the paper: writing in place ------------------------------------------------------------------
@@ -856,9 +888,9 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   // ---- the tool belt: day and night, and a note to Bloob Haus with its context -------------------------
   let picked = null, pointing = false;
   function context() {
-    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const th = document.documentElement.dataset.theme, dark = th ? th === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     // Never the compass's own words (a point's name is something someone wrote): only which one is open.
-    const items = ["visualizer: " + VERSION, "note: " + noteHome, "open: point " + (current + 1) + " of " + doc.sections.length, "theme: " + (dark ? "night" : "day"), "screen: " + innerWidth + "x" + innerHeight];
+    const items = ["visualizer: " + VERSION, "note: " + noteHome, "open: point " + (current + 1) + " of " + doc.sections.length, "theme: " + (th === "dawn" ? "dawn" : dark ? "night" : "day"), "screen: " + innerWidth + "x" + innerHeight];
     const out = $("fbCtx").checked ? items : ["visualizer: " + VERSION];
     if (picked) out.push("pointed at: " + picked);
     return out;
@@ -881,9 +913,9 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pointing) { belt(false); noteOpen(false); } });
   function applySky(v) {
     $("sky").querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.sky === v)));
-    if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v === "night" ? "dark" : "light";
+    if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v === "night" ? "dark" : v === "dawn" ? "dawn" : "light";
   }
-  try { const sv = localStorage.getItem(SKY_KEY); if (sv === "day" || sv === "night") applySky(sv); } catch (_) {}
+  try { const sv = localStorage.getItem(SKY_KEY); if (sv === "day" || sv === "dawn" || sv === "night") applySky(sv); } catch (_) {}
   $("sky").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { applySky(b.dataset.sky); try { localStorage.setItem(SKY_KEY, b.dataset.sky); } catch (_) {} drawCtx(); }));
   const describe = (node) => { const t = (node.innerText || node.getAttribute("aria-label") || node.localName).trim().replace(/\s+/g, " "); return t.length > 60 ? t.slice(0, 59) + "…" : t; };
   const showPicked = () => { $("fbPicked").hidden = !picked; if (picked) $("fbPicked").querySelector("span").textContent = "“" + picked + "”"; drawCtx(); };
@@ -977,13 +1009,23 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
     if (d && d.type === "bloob-note" && typeof d.md === "string" && e.source === parent) {
       const first = noteHome !== "host";
       noteHome = "host"; hostOrigin = e.origin === "null" ? null : e.origin; document.body.classList.add("held");
-      if (first) { pendingHostMd = null; if (typeof d.rev === "number") hostRev = d.rev; plant(d.md, false); applyMode(); } else applyHostNote(d.md, d.rev);
+      if (first) { pendingHostMd = null; if (typeof d.rev === "number") hostRev = d.rev; plant(d.md, false); applyMode(); tellAt(); } else applyHostNote(d.md, d.rev);
       setState(hostOrigin ? "Changes go back to the page that holds this compass." : "This compass is held by another page.");
     }
     if (d && d.type === "bloob-mode" && e.source === parent) { viewOnly = d.mode === "view"; applyMode(); }
     if (d && d.type === "bloob-picked" && e.source === parent && e.origin === location.origin && pickDone) pickDone(typeof d.label === "string" ? d.label : "");
     // From the room only: it is this page's own origin (bloob.haus/viz), never a page framing it from elsewhere.
     if (d && d.type === "bloob-account" && e.source === parent && e.origin === location.origin) showAccount(d);
+    // Where everyone else is (bloob-people), and a tap on someone's face in the room's bar (bloob-goto).
+    if (d && d.type === "bloob-people" && e.source === parent && e.origin === location.origin && Array.isArray(d.people)) {
+      here = d.people.filter((p) => p && Number.isInteger(p.point) && typeof p.name === "string").slice(0, 40).map((p) => ({
+        point: p.point, name: p.name.slice(0, 40), initials: String(p.initials || "").slice(0, 2),
+        color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#9c9686" }));
+      drawHere();
+    }
+    if (d && d.type === "bloob-goto" && e.source === parent && e.origin === location.origin && Number.isInteger(d.point) && d.point >= 0 && d.point < doc.sections.length) {
+      go(d.point); $("roseWrap").scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    }
     // the room saved exactly what this page sent: the page now shows that version
     if (d && d.type === "bloob-rev" && e.source === parent && typeof d.rev === "number" && pendingHostMd == null) hostRev = d.rev;
   });

@@ -250,7 +250,7 @@ Both fields accept the same value formats:
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `default_shape` | string | — | Fallback shape for pages with no `bloob-shape:` in frontmatter. Governs their **layout** and, through it, their **commentability** (see `docs/architecture/shapes.md` → "Comments — a shape behavior"). Only influences layout selection — body rendering (`renderFilescope`) never fires from the default. If the named shape has no `lib/visualizers/[name]/` folder yet, it silently falls through to `page.njk` (which is commentable). This lets you declare a future shape name without breaking the build. Optional — an undeclared page is a valid "undefined pile" state. Example: `default_shape: marble`. |
+| `default_shape` | string | — | Fallback shape for pages with no `bloob-shape:` in frontmatter. Governs their **layout** and, through it, their **commentability** (see `docs/architecture/site-builder-visualizers.md` → "Comments — a shape behavior"). Only influences layout selection — body rendering (`renderFilescope`) never fires from the default. If the named shape has no `lib/visualizers/[name]/` folder yet, it silently falls through to `page.njk` (which is commentable). This lets you declare a future shape name without breaking the build. Optional — an undeclared page is a valid "undefined pile" state. Example: `default_shape: marble`. |
 
 #### Internal links
 
@@ -561,7 +561,7 @@ example (alter-engineers) are in `themes.md` → "Article-shape sizing tokens".
 ### Article-shape per-page settings (`::: settings` block)
 
 Authored in a `::: settings` block in the page body, not in frontmatter — see
-`shapes.md` → "The `shape_settings` mechanism".
+`site-builder-visualizers.md` → "The `shape_settings` mechanism".
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|

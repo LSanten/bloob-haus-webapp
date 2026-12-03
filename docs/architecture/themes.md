@@ -527,7 +527,7 @@ themes/[theme-name]/assets/css/visualizers/[visualizer-name].css
 
 Use this for theme personality on top of shared components — e.g., making `.fp-card__title` orange in the AE theme while keeping the shared layout in `lib/visualizers/folder-preview/styles.css`. Keep overrides minimal: only properties that differ from the shared baseline.
 
-Full details in [visualizers.md → Theme-specific visualizer CSS overrides](visualizers.md).
+Full details in [site-builder-visualizers.md → Theme-specific visualizer CSS overrides](site-builder-visualizers.md).
 
 ### Visualizer CSS Contract
 

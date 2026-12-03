@@ -56,8 +56,11 @@ history below used to sit inside them.
   holds"), and Leon's drawing of 2026-12-01 (every visualizer). Only the last stays, as a way of
   speaking: a lens that runs both ways.
 - **Magic machines left the trinity (S10).** They are Leon's small apps, unrelated to visualizers.
-- **Not applied, still open:** Q1 (split `visualizers.md` into the idea and a pipeline doc) and Q3
-  (naming the call metaphors in the repo); the call candidates wait for something built (P2).
+- **Q1 decided the same day (Leon):** the site-builder mechanics left the trinity for
+  `site-builder-visualizers.md`, from `visualizers.md` *and* `shapes.md`, because visualizers already
+  ship without the site builder (the compass). The trinity holds only what is true in every host.
+- **Still open:** Q3 (naming the call metaphors in the repo); the call candidates wait for something
+  built (P2).
 
 ## 2026-11-14 — The docs loop starts: build from the public guide, correct, distill
 

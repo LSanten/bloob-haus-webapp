@@ -7,7 +7,7 @@ layout: layouts/article.njk
   Every melt content page declares `bloob-shape: article` (2026-07-27), so this
   file is only reached by the preprocessor's step-5 default — an ordinary page
   whose declared shape does not exist yet, e.g. `bloob-shape: guide` before a
-  `guide` shape is built. See shapes.md → "Unknown shape names".
+  `guide` shape is built. See docs/architecture/site-builder-visualizers.md → "Unknown shape names".
 
   It cannot simply be deleted: the fallback resolves to the literal path
   `layouts/page.njk`, so Eleventy needs the file to exist. Making it an alias

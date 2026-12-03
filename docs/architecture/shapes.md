@@ -41,8 +41,11 @@ This is the contract: the mechanism every shape (visualizer, bloob object) obeys
 
 ## Two scopes
 
-- **Inline scope** — authored as a `:::` block inside a page body. Rendered by the visualizer's `transform()` + optional `browser.js`. No layout needed.
-- **File scope** — its own `.md` file with `bloob-shape:` in frontmatter. Requires a `layout.njk` in the shape folder. Two sub-patterns exist (see below): the shape can replace the body entirely via `renderFilescope`, or it can act as a pure layout wrapper and leave the body untouched.
+- **Inline scope** — authored as a `:::` block inside a page body.
+- **File scope** — its own `.md` file with `bloob-shape:` in its top block; the shape draws the whole page.
+- **Page scope** — a one-page visualizer: one HTML file that reads a note in the browser (rung 0, `making-visualizers.md`).
+
+How this repo's site builder handles each (layouts, `renderFilescope`, template shapes) is in [`site-builder-visualizers.md`](site-builder-visualizers.md).
 
 ## Inline opener syntax
 
@@ -443,136 +446,21 @@ always package it as a full letter and encrypt the body"*.
 push. It is decided when that way back is built (the GitHub plug, `ontology.md` → "A lens that runs
 both ways").
 
-## Conversion checklist per shape type
+## How this repo's site builder runs shapes
 
-### Inline-only shapes (`build-time`, `runtime`, or `hybrid` used only as `:::`)
+Layouts (`layout.njk`), the preprocessor's layout and identity resolution, `default_shape`, the
+`:::settings` → `shape_settings` mechanism, the `_base` partials, unknown-shape fallbacks and the
+per-type conversion checklists are how *this repo's* Eleventy site builder hosts shapes. A visualizer
+that ships without it (the compass) needs none of them. They live in
+[`site-builder-visualizers.md`](site-builder-visualizers.md).
 
-These are already valid shapes. Remaining gaps are documentation only:
-
-- [ ] `manifest.json` exists with correct `type`
-- [ ] `schema.md` exists with settings table and examples
-
-No `layout.njk` needed — ever.
-
-### Layout-only shapes (no body renderer — pure layout wrapper)
-
-The simplest file-scope pattern: the shape provides a `layout.njk` template and optional `styles.css`, but does NOT replace the body. The user's markdown content renders normally inside the layout. `article` is the canonical example.
-
-Checklist:
-- [ ] `manifest.json` has `"type": "layout"` and `"defaultLayout": "layouts/[name].njk"`
-- [ ] No `index.js` — there is no `renderFilescope` and no `transform()`
-- [ ] `layout.njk` inherits from `layouts/base.njk`; renders `{{ content | safe }}` inside its chrome
-- [ ] `styles.css` uses only CSS token contract variables (see "Token-based styles.css" below)
-- [ ] `schema.md` documents settings and activation
-- [ ] User only needs `bloob-shape: [name]` in frontmatter — no `layout:` required
-
-Layout resolution for layout-only shapes: the preprocessor derives the layout name directly from the shape folder name (`bloob-shape: article` → `layouts/article.njk`). This path does **not** read `manifest.defaultLayout` — that field is only used by `assemble-src.js` to know which file to copy (Step 2b.5), and by `renderFilescope` shapes to inject the layout via `shapeManifestLayout`. See the manifest.defaultLayout asymmetry note in DECISIONS.md 2026-06-05.
-
-### renderFilescope shapes (`file-scope` type, or `hybrid` used as a full-page shape)
-
-These shapes actively replace the page body with a custom renderer. `folder-preview` is the canonical example.
-
-Checklist:
-- [ ] `manifest.json` has `"type": "file-scope"` (or `"hybrid"` if also used inline)
-- [ ] `manifest.json` has `"filescope": true`
-- [ ] `manifest.json` has `"defaultLayout": "layouts/[name].njk"`
-- [ ] `index.js` exports `renderFilescope(settings, body)` returning inner HTML
-- [ ] `layout.njk` exists — inherits from `layouts/base.njk`, renders `{{ content | safe }}`
-- [ ] `schema.md` documents settings and activation
-- [ ] User only needs `bloob-shape: [name]` — no `layout:`, `title:`, `folder:`, or `permalink:` required (all auto-injected by preprocessor)
-
-## How layout.njk gets into the build
-
-`assemble-src.js` Step 2b.5 scans all `lib/visualizers/*/layout.njk` files and copies each one to `src-*/_includes/layouts/[defaultLayout filename]` **before** `_base` and theme layouts run. The override chain is:
-
-```
-shape layout.njk   (lowest priority — shape's own default, always present)
-_base layouts      (can override shape default)
-theme layouts      (highest priority — always wins)
-```
-
-Themes that want custom folder chrome create their own `layouts/folder-index.njk`. Themes that don't get the shape's default for free.
-
-## Two shape variables in the preprocessor
-
-The preprocessor maintains two distinct variables for shape resolution:
-
-| Variable | Source | Purpose |
-|----------|--------|---------|
-| `bloobShape` | `frontmatter["bloob-shape"]` — explicit only | Drives **body rendering** (`renderFilescope`) and `::: settings` extraction. Never set from the site default. |
-| `effectiveShape` | `bloobShape ?? siteConfig.default_shape` | Drives **layout selection** only. Falls back to the site-wide default when no shape is declared in frontmatter. |
-
-This distinction matters: if `default_shape: marble` is configured and the `marble` shape later gains a `renderFilescope` renderer, regular pages won't have their bodies replaced — only pages with an explicit `bloob-shape: marble` declaration get that treatment.
-
-## Site-wide default shape
-
-Set `default_shape` in `_bloob-settings.md` to apply a shape's layout to all pages that don't declare one explicitly:
-
-```yaml
-default_shape: marble
-```
-
-- Only influences layout selection — body rendering never fires from the default
-- If the named shape has no `lib/visualizers/[name]/` folder yet, it silently falls through to `page.njk` — safe to declare a future shape name in advance
-- Documented in `docs/architecture/settings-registry.md` → Shapes
-
-## How the preprocessor selects the layout
-
-The preprocessor resolves the layout in this priority order (highest wins):
-
-1. Explicit `layout: layouts/…` in the file's frontmatter
-2. Layout from the shape registry's optional `layout` column (`_bloob-shapes.md`, or legacy `_bloob-types.md` / `_bloob-objects.md`). The forward-facing `_bloob-shapes.md` omits this column — layout is the shape's job (step 3/4 below)
-3. `bloobShapeLayout` — set when shape has no `renderFilescope` (layout-only shapes: `bloob-shape: article` → `layouts/article.njk`)
-4. `shapeManifestLayout` — read from `manifest.json.defaultLayout` when the shape has `renderFilescope` (e.g. `folder-preview` → `layouts/folder-index.njk`)
-5. Default: `layouts/page.njk` (or `layouts/base.njk` for `index.md` files)
-
-Steps 3 and 4 use `effectiveShape` — so both an explicitly declared shape and the site's `default_shape` can supply a layout through these steps.
-
-**A user only needs `bloob-shape: folder-preview`** — no `layout:` required. The preprocessor reads the manifest and injects the correct layout automatically. For index.md files the preprocessor also auto-injects `folder`, `folder_display`, and `title` from the directory name when the user hasn't provided them.
-
-## How the preprocessor resolves identity
-
-Layout is one face of a shape; **identity** (banner image, banner text, icon, display name) is the other. Both now resolve from the same forward-facing key, `bloob-shape:`. The preprocessor calls `resolveIdentityKey(frontmatter)` (`scripts/utils/bloob-objects-reader.js`), which picks the identity key in precedence order:
-
-1. `bloob-type:` — legacy explicit identity key (wins when set)
-2. `bloob-object:` — oldest legacy alias
-3. `bloob-shape:` — the single forward-facing key; used as the identity fallback so a note that declares **only** `bloob-shape:` still resolves its identity from the registry (`_bloob-shapes.md`, keyed by the shape name)
-
-The resolved name is looked up in the shape registry for banner/icon metadata. The legacy keys win when present, so a note can still render as one shape but identify as another. See `ontology.md` → "What a shape is" for why identity and rendering are two faces of one shape.
-
-## The `shape_settings` mechanism
-
-Shape layouts can read per-page configuration values that the user authors in a `:::settings` block in the page body — without polluting the user's frontmatter with shape-internal options.
-
-**How it works:**
-
-1. User writes a `:::settings` block in the body:
-   ```
-   :::settings
-   share_bar: false
-   :::
-   ```
-2. `preprocess-content.js` calls `extractSettingsBlock()` on the raw body whenever `bloob-shape` is declared in frontmatter
-3. The parsed key/value pairs are written to `outputFrontmatter.shape_settings` (only if non-empty and `bloob-shape` is present)
-4. The shape's `layout.njk` reads them via `{{ shape_settings.key }}`
-
-**Example — article shape's share bar toggle:**
-```njk
-{% if shape_settings.share_bar !== false %}
-  {% include "partials/share-bar.njk" %}
-{% endif %}
-```
-The default is "on" (include renders unless explicitly opted out). Users opt out with `share_bar: false` in a `:::settings` block.
-
-**Why `:::settings` instead of direct frontmatter keys:**
-- Shape-internal options shouldn't compete with standard page frontmatter keys
-- The `:::settings` block is strip-parsed at build time — it never appears in rendered output
-- Layout templates read from a single `shape_settings` object, making it obvious which keys come from shape config vs page metadata
-- See DECISIONS.md 2026-06-05 for the full rationale
+**Comments are a shape behavior** (the `commentable?` of `ontology.md` Q1): whether a page shows
+comments, and where the thread sits, is the shape's decision, not a global one. In the site builder a
+shape opts in by including the comments partial (`site-builder-visualizers.md` → "Comments").
 
 ## Shape-named blocks — a shape may own its parsing
 
-The `:::settings` path above assumes per-instance configuration is YAML key/values. That is the
+The `:::settings` block (`site-builder-visualizers.md` → "The `shape_settings` mechanism") assumes per-instance configuration is YAML key/values. That is the
 **default, not a law.** A shape whose body syntax is not valid YAML declares a **shape-named block**
 (`::: garden`) and parses it itself:
 
@@ -652,65 +540,6 @@ here once. Full rationale: `docs/implementation-plans/2026-07-21_scene-nav-build
    ratio, same positions). A builder should surface this state plainly ("same as desktop" vs
    "customized") so an author never sees a silently-broken mobile view they didn't create.
 
-## Comments — a shape behavior
-
-Whether a page shows comments, and *where* the comment thread sits, is a **shape decision** —
-not a global one. This realizes the `commentable?` behavior named in [`ontology.md`](ontology.md)
-(Q1, "What is a marble?").
-
-**Mechanism.** The reusable partial `themes/_base/partials/comments.njk` renders the site's
-`fast-comments-embed` snippet (authored in `_bloob-settings.md`). A shape:
-
-- **opts in** by including the partial in its `layout.njk`, at whatever position it wants;
-- **opts out** by simply not including it.
-
-```njk
-{# article shape places the thread right after the body #}
-</article>
-{% include "partials/comments.njk" %}
-```
-
-Key properties:
-
-- **Placement is the shape's choice.** The partial is position-agnostic — a shape can put
-  comments at content-bottom, in a sidebar slot, above a footer, etc. A container shape could
-  even place them per-region.
-- **Commentable = include the partial; not commentable = omit it.** Reading shapes (`article`,
-  and the default `page.njk`) include it; index/utility shapes (`folder-preview`, `rss-feed`)
-  omit it. The default `page.njk` is commentable so the "undefined pile" (see ontology) gets
-  comments before any shape is declared.
-- **The partial self-guards** — it renders nothing unless the site has a `fast-comments-embed`
-  snippet *and* the page hasn't set `comments: false`. Including it is always safe (no-op when
-  the site has no comments configured).
-- **Per-page override:** `comments: false` in frontmatter suppresses comments on any one page.
-- **Never on embed fragments:** the embed layout does not include the partial, so `/slug/embed/`
-  versions never carry comments.
-- The `{{ page_id }}` token inside the snippet resolves to the canonical page ID (and honors the
-  `bloob-page-id:` override) — see [`urls-and-ids.md`](urls-and-ids.md).
-
-**How commentability resolves (the fallback chain).** A page's commentability follows the
-**effective shape**, resolved in this order:
-
-1. **Explicit `bloob-shape:`** whose layout includes (or omits) the comments partial.
-2. **The vault's `default_shape`** (declared in `_bloob-settings.md`) — the fallback shape for
-   any page that doesn't declare one. Its layout's choice applies.
-3. **`page.njk`** — the ultimate fallback when the effective shape has no built layout (as with
-   the `page` and `video` names, and with the template shapes `marble` and `note` on a theme that
-   has not opted into them, `scripts/utils/template-shapes.js`). It is commentable by default,
-   so the "undefined pile" gets comments before any shape is built.
-4. **Per-page `comments: false`** always wins — it suppresses comments on that page regardless
-   of shape.
-
-So a vault steers undefined pages by its `default_shape`, and once that shape is built its layout
-(or, later, its manifest flag) decides commentability. Until then the `page.njk` fallback is
-commentable, which is the desired default for the current vaults.
-
-**Future formalization (deferred).** Per the three-tier declaration model, a shape could declare
-`commentable: true/false` (and a default placement) in its `manifest.json`, read by the layout —
-the natural home for this behavior, and the clean way for a vault's `default_shape` to turn
-undefined-page comments on or off without touching `page.njk`. Not needed yet: every current
-vault wants its default (`page.njk`) pages commentable.
-
 ## Shapes vs. callouts — the boundary
 
 `:::` blocks and `>` callouts coexist in the same content; they serve different purposes and don't compete.
@@ -782,43 +611,6 @@ Shape CSS must not use shorthand properties (e.g., `padding: ...`) for any value
 
 Similarly, any color that a theme might want to vary per-use should be its own named token with a generic fallback — e.g., `--article-title-color` falling back to `--text-color`. Don't hard-code a single token where a shape-specific override slot is useful.
 
-## `_base` partials in shape layouts
-
-Shape `layout.njk` files can reference `_base` partials directly:
-```njk
-{% include "partials/share-bar.njk" %}
-```
-This works because `assemble-src.js` copies `themes/_base/partials/` into `src-*/_includes/partials/` before Eleventy runs — those partials are available to all themes and all shape layouts.
-
-**Caveat:** If a `_base` partial uses a JS querySelector to target the body content (e.g., `share-bar.njk` for heading anchor links), the new shape's body class must be added to that selector. When `article` was introduced, `share-bar.njk` needed `.article-body` added alongside `.marble-content` and `.page-body`.
-
-## Unknown shape names — fallback behaviour
-
-When `effectiveShape` names a shape with no `lib/visualizers/[name]/` folder:
-- If the shape was **explicitly declared** in frontmatter → logs a warning, falls back to the default layout
-- If the shape came from **`default_shape`** → silent, falls back to the default layout
-
-> ⚠️ **"the default layout" is NOT always `page.njk`.** It is `page.njk` for ordinary pages but
-> **`layouts/base.njk` for `index.md` / `_index.md`** — see step 5 of "How the preprocessor selects
-> the layout" above. `base.njk` is bare chrome: **no content column and no `<h1>` render.**
->
-> This bites hard, because the preprocessor strips a leading `# Heading` from the body on the
-> assumption that `page.njk` will re-render it as the title. On an index file that fell through to
-> `base.njk`, the title is consumed into frontmatter and then **never displayed** — the page silently
-> loses both its column and its heading.
->
-> Real case (2026-07-27): melt's `Resources/_index.md` declared `bloob-shape: page`. There is no
-> `lib/visualizers/page/`, so it fell through to `base.njk` and rendered untitled and full-bleed,
-> while `about-melt.md` — the same declared shape, an ordinary page — rendered correctly via
-> `page.njk`. The console warning even said *"falling back to page.njk"*, which was wrong for that
-> file. **If a page's title vanishes and its column is gone, check the resolved `layout:` first.**
-
-This means content files can use `bloob-shape: note` today even though `lib/visualizers/note/` doesn't exist yet — the build won't crash. When the `note` shape is eventually built and its folder appears, those files will automatically pick up its layout.
-
-## Deferred: body-only shape declaration
-
-Authoring goal: a `folder-preview` code fence in the body (no `bloob-shape:` in frontmatter) should implicitly set the page's bloob-shape and inherit its `defaultLayout`. This requires the preprocessor to detect code-fence types in the body before deciding on layout — a two-pass dependency. Current position: `bloob-shape:` in frontmatter is canonical; code fences in body work via Eleventy `addTransform` but don't influence layout selection. See DECISIONS.md 2026-06-05.
-
 ## Current shape status
 
 | Shape | Type | Complete? | Builder | Gaps |
@@ -858,22 +650,6 @@ Authoring goal: a `folder-preview` code fence in the body (no `bloob-shape:` in 
 | `tags` | hybrid | Partial | — | Missing `schema.md` |
 | `testimonials` | hybrid | Partial | — | — |
 | `vinyl-sleeve` | template (rung 2) | ✓ | — | A record sleeve with its record inside: the sleeve turns, the record slides out, and the page with its music video opens below. |
-
-## The next file-scope shape to convert: rss-feed
-
-`rss-feed` is the only other declared `file-scope` shape. It currently works because users write `layout: layouts/page.njk` explicitly in their frontmatter. Converting it to a proper shape means:
-
-1. Add `layout.njk` to `lib/visualizers/rss-feed/` (inheriting from `base.njk`)
-2. Add `"defaultLayout": "layouts/rss-feed.njk"` to its `manifest.json`
-3. Add `"filescope": true` to its `manifest.json`
-4. Write `schema.md`
-5. Users can then drop the `layout:` line from their frontmatter
-
-## Rule: do not convert visualizers wholesale
-
-Convert one shape at a time, starting with shapes that are actively being used as file-scope pages. Inline-only shapes need no conversion beyond documentation gaps. Attempting to convert all shapes at once risks breaking existing content.
-
----
 
 ## User-authored shapes & the marketplace (2026-07-07 — direction settled, mostly not built)
 

@@ -33,6 +33,15 @@ A plain line under a heading says what or who it holds.
 - `note: words` writes words that would otherwise read as one of the above.
 - A note with only one heading, or none, grows around one centre.
 
+## The outside
+
+`closed.js`, `renderClosed(top, inside?)`: the cells seen closed, as one SVG (2026-12-02). A small
+cluster of the same glassine cells as the open page: a centre cell in ochre, a rose cell round it for
+each `##` centre and a blue bud for each top bullet under it (up to four), the title underneath. From
+the top block alone (`title`) the cluster is seeded from the title; pass `{ md }` (the markdown under
+the top block) when the host may read the note. The same note always gives the same cluster. The
+catalog draws it on its cards, and opening a card grows it into the page (`ui-principles.md` #34).
+
 ## Giving it a note
 
 1. **The example inside the page** (nothing to do).

@@ -52,6 +52,16 @@ Currently:
   a number take north, east, south and west, then the widest gap. Dragging a point writes its number,
   snapped to the 5° ticks on the rim.
 
+## The outside
+
+`closed.js`, `renderClosed(top, inside?)`: the compass seen closed, as one SVG (2026-12-02). The same
+paper rose as the open page, small: its points as dots round the rim with their names, the needle on
+the first point, the title underneath. It reads only the top block (`title`, `points`), so a compass
+nobody may open can still be shown; when the host may read the note, pass `{ md }` (the markdown under
+the top block) and points without a number sit where the open page puts them. `points` may be a map or
+`name: degrees` lines. At most eight names show, none crowded onto another; every point keeps its dot.
+The catalog draws it on its cards, and opening a card grows it into the page (`ui-principles.md` #34).
+
 ## Giving it a note
 
 1. **The example inside the page** (nothing to do). Changes are kept in the visitor's browser.

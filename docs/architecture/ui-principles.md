@@ -92,6 +92,18 @@ design. *Leon, 2026-11-23.*
 
 ## Moving through space
 
+34. **Opening is a motion, never a cut.** What you click grows into what opens: a visualizer's
+    outside (its closed view) on a card becomes the open page, the way the vinyl sleeve or the
+    marble open in place. Where the browser can carry it across pages (cross-document view
+    transitions) the outside grows into the open page's main picture; where it cannot, the outside
+    grows first and the page then pops in. Closing (the back button) is the same motion backwards.
+    The outside stays recognisably the same object as the open view, only smaller, and the open
+    view shows much more. Reduced motion means no movement. Mechanism, one home:
+    `lib/visualizers/_engine/opening.js` (one-page visualizers carry exact copies, checked by
+    `tests/visualizers/opening.test.js`). *Firm. Leon, 2026-12-02: "when clicking them (i think this
+    should also be a rule) they should somehow either grow and then pop into their open visual or
+    have some sort of transition that isn't static", and "like the vinyl, but they do show much more
+    when clicked". Extends #16: an object that opens never appears at once.*
 31. **On a phone, a dialog is a centred modal.** A panel that slides in from the side is for wide
     screens; on a phone the same thing opens in the middle over a dimmed page, closed by a tap
     outside or Esc. *Firm. Leon, 2026-12-02 (2ddeb4db): the compass's text file opened as a side

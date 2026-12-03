@@ -19,13 +19,24 @@
   --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light;
+  /* The shared token names (docs/architecture/tokens.md), so the one tool belt wears this page's colours. */
+  --card-bg: var(--surface);
+  --surface-text-color: var(--ink);
+  --border-color: var(--line);
+  --accent-color: var(--accent);
 }
+/* Night: by the system setting, unless the visitor chose a sky in the tool belt (data-sky, as on a haus). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-sky="day"]) {
     --bench: #1c2230; --bench-1: #23304a; --bench-2: #2a2333; --surface: #1f1d26; --ink: #ece6dc;
     --muted: #a69d92; --line: rgba(236, 230, 220, 0.14); --accent: #a9c4ee; --peg: rgba(236, 230, 220, 0.1);
     --code-bg: #191720; color-scheme: dark;
   }
+}
+:root[data-sky="night"] {
+  --bench: #1c2230; --bench-1: #23304a; --bench-2: #2a2333; --surface: #1f1d26; --ink: #ece6dc;
+  --muted: #a69d92; --line: rgba(236, 230, 220, 0.14); --accent: #a9c4ee; --peg: rgba(236, 230, 220, 0.1);
+  --code-bg: #191720; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -146,7 +157,6 @@ textarea.code:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .card { background: var(--surface); }
 .btn, .sel { border-radius: 999px; }
 
-/* the feedback footer (every Bloob Haus page asks for feedback) */
 /* Your visualizers, at the top of the catalog (1bbc576e): a real section, its button the catalog's big one. */
 .yours { margin: 0 0 8px; }
 .yours__body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -154,16 +164,5 @@ textarea.code:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .yours__btn { font: 600 15px var(--font-body, system-ui); padding: 11px 20px; border-radius: 999px; background: var(--ink, #2a2418); color: var(--surface, #fffaf0); text-decoration: none; }
 .yours__btn:hover { opacity: 0.9; }
 .yours__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.fb-foot { margin: 40px 0 20px; padding: 22px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 640px; }
-.fb-foot p { margin: 0; color: var(--muted); }
-.fb-open { font: 600 15px var(--font-body, system-ui); padding: 11px 20px; border-radius: 999px; border: 0; background: var(--ink, #2a2418); color: var(--surface, #fffaf0); cursor: pointer; }
-.fb-foot .bloob-feedback { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-.fb-foot .bloob-feedback[hidden] { display: none; }
-.fb-foot .fb-head { font-weight: 600; color: var(--ink); }
-.fb-foot .bloob-feedback__kinds { display: flex; gap: 14px; font-size: 14px; }
-.fb-foot textarea, .fb-foot input[type="email"] { font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); }
-.fb-foot .bloob-feedback__point, .fb-foot .bloob-feedback__send { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; font: inherit; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); cursor: pointer; }
-.fb-foot .bloob-feedback__send { background: var(--ink); color: var(--surface, #fffaf0); border-color: var(--ink); }
-.fb-foot .bloob-feedback__picked, .fb-foot .bloob-feedback__status { margin: 0; font-size: 13px; color: var(--muted); }
 .bloob-pick-outline { position: fixed; z-index: 60; pointer-events: none; border: 2px solid #a97c1a; border-radius: 8px; box-shadow: 0 0 0 4px rgba(226,172,62,.25); }
 .bloob-pick-hint { position: fixed; z-index: 61; left: 50%; top: 14px; transform: translateX(-50%); background: #2a2418; color: #fbf6e8; border-radius: 999px; padding: 6px 14px; font-size: 13.5px; pointer-events: none; }

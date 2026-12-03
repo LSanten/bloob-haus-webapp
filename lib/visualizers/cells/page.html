@@ -613,6 +613,10 @@ try {
   const d = JSON.parse(localStorage.getItem('bloob-cells:note') || 'null');
   if (d && d.md){ let x = 5381; for (let i = 0; i < SEEDS_MD.length; i++) x = (x*33 + SEEDS_MD.charCodeAt(i)) >>> 0; if (d.base === x.toString(36)) startMd = d.md; else staleDraft = true; }
 } catch {}
+// Measure the room before planting: planted into the 1x1 default, two centres stack in one column,
+// then drift and turn into their real grid once the size arrives (Leon f3a71e0d: "they wobble around
+// and spin"). Measured first, it grows out of sight into the grid it keeps.
+W = fig.clientWidth || innerWidth; H = fig.clientHeight || innerHeight;
 plant(parseNote(startMd), false);
 const ro = new ResizeObserver(() => { dpr = Math.min(devicePixelRatio || 1, 2); W = fig.clientWidth; H = fig.clientHeight; cv.width = W*dpr; cv.height = H*dpr; });
 ro.observe(fig);

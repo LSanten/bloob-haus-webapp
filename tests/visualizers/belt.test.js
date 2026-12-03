@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "fs";
-import { initialsOf, skyChoice, shownSky, sidesOf, describeSpot, noteBody, sendNote, TOOLS, SKIES } from "../../lib/visualizers/_engine/belt.js";
+import { initialsOf, skyChoice, shownSky, sidesOf, describeSpot, noteBody, sendNote, TOOLS, SKIES, placeFor, layoutOf, toolsFor, CORNER_WIDTH } from "../../lib/visualizers/_engine/belt.js";
 
 // The one tool belt (D5; Leon's 9b3b9224, 2026-12-02 evening). Pure parts here; the browser part is
 // measured in the post office's local e2e, which mounts this same file.
@@ -83,7 +83,8 @@ describe("the belt's own rules", () => {
   });
   it("puts only its own icons in as HTML; everything else is text", () => {
     const uses = [...src.matchAll(/\.innerHTML\s*=\s*([^;]+);/g)].map((m) => m[1].trim());
-    expect(uses).toEqual(["ICON[name]"]);
+    // Its own icons, or a page's own tool's icon: an SVG string from that page's own code.
+    expect(uses).toEqual(['own && typeof own.icon === "string" ? own.icon : ICON[name] || ICON.dials']);
     expect(src).not.toMatch(/insertAdjacentHTML|outerHTML\s*=|document\.write/);
   });
   it("never sets a style attribute (sealed pages forbid inline styles); only CSS variables by script", () => {
@@ -101,5 +102,45 @@ describe("the belt's own rules", () => {
   it("uses no em dashes in what it says", () => {
     const strings = [...src.matchAll(/"([^"\n]*)"|`([^`\n]*)`/g)].map((m) => m[1] ?? m[2]).join("\n");
     expect(strings).not.toContain("—");
+  });
+});
+
+// Leon, 2026-12-03: one look everywhere through the shared tokens; on a phone, out of the way in the
+// bottom-left corner; a mouse opens it by hovering; a page can add its own tools.
+describe("one belt, every page", () => {
+  it("wears the page's shared tokens, with its own colours only where a page has none", () => {
+    for (const [ours, token] of [["paper", "--card-bg"], ["ink", "--surface-text-color"], ["line", "--border-color"], ["accent", "--accent-color"]])
+      expect(css).toContain(`--belt-${ours}: var(${token}, var(--belt-${ours}-own));`);
+  });
+  it("is glass: the page's paper a little see-through, with a blur behind, and plain paper where mixing is missing", () => {
+    expect(css).toMatch(/--belt-glass: color-mix\(in srgb, var\(--belt-paper\) \d+%, transparent\)/);
+    expect(css).toContain("backdrop-filter: blur(");
+    expect(css).toContain("@supports not (color: color-mix(");
+  });
+  it("the send button's colours beat the frame's 'buttons take the text colour' rule (38da0c06: black on black)", () => {
+    expect(css).toContain(".bh-belt button, .bh-belt input, .bh-belt textarea { font: inherit; color: inherit;");
+    expect(css).toContain(".bh-belt .bh-belt__btn--primary { background: var(--belt-ink); color: var(--belt-paper);");
+    expect(css).toContain(".bh-belt .bh-belt__btn--primary:disabled {");
+  });
+  it("sits in the corner on a phone, centred elsewhere, and opens to the right there", () => {
+    expect(placeFor(390)).toBe("corner");
+    expect(placeFor(CORNER_WIDTH)).toBe("corner");
+    expect(placeFor(CORNER_WIDTH + 1)).toBe("centre");
+    expect(placeFor(1280)).toBe("centre");
+    expect(layoutOf(4, "corner")).toEqual({ left: [], right: [0, 1, 2, 3] });
+    expect(layoutOf(3, "centre")).toEqual(sidesOf(3));
+    expect(src).toContain("matchMedia(`(max-width: ${CORNER_WIDTH}px)`)");
+    expect(css).toContain('.bh-belt[data-place="corner"] { left: calc(14px');
+  });
+  it("a page's own tools come after ours, each id once, and never replace ours", () => {
+    const list = toolsFor([{ id: "reading", label: "Reading" }, { id: "note", label: "Mine" }, { id: "reading" }, null, { label: "no id" }]);
+    expect(list.map((t) => t.id)).toEqual([...TOOLS.map((t) => t.id), "reading"]);
+    expect(list.find((t) => t.id === "note").label).toBe("Feedback or a wish");
+    expect(toolsFor(undefined).map((t) => t.id)).toEqual(TOOLS.map((t) => t.id));
+  });
+  it("a mouse opens it by hovering; it lingers, and a tap or a chosen tool keeps it open", () => {
+    expect(src).toContain('matchMedia("(hover: hover) and (pointer: fine)")');
+    expect(src).toMatch(/LINGER_MS = \d{4}/);
+    expect(src).toContain("if (e.pointerType !== \"mouse\" || pinned || openTool || pointing) return;");
   });
 });

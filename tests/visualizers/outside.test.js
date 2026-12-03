@@ -99,11 +99,30 @@ describe("the compass's outside reads like the open compass", () => {
 });
 
 describe("the cells' outside shows the note's shape", () => {
-  it("one rose cell per centre, one blue bud per top bullet under it", () => {
+  // f3a71e0d (Leon, 2026-12-03): the outside looks like the open page as it settles.
+  it("one ochre centre per ##, one rose bud per top bullet ringed round it, as the open page draws them", () => {
     const svg = cells.renderClosed({ title: "T" }, { md: "## A\n- a\n- b\n## B\n- c\n  - not a bud\n## C\n" });
+    expect((svg.match(/class="cell d0"/g) || []).length).toBe(3);
+    expect((svg.match(/class="cell d1"/g) || []).length).toBe(3);
+    expect(svg).not.toContain('class="cell d2"');
+    expect(svg).toContain('stroke="#a97c1a"'); // centres: ochre
+    expect(svg).toContain('stroke="#d4698d"'); // buds: rose
+  });
+  it("one centre or none to read: one ochre cell with its ring", () => {
+    const svg = cells.renderClosed({ title: "T" }, { md: "## Only\n- a\n- b\n- c\n" });
     expect((svg.match(/class="cell d0"/g) || []).length).toBe(1);
     expect((svg.match(/class="cell d1"/g) || []).length).toBe(3);
-    expect((svg.match(/class="cell d2"/g) || []).length).toBe(3);
+  });
+  it("two centres sit side by side, as the open page's grid puts them on a wide screen", () => {
+    const svg = cells.renderClosed({ title: "T" }, { md: "## A\n- a\n## B\n- b\n" });
+    // a cell's centre: the average of its outline's points
+    const centres = [...svg.matchAll(/class="cell d0"><path d="([^"]+)"/g)].map((m) => {
+      const n = m[1].match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+      return [xs.reduce((a, b) => a + b, 0) / xs.length, ys.reduce((a, b) => a + b, 0) / ys.length];
+    });
+    expect(centres).toHaveLength(2);
+    expect(Math.abs(centres[0][1] - centres[1][1])).toBeLessThan(12); // same row
+    expect(Math.abs(centres[0][0] - centres[1][0])).toBeGreaterThan(40); // apart
   });
   it("from the top block alone, its cluster is seeded from the title", () => {
     expect(cells.renderClosed({ title: "Garden" })).toBe(cells.renderClosed({ title: "Garden" }));

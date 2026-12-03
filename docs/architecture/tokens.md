@@ -40,3 +40,11 @@ surfaces" and means "text on `--card-bg`", whatever color that is.
 
 Not tokens: what belongs to one visualizer's own material (the marble's glass strength, its pearl
 shine) stays in that visualizer as a setting.
+
+## Who else reads them: the one tool belt
+
+The tool belt (`lib/visualizers/_engine/belt.css`, on every Bloob Haus page) takes its colours from
+`--card-bg` (its paper), `--surface-text-color` (its ink), `--border-color` and `--accent-color`, so it
+wears each page's colours and follows its day and night (Leon, 2026-12-03: "can we standardize with
+tokens?"). A page without these names gets the belt's own colours. A page with its own colour names
+(the catalog's `--surface`, the post office's `--po-*`) also declares these four, pointing at its own.

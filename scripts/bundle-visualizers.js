@@ -147,8 +147,11 @@ if (existsSync(engineEntry)) {
     minify: process.env.NODE_ENV === "production",
     sourcemap: process.env.NODE_ENV !== "production",
   });
-  cpSync(join(VISUALIZERS_DIR, "_engine", "engine.css"), join(CSS_OUT_DIR, "..", "bloob-engine.css"));
-  console.log("[bundle] engine: toolbox.js → assets/js/bloob-engine.js, engine.css → assets/css/bloob-engine.css");
+  // The engine's CSS, then the one tool belt's look (belt.css), in one file.
+  writeFileSync(join(CSS_OUT_DIR, "..", "bloob-engine.css"),
+    readFileSync(join(VISUALIZERS_DIR, "_engine", "engine.css"), "utf-8") + "\n" +
+    readFileSync(join(VISUALIZERS_DIR, "_engine", "belt.css"), "utf-8"));
+  console.log("[bundle] engine: toolbox.js → assets/js/bloob-engine.js, engine.css + belt.css → assets/css/bloob-engine.css");
 }
 
 // Write manifest so Nunjucks templates can auto-include visualizer assets

@@ -14,12 +14,12 @@ let browser = null, toolbox = "", css = "";
 beforeAll(async () => {
   try { browser = await (await import("@playwright/test")).chromium.launch(); } catch { browser = null; }
   toolbox = (await build({ entryPoints: [path.join(ROOT, "lib/visualizers/_engine/toolbox.js")], bundle: true, format: "iife", write: false })).outputFiles[0].text;
-  css = ["lib/visualizers/_engine/engine.css", "themes/bloob-haus-26/assets/css/main.css"].map((f) => fs.readFileSync(path.join(ROOT, f), "utf-8")).join("\n");
+  css = ["lib/visualizers/_engine/engine.css", "lib/visualizers/_engine/belt.css", "themes/bloob-haus-26/assets/css/main.css"].map((f) => fs.readFileSync(path.join(ROOT, f), "utf-8")).join("\n");
 });
 afterAll(async () => browser?.close());
 
-const belt = `<div class="toolbelt"><button class="toolbelt__open" type="button" aria-expanded="false"></button><div class="toolbelt__panel" hidden>
-<label><input type="checkbox" data-setting="bh-peek-eyes" data-default="on"> Peek eyes</label></div></div>`;
+// The one tool belt is put on by the engine itself (toolbelt.js); the page only says where notes go.
+const belt = `<script type="application/json" id="bh-belt-config">{"feedbackUrl":"https://post-office.bloob.haus/api/feedback"}</script>`;
 const home = () => `<!doctype html><html class="bh-js"><head><style>${css}</style></head><body><main><div class="page-content">
 <p>Read <a id="in" href="/marbles/glass/">the glass</a>, or <a id="out" href="https://example.com/">elsewhere</a>, or <a id="tag" href="/tags/yoga/">yoga</a>.</p></div></main>${belt}<script>${toolbox}</script></body></html>`;
 const object = `<!doctype html><html><body><div class="bloob-object bloob-object--marble" data-shape="marble" data-opens="click"><div class="bloob-object__closed"><p>Glass</p></div><div class="bloob-object__open"><p>inside words</p></div></div></body></html>`;
@@ -80,8 +80,9 @@ describe("peek eyes", () => {
   it("the tool belt can hide them", async () => {
     if (!browser) return;
     const { ctx, page } = await open();
-    await page.click(".toolbelt__open");
-    await page.uncheck('input[data-setting="bh-peek-eyes"]');
+    await page.click(".bh-belt__main");
+    await page.click('.bh-belt__tool[aria-label="Reading"]');
+    await page.getByLabel(/Peek eyes/).uncheck();
     expect(await page.$eval(".bloob-peek-eye", (e) => getComputedStyle(e).display)).toBe("none");
     await ctx.close();
   });

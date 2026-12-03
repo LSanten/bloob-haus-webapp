@@ -59,6 +59,14 @@ history below used to sit inside them.
 - **Q1 decided the same day (Leon):** the site-builder mechanics left the trinity for
   `site-builder-visualizers.md`, from `visualizers.md` *and* `shapes.md`, because visualizers already
   ship without the site builder (the compass). The trinity holds only what is true in every host.
+- **Same night, two more (Leon):** *everything has a shape* (core rule 3 rewritten in all three docs:
+  an outside from rung 0, more than text; "rung 2" dropped) and *one guide, one root*
+  (`making-visualizers.md` is now the guide bloob.haus serves to every AI; the 2026-11-02 served
+  file is merged in and deleted). What the old file had that the repo guide lacked: `bloob-shape:`
+  naming, the theme owns the background, "appear whole", "opening is one number", accessibility and
+  no remote fetches, what to hand over. What it had wrong: "nothing important may depend on
+  JavaScript", which every one-page visualizer breaks. `tests/docs/trinity-core.test.js` now holds
+  the block and the guide's rules together.
 - **Still open:** Q3 (naming the call metaphors in the repo); the call candidates wait for something
   built (P2).
 

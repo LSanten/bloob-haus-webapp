@@ -70,11 +70,14 @@ describe("starter notes", () => {
     expect(pages.map((p) => p.name).sort()).toEqual(["always-on", ...catalog.listed].sort());
   });
 
-  it("the AI index points to the making guide, and the guide exists", async () => {
-    const { aiIndex } = await import("../../lib/visualizer-editor/ai-card.js");
+  it("the AI index points to the making guide, and the guide is the repo's one guide", async () => {
+    const { aiIndex, servedGuide, DOCS } = await import("../../lib/visualizer-editor/ai-card.js");
     expect(aiIndex([])).toContain("/making-a-visualizer.md");
-    const guide = readFileSync(path.join(ROOT, "lib/visualizer-editor/making-a-visualizer.md"), "utf-8");
+    const guide = servedGuide(readFileSync(path.join(ROOT, "docs/architecture/making-visualizers.md"), "utf-8"));
     expect(guide).toContain("bloob-shape:");
+    expect(guide).toContain("Everything has a shape");
+    expect(guide).toContain(`](${DOCS}/ontology.md)`); // links work from the site
+    expect(guide).not.toMatch(/\]\((?!https?:)[a-z0-9-]+\.md/); // no link left relative
     expect(guide).not.toContain("\u2014"); // no em dashes in copy people read
   });
 

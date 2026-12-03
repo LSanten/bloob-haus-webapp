@@ -4,7 +4,8 @@ This is the contract: the mechanism every shape (visualizer, bloob object) obeys
 
 > **The trinity.** `ontology.md` (what a visualizer *is*, and why), `shapes.md` (the contract, the
 > mechanism) and `visualizers.md` (the drawing standard) are read together, never one alone. All
-> three open with this same block; change it in all three at once.
+> three open with this same block, and the public guide `making-visualizers.md` carries the same
+> seven rules. Change them everywhere at once; `tests/docs/trinity-core.test.js` fails when they drift.
 >
 > **One thing, three words.** A bloob object, a bloob shape and a bloob visualizer are the same
 > thing. The three words call up different feelings, so each is used in its moment; technically
@@ -18,9 +19,12 @@ This is the contract: the mechanism every shape (visualizer, bloob object) obeys
 > 2. **The file is the object.** Markdown is how an object is saved and carried. When people edit
 >    together, the change log is the live truth and the markdown is what it writes out. Some objects
 >    may also export data (JSON), but markdown is the default.
-> 3. **The outside can always be drawn without the inside.** A closed view needs only the top block,
->    so a locked object can still be seen. When the inside is open to read, the outside may use it
->    too (first lines, a picture), the way the notes and marbles on leons do.
+> 3. **Everything has a shape.** Every visualizer that makes an object of its own has an outside, a
+>    closed view, from rung 0. It is drawn from the top block alone, so a locked object can still be
+>    seen. It may be simple but must be more than text: blur the words and it still reads as a thing.
+>    When the inside is open to read, the outside may use it too (first lines, a picture). Helpers
+>    that only decorate text inside a note (math, citations, callouts, folds) have none of their
+>    own; the note they sit in has it.
 > 4. **From rung 1, the drawing code only draws.** It gets the note and gives back the picture: no
 >    fetching, no saving, no touching the page. The same note gives the same picture on any site.
 > 5. **For now, strangers' code runs only in the browser**, until there is a review system for
@@ -176,9 +180,11 @@ held by a shared host, and it splits into the three parts named there:
 - **The room** (`viz-host.ts`): who is here and which point each person is at, whether it saved,
   the maker's share menu. It holds the
   lens in an iframe and speaks the three messages of a page another app can hold
-  (`making-visualizers.md`), each carrying the revision the change started from. It saves 300 ms
+  (`making-visualizers.md`), each carrying the revision the change started from, plus a few of its
+  own that are not in that contract yet and not versioned (`bloob-mode`, `bloob-rev`,
+  `bloob-account`, `bloob-pick` / `bloob-picked`). It saves 300 ms
   after the last change and asks for news every 2 s (15 s while the tab is hidden).
-- **The lens**: the webapp's one-page compass, unchanged. It never knows it is shared.
+- **The lens**: the webapp's one-page compass, the same page the catalog shows.
 
 **When two people change the same version**, the post office merges their markdown line by line
 against the version both started from (`viz-merge.ts`, pure, the same for every visualizer
@@ -621,8 +627,8 @@ Similarly, any color that a theme might want to vary per-use should be its own n
 | `foldable` | markdown plugin (`## >` / `## ^` headings) | ✓ (2026-10-26) | — | Folds at build time as `<details>`, so it works without script and folded text stays searchable; closed folds show round previews of the cards they hold. |
 | `garden` | hybrid + file-scope | In progress | ✓ `builder/` | External creator's shape (Odalys Benitez), converted in its own repo — `schema.md` done; renderer + builder in progress. Plan: `bloob-haus-cloud/docs/implementation-plans/2026-07-13_garden-shape-and-builder.md` |
 | `rss-feed` | file-scope | Partial | — | Missing `layout.njk`, `schema.md`, `styles.css` |
-| `cells` | one page (rung 0), reads one note or a whole haus | ✓ as a page, at `bloob.haus/visualizers/cells/` (2026-11-25) | ✓ in the page: its tool belt (edit words, add a cell, add a note, tie two cells) writes the note | Any note of nested bullets as living cells; `##` headings are centres. Takes its note from its example, `?note=`, an embedding host (three messages, `making-visualizers.md`) or a paste. Its card sits on the catalog's "Pages you open" shelf (2026-12-01). Not yet: a pure `parse`/`render` (rung 1), a closed view (rung 2). |
-| `compass` | one page (rung 0) | ✓ as a page, at `bloob.haus/visualizers/compass/` (2026-12-01) | ✓ in the page: write on each point's paper, add points (dragged around the rim, snapped to 5°), add roles, add your name | A group's shared page: `#` headings are points on a compass, `##` inside a point are roles with `Aim:` and `Currently:`. Takes its note from its example, `?note=`, an embedding host or a paste; keeps changes in the visitor's browser. Its tool belt sends notes with their context to the post office. Made compasses are edited together at `bloob.haus/viz/<code>` (2026-12-01, see "Editing together"). |
+| `cells` | one page (rung 0), reads one note or a whole haus | ✓ as a page, at `bloob.haus/visualizers/cells/` (2026-11-25) | ✓ in the page: its tool belt (edit words, add a cell, add a note, tie two cells) writes the note | Any note of nested bullets as living cells; `##` headings are centres. Takes its note from its example, `?note=`, an embedding host (three messages, `making-visualizers.md`) or a paste. Its card sits on the catalog's "Pages you open" shelf (2026-12-01). Not yet: an outside (core rule 3, queued), a pure `parse`/`render` (rung 1). |
+| `compass` | one page (rung 0) | ✓ as a page, at `bloob.haus/visualizers/compass/` (2026-12-01) | ✓ in the page: write on each point's paper, add points (dragged around the rim, snapped to 5°), add roles, add your name | A group's shared page: `#` headings are points on a compass, `##` inside a point are roles with `Aim:` and `Currently:`. Takes its note from its example, `?note=`, an embedding host or a paste; keeps changes in the visitor's browser. Its tool belt sends notes with their context to the post office. Made compasses are edited together at `bloob.haus/viz/<code>` (2026-12-01, see "Editing together"). Not yet: an outside (core rule 3, queued). |
 | `card-preview` | build-time | Partial | — | Missing `schema.md` |
 | `checkbox-tracker` | runtime | Partial | — | — |
 | `callout` | hybrid (`> [!type]` quotes) | ✓ | — | Callouts as in Obsidian and GitHub: a soft box with a title, tinted by its kind. An ordinary quote stays a quote. |
@@ -637,7 +643,7 @@ Similarly, any color that a theme might want to vary per-use should be its own n
 | `latex` | runtime | Partial | — | Missing `schema.md` |
 | `letter` | file-scope, lockable | **Built. Its drawing code lives here**, in `lib/visualizers/letter/` (moved 2026-11-16 from `bloob-haus-cloud`, where it was born 2026-09-20; decision: one home for drawing code, cloud `docs/DECISIONS.md` 2026-11-16) | ✓ in the cloud: `EnvelopeWriter.tsx` / `EnvelopeFields.tsx` (React) | The first shape with a real closed state (the envelope) and the first lockable one. **`renderer.js`** (pure, no imports, typed with JSDoc): `renderClosed(envelope, inside?)`, `renderTearing(envelope, tears, inside?)` for the three-tap tear, `renderBack(envelope, tears?, inside?)` for its other side, `renderEnvelopeSvg(envelope)` (the same face with its look written in, for a picture printer), and `renderEnvelopePaper` / `renderStamp` / `FLAP_LINES` for a builder that writes on the same envelope. **`paper.js`** (pure, imports only markdown-it): the open sheet, `renderPaper(envelope, markdown)`, and the letter's markdown rules, `renderPaperBody` (raw HTML as text, an image as its alt text, links `rel=noopener`). **`styles.css`**: the glassine look, its own `--bh-*` tokens each with a fallback, so any host draws it. **`index.js`** is this repo's glue only: `renderNote({ data, body })` draws a whole note as envelope plus paper for the visualizer editor (listed at `bloob.haus/visualizers/letter`, starter note `lib/visualizer-editor/examples/letter.md`). Tests beside it (`letter.test.js`, ported from the cloud's). The outside is one SVG with the writer's words as real text; the tear is seeded from the envelope, so each letter tears its own way, always the same way; the timing is drawn as the stamp; everything written wraps and the envelope grows; the status is screen-reader text. The paper is plain: only what the writer typed, no greeting or signature made from the envelope. Since 2026-11-16 the part of the paper that sticks out of a torn-open envelope can carry the letter's beginning, and the paper is folded to fit (see Locking → "The inside, when the host holds it"). **On a haus** (2026-11-16): the site builder draws a vault note with `bloob-shape: letter` through `renderFilescope(settings, body, { frontmatter })` as the envelope above and its open paper below, no script. The envelope there carries a **fixed list** of keys and nothing else from the frontmatter: `to`, `from`, `intention`, `need`, `timing` (the stamp) and `envelope_note` (free text, a string or a list); the list lives in `index.js` (`ENVELOPE_KEYS`), not in the pure renderer, so the post office's envelopes keep every key their writer typed. A typed line break (a YAML block, or list items) is a new line on the envelope, in the printed SVG too. No office postmark on a haus (the postmark is the office's credential); the paper's date line says "written … · updated …" from `date_created` / `date_updated` (the latest of a list), an optional `dates` input of `renderPaper`. On a theme's surface the letter's paper and ink follow the theme's tokens, so day and night come with them. **`state:` on a haus** (2026-11-16): `sealed` (the whole envelope; three taps on a real "Tear open" button, the same `renderTearing` frames as the post office, then the paper is taken out), `opened` (already torn, the paper's first lines sticking out; one tap on "Open"), or `unfolded` (the default, also for a missing or unknown value). The built HTML is always the whole letter, unfolded, so no-script readers, screen readers and search engines get the words; the letter's `browser.js` (imports only `renderer.js`) folds it on load, unless this browser already opened it (localStorage, keyed by the page's path; nothing breaks when storage throws). It appears whole: a line of script inside the letter marks it before paint, it waits unseen until folded (`is-assembled`, `BloobObjects.assembled` when the engine is there), and shows after 3s anyway. `state` is never on the envelope. **Sealed on a haus is a ritual, not privacy: the words are in the page.** Real locking is the post office's. **Not done yet:** the post office still draws from its own copy until its deploy copies these files in (cloud backlog H2/H3), and does not use `browser.js` (H5). Locking, the tear's counting, the turning and lockers stay the post office's. |
 | `locker` | holds letters; lockable closed state | **Built — in `bloob-haus-cloud`** (M4b, M5a 2026-09-24) | the room itself (React) | The first shape that holds other things. Settings in `_index.md` (`contents`, `sort`); pure helpers in `app/src/shapes/locker/`; closed state = one drawing for everyone on the page (D1), a glassine SVG since 2026-11-12 (`renderLockerArt()`, no input); its link preview (2026-10-02, drawn since 2026-11-14) is the same glassine drawing (`renderLockerPicture()`, the page's SVG with its look written in, since a picture printer has no stylesheet) with the locker's NAME painted on the door, still D1-safe because the name comes from the address, never a lookup. The preview engine has two printers: `printTextArt` (character art in, PNG out) and `printDrawing` (a closed state's SVG plus the words to set on it, PNG out). That is the preview engine's contract: a shape's closed state as lines or SVG in, picture out. Your lockers (the list) draws each locker with the same art, every name that arrived in it on its door. Open state (the room): its letters stand on shelves filled from the bottom, oldest first, newest on the left, so time shows as letters being added (2026-11-12; placement is pure, `shapes/locker/shelves.ts`). Contents from `[[links]]` (M5b) not built. |
-| `marble` | template (rung 2) | ✓ (base haus, 2026-11-02) | — | A glass marble: closed, it holds its picture bent through glass; click it and its page pours out. Drawn by the engine on themes with `objects: true` (bloob-haus-26, leons); elsewhere `page.njk`. |
+| `marble` | template with `closed.html` | ✓ (base haus, 2026-11-02) | — | A glass marble: closed, it holds its picture bent through glass; click it and its page pours out. Drawn by the engine on themes with `objects: true` (bloob-haus-26, leons); elsewhere `page.njk`. |
 | `note` | template | ✓ (base haus, 2026-11-02) | — | A note hanging from its top edge, the rest rolled up below; click to unroll. No `closed.html`: its closed look is its open one at 0 (the rolled tip). Same theme rule as `marble`. |
 | `page-preview` | runtime | Partial | — | — |
 | `page` | — | **Not a shape** | — | A bare NAME with no `lib/visualizers/page/` package, so `bloob-shape: page` resolves to nothing and the layout comes entirely from the step-5 fallback. It works on ordinary pages only by coincidence (that fallback *is* `page.njk`); on an `index.md` the same declaration lands on `base.njk` and the page loses its column and title. Four divergent theme-local `page.njk` files back it. **Prefer `bloob-shape: article`** — a real layout-only shape. If `page` should become real, add `lib/visualizers/page/manifest.json` with `defaultLayout: layouts/page.njk` and NO `layout.njk`, so each theme keeps its own. |
@@ -649,7 +655,7 @@ Similarly, any color that a theme might want to vary per-use should be its own n
 | `slideshow` | build-time | ✓ | — | — |
 | `tags` | hybrid | Partial | — | Missing `schema.md` |
 | `testimonials` | hybrid | Partial | — | — |
-| `vinyl-sleeve` | template (rung 2) | ✓ | — | A record sleeve with its record inside: the sleeve turns, the record slides out, and the page with its music video opens below. |
+| `vinyl-sleeve` | template with `closed.html` | ✓ | — | A record sleeve with its record inside: the sleeve turns, the record slides out, and the page with its music video opens below. |
 
 ## User-authored shapes & the marketplace (2026-07-07 — direction settled, mostly not built)
 
@@ -818,7 +824,9 @@ Every shape has two states: open (the full page when visited directly) and close
 
 - **`renderClosed(envelope) → HTML string`**, pure, for code visualizers. The letter's envelope is the first. Drawn from the outside alone, so a locked file can still show it (see "Locking" above).
 - **`closed.html`**, for template shapes (`marble`, `vinyl-sleeve`). With no `closed.html`, the closed look is the open one at 0 (the `note`'s rolled tip).
-- **The wikilink pill** (`<a class="internal-link">`), for shapes that have filled neither.
+- **The wikilink pill** (`<a class="internal-link">`), for shapes that have filled neither. Since
+  2026-12-02 that is not enough: every visualizer that makes an object has an outside from rung 0,
+  more than text (core rule 3). The pill stays only as the fallback for a broken file.
 
 Rooms on leons and peeks already draw pages by their closed looks. **Still open:** drawing a `[[wikilink]]` in prose as its target's closed look (the keystone in `ontology.md`), and the `schema.md` template's section "closed state: what the outside carries and how it is drawn" (question 3).
 
@@ -930,7 +938,7 @@ things sit* — and shapes are *what sits*. Keep the two apart.
 
 Context: raised in the workbench session (2026-10-23), where a shape became a folder of plain
 HTML templates (`open.html`, optional `closed.html`, `style.css`) filled from `{{yaml.x}}` and
-`{{body}}` (a template shape: rung 1, or rung 2 with a `closed.html`; `making-visualizers.md` →
+`{{body}}` (a template shape, rung 1; `making-visualizers.md` →
 "Rungs"). The canvas is the natural room those shapes get placed in.
 
 ---

@@ -6,7 +6,8 @@
 
 > **The trinity.** `ontology.md` (what a visualizer *is*, and why), `shapes.md` (the contract, the
 > mechanism) and `visualizers.md` (the drawing standard) are read together, never one alone. All
-> three open with this same block; change it in all three at once.
+> three open with this same block, and the public guide `making-visualizers.md` carries the same
+> seven rules. Change them everywhere at once; `tests/docs/trinity-core.test.js` fails when they drift.
 >
 > **One thing, three words.** A bloob object, a bloob shape and a bloob visualizer are the same
 > thing. The three words call up different feelings, so each is used in its moment; technically
@@ -20,9 +21,12 @@
 > 2. **The file is the object.** Markdown is how an object is saved and carried. When people edit
 >    together, the change log is the live truth and the markdown is what it writes out. Some objects
 >    may also export data (JSON), but markdown is the default.
-> 3. **The outside can always be drawn without the inside.** A closed view needs only the top block,
->    so a locked object can still be seen. When the inside is open to read, the outside may use it
->    too (first lines, a picture), the way the notes and marbles on leons do.
+> 3. **Everything has a shape.** Every visualizer that makes an object of its own has an outside, a
+>    closed view, from rung 0. It is drawn from the top block alone, so a locked object can still be
+>    seen. It may be simple but must be more than text: blur the words and it still reads as a thing.
+>    When the inside is open to read, the outside may use it too (first lines, a picture). Helpers
+>    that only decorate text inside a note (math, citations, callouts, folds) have none of their
+>    own; the note they sit in has it.
 > 4. **From rung 1, the drawing code only draws.** It gets the note and gives back the picture: no
 >    fetching, no saving, no touching the page. The same note gives the same picture on any site.
 > 5. **For now, strangers' code runs only in the browser**, until there is a review system for

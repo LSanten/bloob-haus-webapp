@@ -10,7 +10,8 @@ Roots: this whole project traces to Leon's 2024 Master's thesis, including an in
 
 > **The trinity.** `ontology.md` (what a visualizer *is*, and why), `shapes.md` (the contract, the
 > mechanism) and `visualizers.md` (the drawing standard) are read together, never one alone. All
-> three open with this same block; change it in all three at once.
+> three open with this same block, and the public guide `making-visualizers.md` carries the same
+> seven rules. Change them everywhere at once; `tests/docs/trinity-core.test.js` fails when they drift.
 >
 > **One thing, three words.** A bloob object, a bloob shape and a bloob visualizer are the same
 > thing. The three words call up different feelings, so each is used in its moment; technically
@@ -24,9 +25,12 @@ Roots: this whole project traces to Leon's 2024 Master's thesis, including an in
 > 2. **The file is the object.** Markdown is how an object is saved and carried. When people edit
 >    together, the change log is the live truth and the markdown is what it writes out. Some objects
 >    may also export data (JSON), but markdown is the default.
-> 3. **The outside can always be drawn without the inside.** A closed view needs only the top block,
->    so a locked object can still be seen. When the inside is open to read, the outside may use it
->    too (first lines, a picture), the way the notes and marbles on leons do.
+> 3. **Everything has a shape.** Every visualizer that makes an object of its own has an outside, a
+>    closed view, from rung 0. It is drawn from the top block alone, so a locked object can still be
+>    seen. It may be simple but must be more than text: blur the words and it still reads as a thing.
+>    When the inside is open to read, the outside may use it too (first lines, a picture). Helpers
+>    that only decorate text inside a note (math, citations, callouts, folds) have none of their
+>    own; the note they sit in has it.
 > 4. **From rung 1, the drawing code only draws.** It gets the note and gives back the picture: no
 >    fetching, no saving, no touching the page. The same note gives the same picture on any site.
 > 5. **For now, strangers' code runs only in the browser**, until there is a review system for
@@ -83,6 +87,28 @@ Pond, garden and book are still unbuilt.
 A closed state is not reserved for things that hold others. The note's scroll and the letter's envelope are the whole point of those objects, and neither holds anything.
 
 The practical consequence: don't write one 20-field contract that every shape must satisfy. A small core every shape declares (identity, type, how it is drawn open) and the extras (placement, metabolism, content policy) only where a shape holds things and needs them. See `shapes.md` for the field-level detail.
+
+---
+
+## The cell: what every visualizer has (2026-12-02)
+
+Visualizers can be anything: a website, a menu, an object, a being, an interface. The architecture
+does not try to hold all of that. It holds only the small cell under every one of them:
+
+- **a note inside**: markdown a person could have typed (core rule 1);
+- **a shape outside**: a closed view drawn from the top block, simple if it likes, but more than
+  text (core rule 3). Leon: *"things feel real once they have a shape, always have a shape"*;
+- **a seed to make your own**: whoever meets the object can start one like it.
+
+Everything else is the maker's freedom. Leon: *"i don't need to hold it all what visualizers can be -
+but i do want to give some good guidance for DNA and architecture."*
+
+**Every made object carries its own seed.** Visualizers spread by being met: you see a beautiful
+thing somewhere and want to seed it. The catalog (`bloob.haus/visualizers/`) is a garden you can
+also browse, not the front door. Leon: *"you go across the planet and see beautiful things, and
+certain ones you want to seed."* What a seed holds (how it draws, a starter note, where it came from)
+is not decided yet; today the nearest things are a visualizer's example note and the compass's
+"Make your own".
 
 ---
 
@@ -182,12 +208,13 @@ The foundation that makes this work has **zero metabolism** in it:
 
 Nothing is ever wrong; things are only more or less defined. This is what "lay the foundation and build on it" means concretely.
 
-**The same progression, for the visualizers themselves (2026-11-23).** A visualizer also stabilizes
-in stages, called **rungs**: one page that reads notes in the browser, made in an afternoon (rung
-0); markup the builder bakes, so it is there without script (rung 1); an object with an outside that
-can be placed, previewed and locked (rung 2). A visualizer climbs only when climbing buys something,
-and none is forced to. The strict contract is where a visualizer arrives, not the door it has to fit
-through to be tried. Mechanism: `making-visualizers.md` → "Rungs".
+**The same progression, for the visualizers themselves (2026-11-23).** A visualizer's inside also
+stabilizes in stages, called **rungs**: one page that draws the note in the browser, made in an
+afternoon (rung 0), then markup a pure renderer bakes, so it is there without script (rung 1). A
+visualizer climbs only when climbing buys something, and none is forced to. The strict contract is
+where a visualizer arrives, not the door it has to fit through to be tried. The outside is not a
+rung: every visualizer has a shape from the start (core rule 3, and "The cell" below). Mechanism:
+`making-visualizers.md` → "Rungs".
 
 ---
 
@@ -202,6 +229,8 @@ decisions, in plain words:
 
 - **A sent thing never changes.** A letter, a forward, a song dropped into a room: from someone, to
   someone or somewhere, delivered once. It keeps the look it was sent with. A reply is a new thing.
+  (The look is not pinned yet: the post office redraws every letter with its newest copy of the
+  letter's renderer, and nothing records which look a letter was sent with.)
 - **A kept thing can change.** A room, a garden, a compass, the haus: inhabited, tended for years,
   where sent things land. It always follows the newest version of its visualizer.
 

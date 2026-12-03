@@ -28,6 +28,7 @@ import * as esbuild from "esbuild";
 import { loadTemplateShapes } from "./utils/template-shapes.js";
 import { VERSION } from "../lib/visualizers/_engine/version.js";
 import { OPENING_CSS, ARRIVE_SCRIPT } from "../lib/visualizers/_engine/opening.js";
+import { withBelt } from "../lib/visualizers/_engine/belt-inline.js";
 import fs from "fs-extra";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -37,6 +38,11 @@ import { aiCard, aiIndex, displayName, servedGuide } from "../lib/visualizer-edi
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "_visualizers");
 const SHAPES = path.join(ROOT, "lib/visualizers");
+/** The one tool belt's two files, read once (pages wear it: belt-inline.js). */
+const beltFiles = {
+  js: () => (beltFiles._js ||= fs.readFile(path.join(SHAPES, "_engine/belt.js"), "utf-8")),
+  css: () => (beltFiles._css ||= fs.readFile(path.join(SHAPES, "_engine/belt.css"), "utf-8")),
+};
 const EDITOR = path.join(ROOT, "lib/visualizer-editor");
 const SHIM = path.join(EDITOR, "buffer-shim.js");
 
@@ -162,7 +168,8 @@ export function pageExample(html) {
 /**
  * One-page visualizers (rung 0, docs/architecture/making-visualizers.md → "Rungs"): a folder whose
  * manifest says "format": "page" holds one self-contained page.html. It is published as it is, at
- * <name>/index.html, with its writing card beside it. Returns the names published.
+ * <name>/index.html (with the one tool belt put in at its mark), with its writing card beside it.
+ * Returns the names published.
  */
 export async function publishPages(outDir = OUT) {
   const published = [];
@@ -171,7 +178,9 @@ export async function publishPages(outDir = OUT) {
     const dir = path.join(SHAPES, entry.name);
     const manifest = JSON.parse((await readIf(path.join(dir, "manifest.json"))) || "{}");
     if (manifest.format !== "page" || !(await fs.pathExists(path.join(dir, "page.html")))) continue;
-    await fs.copy(path.join(dir, "page.html"), path.join(outDir, entry.name, "index.html"));
+    // The one tool belt goes in at the page's bh:belt mark (belt-inline.js), so the page stays one file.
+    const page = withBelt(await fs.readFile(path.join(dir, "page.html"), "utf-8"), await beltFiles.js(), await beltFiles.css());
+    await fs.outputFile(path.join(outDir, entry.name, "index.html"), page);
     if (await fs.pathExists(path.join(dir, "schema.md"))) await fs.copy(path.join(dir, "schema.md"), path.join(outDir, entry.name, "schema.md"));
     published.push(entry.name);
   }

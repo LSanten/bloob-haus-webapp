@@ -13,7 +13,7 @@
    barely warm ground, close to the first fog-paper look; dawn sits between, dimmer sand under a soft peach and
    lavender sky (the only sky with a gradient); night is a warm dark with more contrast than before. Brass accents;
    a serif for names, system faces only (no font requests)
-   LAYOUT: one column; the note (the text file) slides in from the side; the tool belt sits in the corner */
+   LAYOUT: one column; the note (the text file) slides in from the side; the one tool belt (belt.js) sits at the bottom */
 :root {
   --bg: #efeee9; --paper: #fdfcf9; --ink: #1d1c18; --muted: #57534a; --line: #d9d5ca;
   --brass: #9a6c16; --brass-soft: #f1e6cc; --slot: #9c9686; --glow: rgba(154, 108, 22, 0.14);
@@ -21,6 +21,9 @@
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  /* The shared tokens (docs/architecture/tokens.md): the one tool belt wears them, so it takes this
+     page's paper, ink, lines and brass, and follows its sky. */
+  --card-bg: var(--paper); --surface-text-color: var(--ink); --border-color: var(--line); --accent-color: var(--brass);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -143,26 +146,12 @@ button { font: inherit; color: inherit; }
 .note h4 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; }
 .note textarea { flex: 1; margin: 0; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.55; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px; resize: none; }
 .hint { font-size: 0.82rem; color: var(--muted); margin: 0; }
-.hint a, .tb-check a { color: inherit; text-decoration-color: var(--brass); text-underline-offset: 3px; }
+.hint a { color: inherit; text-decoration-color: var(--brass); text-underline-offset: 3px; }
 body { accent-color: var(--brass); }
 
-.belt { position: fixed; right: max(18px, calc(env(safe-area-inset-right, 0px) + 18px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 25; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.belt-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 24px -16px rgba(0,0,0,0.5); color: var(--brass); }
-.belt-panel { width: min(320px, calc(100vw - 36px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transform-origin: bottom right; animation: popin 220ms ease; }
-@keyframes popin { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
-.tb-head { margin: 0; font-weight: 600; font-size: 0.95rem; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
-.seg button { border: none; background: none; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.86rem; color: var(--muted); }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.tb-form { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
-.tb-kinds { display: flex; gap: 14px; font-size: 0.86rem; }
-.tb-form textarea, .tb-form input[type="email"] { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); color: var(--ink); }
-.tb-form textarea { min-height: 84px; resize: vertical; }
-.ctx { display: flex; flex-wrap: wrap; gap: 4px; }
-.ctx span { font-family: var(--font-mono); font-size: 0.68rem; background: var(--bg); border-radius: 6px; padding: 2px 6px; color: var(--muted); }
 .pick-outline { position: fixed; z-index: 60; pointer-events: none; border: 2px solid var(--brass); border-radius: 8px; box-shadow: 0 0 0 4px var(--glow); }
 .pick-hint { position: fixed; z-index: 61; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14px); transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: 0.86rem; pointer-events: none; }
-.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 8px 10px 8px 16px; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; z-index: 40; max-width: calc(100vw - 120px); }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 8px 10px 8px 16px; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; z-index: 40; max-width: calc(100vw - 120px); }
 .toast button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: 0.82rem; }
 .remove-point { align-self: center; margin-top: 10px; font-size: 0.8rem; color: var(--muted); background: none; border: none; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
 .remove-point:hover { color: var(--ink); text-decoration-color: var(--brass); }
@@ -174,8 +163,6 @@ body { accent-color: var(--brass); }
 .linkbub { position: absolute; z-index: 35; display: flex; align-items: center; gap: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; box-shadow: 0 12px 28px -16px rgba(0,0,0,0.45); font-size: 0.82rem; max-width: min(360px, calc(100vw - 24px)); }
 .linkbub .u { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-family: var(--font-mono); font-size: 0.74rem; }
 .linkbub .pill { padding: 3px 10px; font-size: 0.8rem; }
-.tb-check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: var(--muted); }
-.tb-check input { margin-top: 3px; }
 a.pill { text-decoration: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -221,43 +208,6 @@ a.pill { text-decoration: none; }
   <textarea id="md" spellcheck="false" aria-label="The compass as text"></textarea>
 </aside>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
-
-<div class="belt">
-  <div class="belt-panel" id="beltPanel" hidden>
-    <p class="tb-head">Your settings</p>
-    <div class="seg" role="group" aria-label="Day, dawn or night" id="sky">
-      <button type="button" data-sky="auto" aria-pressed="true">auto</button>
-      <button type="button" data-sky="day" aria-pressed="false">day</button>
-      <button type="button" data-sky="dawn" aria-pressed="false">dawn</button>
-      <button type="button" data-sky="night" aria-pressed="false">night</button>
-    </div>
-    <p class="hint">Kept in this browser only.</p>
-    <form id="fbForm" class="tb-form">
-      <p class="tb-head">Feedback or a wish</p>
-      <p class="hint">Every visualizer is still growing. What you write here is read and built in.</p>
-      <div class="tb-kinds" role="radiogroup" aria-label="What kind of note">
-        <label><input type="radio" name="kind" value="idea" checked> An idea</label>
-        <label><input type="radio" name="kind" value="bug"> Something broke</label>
-      </div>
-      <textarea id="fbText" name="text" rows="3" maxlength="3800" required aria-label="Your note" placeholder="What would you change, or what did you notice?"></textarea>
-      <button type="button" class="pill" id="fbPoint"><svg class="target" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg> Point at something on the page</button>
-      <p class="hint" id="fbPicked" hidden>Pointing at <span></span> <button type="button" class="linkish" id="fbUnpick" aria-label="Stop pointing">&times;</button></p>
-      <p class="hint" id="fbAccount" hidden>Sent from your account, so we can answer you.</p>
-      <div id="fbGuest">
-        <input type="email" id="fbEmail" name="email" maxlength="200" aria-label="Your email (optional)" placeholder="Your email, if you'd like an answer" style="width:100%">
-        <p class="hint" style="margin-top:6px">Signed in, a note tells us it is really you, which helps us trust it. You can send it without. <a id="fbSignIn" href="https://post-office.bloob.haus/login">Sign in</a></p>
-      </div>
-      <label class="tb-check"><input type="checkbox" id="fbCtx" checked> <span>Send what is open on the page with it: which point, day or night, screen size.</span></label>
-      <div class="ctx" id="ctx"></div>
-      <p class="hint">What is written on this compass is never sent, only your note and what you point at.</p>
-      <button type="submit" class="pill primary">Send</button>
-      <p class="hint" id="fbStatus" aria-live="polite"></p>
-    </form>
-  </div>
-  <button class="belt-btn" id="beltBtn" type="button" aria-expanded="false" aria-controls="beltPanel" aria-label="Your settings, and feedback or a wish">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-  </button>
-</div>
 
 <div class="sr" id="live" aria-live="polite"></div>
 
@@ -898,76 +848,68 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   });
   $("useNote").addEventListener("click", () => { const keep = toMarkdown(); current = 0; plant($("md").value, true); changed(); toast("The compass now shows what is written in the text file", () => { current = 0; plant(keep, true); changed(); }); });
 
-  // ---- the tool belt: day and night, and a note to Bloob Haus with its context -------------------------
-  let picked = null, pointing = false;
+  // ---- the one tool belt (belt.js, put in at the bh:belt mark by the build): the sky, your account,
+  // a note to Bloob Haus with what is open (never what is written). One belt on every page (Leon, 2026-12-03).
+  let belt = null, pickDone = null;
+  const onBelt = (go) => { if (window.BloobBelt) go(window.BloobBelt); else addEventListener("bloob-belt", () => go(window.BloobBelt), { once: true }); };
+  // Only a Bloob Haus sign-in over https: a page that frames this one must not hand it a javascript: link.
+  const bloobHref = (u) => { try { const x = new URL(u); return x.protocol === "https:" && (x.hostname === "bloob.haus" || x.hostname.endsWith(".bloob.haus")) ? x.href : null; } catch (_) { return null; } };
+  let signIn = "https://post-office.bloob.haus/login?callbackURL=" + encodeURIComponent(String(location.href).split("#")[0]);
+  // Who is signed in: bloob.haus answers for its own pages (the catalog's /viz/mine.json); elsewhere nobody.
+  const who = () => fetch("/viz/mine.json", { credentials: "same-origin", cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => { if (j && typeof j.signIn === "string" && bloobHref(j.signIn)) signIn = bloobHref(j.signIn); return j && j.signedIn ? { name: j.name || "", email: j.email || "" } : null; }, () => null);
   function context() {
     const th = document.documentElement.dataset.theme, dark = th ? th === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     // Never the compass's own words (a point's name is something someone wrote): only which one is open.
-    const items = ["visualizer: " + VERSION, "note: " + noteHome, "open: point " + (current + 1) + " of " + doc.sections.length, "theme: " + (th === "dawn" ? "dawn" : dark ? "night" : "day"), "screen: " + innerWidth + "x" + innerHeight];
-    const out = $("fbCtx").checked ? items : ["visualizer: " + VERSION];
-    if (picked) out.push("pointed at: " + picked);
-    return out;
+    return ["visualizer: " + VERSION, "note: " + noteHome, "open: point " + (current + 1) + " of " + doc.sections.length, "theme: " + (th === "dawn" ? "dawn" : dark ? "night" : "day"), "screen: " + innerWidth + "x" + innerHeight];
   }
-  $("fbCtx").addEventListener("change", () => drawCtx());
-  $("fbSignIn").href = "https://post-office.bloob.haus/login?callbackURL=" + encodeURIComponent(String(location.href).split("#")[0]);
-  // The room that holds this page knows who is signed in (bloob-account): then no email box to fill.
-  function showAccount(a) {
-    const inn = !!(a && a.signedIn);
-    $("fbAccount").hidden = !inn; $("fbGuest").hidden = inn;
-    // Only a Bloob Haus sign-in over https: a page that frames this one must not hand it a javascript: link.
-    if (a && typeof a.signIn === "string") { try { const u = new URL(a.signIn); if (u.protocol === "https:" && (u.hostname === "bloob.haus" || u.hostname.endsWith(".bloob.haus"))) $("fbSignIn").href = u.href; } catch (_) {} }
-  }
-  function drawCtx() { const c = $("ctx"); c.textContent = ""; context().forEach((t) => { const s = document.createElement("span"); s.textContent = t; c.append(s); }); }
-  const belt = (open) => { $("beltPanel").hidden = !open; $("beltBtn").setAttribute("aria-expanded", String(open)); if (open) drawCtx(); };
-  $("beltBtn").addEventListener("click", (e) => { e.stopPropagation(); belt($("beltPanel").hidden); });
-  $("fbFooter").addEventListener("click", (e) => { e.stopPropagation(); belt(true); $("fbText").focus(); });
-  $("beltPanel").addEventListener("click", (e) => e.stopPropagation());
-  document.addEventListener("click", () => { if (!pointing) belt(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pointing) { belt(false); noteOpen(false); } });
   function applySky(v) {
-    $("sky").querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.sky === v)));
     if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v === "night" ? "dark" : v === "dawn" ? "dawn" : "light";
   }
+  // The sky from the first paint, before the belt (a module) arrives.
   try { const sv = localStorage.getItem(SKY_KEY); if (sv === "day" || sv === "dawn" || sv === "night") applySky(sv); } catch (_) {}
-  $("sky").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { applySky(b.dataset.sky); try { localStorage.setItem(SKY_KEY, b.dataset.sky); } catch (_) {} drawCtx(); }));
   const describe = (node) => { const t = (node.innerText || node.getAttribute("aria-label") || node.localName).trim().replace(/\s+/g, " "); return t.length > 60 ? t.slice(0, 59) + "…" : t; };
-  const showPicked = () => { $("fbPicked").hidden = !picked; if (picked) $("fbPicked").querySelector("span").textContent = "“" + picked + "”"; drawCtx(); };
-  let pickDone = null;
   const toHost = (msg) => { if (noteHome === "host" && hostOrigin) { try { parent.postMessage(msg, hostOrigin); } catch (_) {} } };
-  $("fbPoint").addEventListener("click", () => {
-    pointing = true; $("beltPanel").hidden = true;
+  // Pointing, this page's way: the room that holds it can be pointed at too (bloob-pick, bloob-picked).
+  function pointOnPage(done) {
     toHost({ type: "bloob-pick", on: true });
     const outline = document.createElement("div"); outline.className = "pick-outline";
     const hint = document.createElement("div"); hint.className = "pick-hint"; hint.textContent = "Click what your note is about. Esc to stop.";
     document.body.append(outline, hint);
-    const target = (e) => { const n = document.elementFromPoint(e.clientX, e.clientY); return n && !n.closest(".belt, .pick-hint, .pick-outline") ? n : null; };
+    const target = (e) => { const n = document.elementFromPoint(e.clientX, e.clientY); return n && !n.closest(".bh-belt, .pick-hint, .pick-outline") ? n : null; };
     const move = (e) => { const n = target(e); outline.hidden = !n; if (!n) return; const r = n.getBoundingClientRect(); Object.assign(outline.style, { top: r.top - 3 + "px", left: r.left - 3 + "px", width: r.width + 6 + "px", height: r.height + 6 + "px" }); };
+    let ended = false;
     const finish = (n, label) => {
+      if (ended) return; ended = true;
       pickDone = null; toHost({ type: "bloob-pick", on: false });
       removeEventListener("pointermove", move, true); removeEventListener("click", click, true); removeEventListener("keydown", key, true);
       outline.remove(); hint.remove();
-      if (n) picked = describe(n); else if (label) picked = String(label).slice(0, 80);
-      setTimeout(() => { pointing = false; belt(true); showPicked(); $("fbText").focus(); }, 0);
+      setTimeout(() => done(n ? describe(n) : label ? String(label).slice(0, 80) : null, n || null), 0);
     };
     const click = (e) => { e.preventDefault(); e.stopImmediatePropagation(); finish(target(e)); };
     const key = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); } };
     addEventListener("pointermove", move, true); addEventListener("click", click, true); addEventListener("keydown", key, true);
     pickDone = (label) => finish(null, label);
+    return () => { if (!ended) { ended = true; pickDone = null; toHost({ type: "bloob-pick", on: false }); removeEventListener("pointermove", move, true); removeEventListener("click", click, true); removeEventListener("keydown", key, true); outline.remove(); hint.remove(); } };
+  }
+  onBelt((B) => {
+    belt = B.mountBelt({
+      who,
+      signIn: () => signIn,
+      links: [{ label: "Your visualizers", href: "https://bloob.haus/viz/mine" }],
+      send: (body) => B.sendNote(FEEDBACK_URL, body),
+      route: () => String(location.href).slice(0, 300),
+      sky: { choices: ["auto", "day", "dawn", "night"], fallback: "auto", apply: applySky },
+      point: pointOnPage,
+      context: { label: "Send what is open on the page with it: which point, day or night, screen size.", read: context },
+      privacyLine: "What is written on this compass is never sent, only your note and what you point at.",
+    });
   });
-  $("fbUnpick").addEventListener("click", () => { picked = null; showPicked(); });
-  $("fbForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const text = $("fbText").value.trim(); if (!text) return;
-    const kind = ($("fbForm").querySelector('input[name="kind"]:checked') || {}).value || "idea";
-    const now = new Date().toISOString();
-    const body = { kind, text, route: String(location.href).slice(0, 300), log: context().map((label) => ({ t: now, kind: label.startsWith("pointed at") ? "picked" : "context", label: label.slice(0, 120) })) };
-    const email = $("fbGuest").hidden ? "" : $("fbEmail").value.trim(); if (email) body.email = email;
-    $("fbStatus").textContent = "Sending…";
-    fetch(FEEDBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "include" })
-      .then((r) => { if (!r.ok) throw new Error(r.status === 429 ? "Too many notes for now. Try again in a while." : "That did not go through. Try again in a moment."); return r.json().catch(() => ({})); })
-      .then((res) => { $("fbForm").reset(); picked = null; showPicked(); $("fbStatus").textContent = res && res.signed ? "Sent, from your account. Thank you." : "Sent. Thank you."; })
-      .catch((err) => { $("fbStatus").textContent = err.message || "That did not go through."; });
-  });
+  $("fbFooter").addEventListener("click", (e) => { e.stopPropagation(); onBelt(() => belt && belt.open("note")); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") noteOpen(false); });
+  // The room that holds this page may know a better way back after signing in (bloob-account).
+  function showAccount(a) { if (a && typeof a.signIn === "string" && bloobHref(a.signIn)) signIn = bloobHref(a.signIn); }
 
   // ---- start: the note named in the address, a host page's note, or this browser's -------------------
   plant(loadStart(), false);
@@ -1045,5 +987,6 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
   if (parent !== window) { try { parent.postMessage({ type: "bloob-ready" }, "*"); } catch (_) {} }
 })();
 </script>
+<!-- bh:belt -->
 </body>
 </html>

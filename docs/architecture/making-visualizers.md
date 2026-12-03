@@ -120,18 +120,24 @@ first one-page visualizers to get theirs are the compass and cells (queued, 2026
 5. **Its dials are named.** Sizes, speeds and timings sit together at the top of its script as named
    values, so the workbench can show them and keep a person's tuning.
 6. **It runs in the browser only** (must 8, which a single page meets by itself).
-7. **The note button is always there** (Leon, 2026-12-01: "on every page in bloob haus everywhere"):
-   kinds idea / something broke, point at something, optional email, sent to the post office
-   (`https://post-office.bloob.haus/api/feedback`) with the page's context (the visualizer and its
-   version, what is open, theme, screen). It stays visible when the page's other tools are put away.
+7. **The one tool belt is always there** (Leon, 2026-12-01: "on every page in bloob haus everywhere";
+   2026-12-03: one belt per page, the same everywhere). The page writes `<!-- bh:belt -->` before
+   `</body>`; the build (and the post office's room) puts `_engine/belt.js` and `belt.css` in there
+   (`_engine/belt-inline.js`), and the page mounts it once with `window.BloobBelt.mountBelt`, waiting for
+   the `bloob-belt` event. It brings the note (point at something, sent to the post office with the
+   page's `context`: the visualizer and its version, what is open, theme, screen; never what is
+   written), the sky (or `sky: false`), and the account. The page's own tools ride in it as `tools`
+   (cells: "Edit the cells" and "Dials"). It takes the page's colours from the shared tokens
+   (`--card-bg`, `--surface-text-color`, `--border-color`, `--accent-color`), so the page sets those.
+   It stays visible when the page's other tools are put away.
 8. **A way back to the shelf**: a quiet link to all visualizers (`../`), hidden when another app
    holds the page.
 9. **Quiet by default**: the page is the drawing. Tools for writing and the dials stay put away until
    the visitor opens them with one button, unless writing *is* the drawing (the compass: click a word to
    change it).
 
-Today each page carries its own copy of the note button and the link; one shared piece both load is the
-next step (the one tool belt, cloud `DECISIONS.md` D5).
+Since 2026-12-03 no page carries its own copy of the belt or the note form (the one tool belt, cloud
+`DECISIONS.md` D5; `tests/visualizers/feedback-everywhere.test.js` checks it).
 
 What it may skip, until it climbs: a pure `parse` and `render` (must 3) and working without script
 (must 4). At rung 0 the page is its own host, so it fetches its data

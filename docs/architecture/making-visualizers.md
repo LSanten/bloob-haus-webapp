@@ -24,9 +24,11 @@ note has an **outside** (its top block of YAML) and an **inside** (its body). Th
 **closed view** (seen from elsewhere: a book's spine, a sealed envelope) and an **open view**. The
 note is the object: the file alone is enough to draw it.
 
-A visualizer that reads many notes at once (a whole folder, a whole haus) is a **lens**. It is
-not a new kind of thing: in `ontology.md` terms it is a container that draws everything it holds
-its own way. Everything below applies to lenses too.
+Every visualizer is a **lens that runs both ways** (`ontology.md`): it bends notes into a view,
+and every touch in the view goes back as one change a person could have typed. One that reads many
+notes at once (a whole folder, a whole haus) is no new kind of thing: how many notes it reads is a
+size. It holds nothing either: delete it and every note is still where it was. A view is not a
+place. Everything below applies whatever the size.
 
 ## Rungs: start in an afternoon, climb when it buys something (2026-11-23)
 
@@ -38,7 +40,7 @@ job can stay one. (Leon, 2026-11-23: "easy idea super fast, then build out the r
 |---|---|---|---|
 | **0** | One HTML page that reads notes in the browser. Made with AI in an afternoon. | Trying an idea on real notes today. | The rung-0 list below |
 | **1** | The builder bakes its markup: a pure `parse` and `render`. | Search engines and no-script readers see it; the same drawing in every host (`visualizers.md` → "three hosts, one renderer"). | Musts 1 to 4 and 6 to 8 |
-| **2** | An object with an outside: a closed view, so it can be previewed, placed in a room, sealed. | It lives in the world, not only on its own page. | All eight musts |
+| **2** | An object with an outside: a closed view, so it can be previewed, placed in a room, locked. | It lives in the world, not only on its own page. | All eight musts |
 
 ### Rung 0: one page
 
@@ -64,9 +66,12 @@ job can stay one. (Leon, 2026-11-23: "easy idea super fast, then build out the r
 
 1. **Note first.** It reads markdown a person could have typed, and that note still reads well in
    Obsidian (must 1).
-2. **It changes nothing itself.** No file is written by the page. When the edit loop exists, a page
-   saves only through the platform's own save, never to an endpoint of its own (the rule for
-   builders in `shapes.md` → "The safety model").
+2. **It changes nothing itself.** No file is written by the page. A page saves only through its
+   host (the three messages below) or the platform's own save, never to an endpoint of its own (the
+   rule for builders in `shapes.md` → "The safety model"). The field is read-only: today an edit
+   made through a lens on a haus (cells on leons) lives only in that browser tab. The way back to the
+   vault is not built yet: the page saves, the change becomes a commit to the vault, the next build
+   shows it (the GitHub plug in `ontology.md` → "A lens that runs both ways").
 3. **Looks from theme tokens, with fallbacks,** so it fits a haus and still stands alone (must 7).
 4. **Its dials are named.** Sizes, speeds and timings sit together at the top of its script as named
    values, so the workbench can show them and keep a person's tuning.

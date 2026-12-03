@@ -17,6 +17,48 @@
 
 ---
 
+## 2026-12-02 — Trinity pass: what moved out of the three docs, and the words dropped
+
+Source: the trinity review page (`docs/superpowers/specs/2026-12-01-trinity-review.html`), Leon's
+26 comments, applied in one pass (its D1). The three docs now say only what is true now (P3); the
+history below used to sit inside them.
+
+- **The precedent behind the standing invitation (2026-09-20).** All three docs specified
+  `renderClosed(envelope, state)` while their own rule said a closed state is drawn "from the
+  envelope alone". The code had followed the rule; the signature was the slip; the docs were
+  corrected. The second argument had carried door facts; they became envelope keys the post office
+  stamps onto the served copy.
+- **Foldable: why not a preprocessor (2026-10-26).** The plan (`docs/implementation-plans/2026-05-31
+  Foldable Shape Implementation Plan.md`) was a sugar-to-primitive preprocessor that rewrites
+  `## > Heading` sections into `:::foldable` blocks before markdown-it runs. It collides with the
+  container machinery: markdown-it-container closes a block at the first bare `:::`, so a fold
+  holding a `:::collection` (Leon's homepage does exactly this) or another fold would be cut short,
+  and `inject-container-raw.js` counts a longer `::::` closer as an opener. Hence the token-stream
+  plugin.
+- **Convention 4 amended (2026-08-15).** Builders once emitted literal spaces, which built correctly
+  but looked broken in the vault. The original rule reasoned only about storage and carried the same
+  form over to writing without arguing for it.
+- **Old question 5 (closed state).** It said the wikilink pill was the only closed state and
+  proposed a "TBD" section in `schema.md`. The letter (2026-09-18) made `renderClosed` a contract
+  function and the template shapes (2026-11-02) added `closed.html`; question 5 now lists the three
+  ways.
+- **Rung names (2026-11-23).** A template folder used to be called a "rung-0 shape". Rung 0 is now
+  the one-page visualizer; a template folder is rung 1, or rung 2 with a `closed.html`.
+- **Words dropped, decisions kept (K2, K3).** "Flows and stocks" became sent things and kept things:
+  a sent thing never changes and keeps the look it was sent with; a kept thing can change and follows
+  the newest version of its visualizer. "Leaf" and "container" stopped being defined kinds (Leon: we
+  are defining too much); one plain question replaces them, does this thing hold other things? The
+  leaf rule "no meaningful closed state" was wrong anyway: the note's scroll, the letter's envelope.
+- **Lock and seal (K1, Leon 2026-10-25).** Lock = encrypted; seal = the one-time first opening. The
+  docs changed words only; code keeps the `sealed-*` keys and the manifest's `sealable`.
+- **"Lens" meant three things (L1, L2).** shapes.md's override policy ("transformation lens"),
+  making-visualizers' visualizer that reads many notes ("a container that draws everything it
+  holds"), and Leon's drawing of 2026-12-01 (every visualizer). Only the last stays, as a way of
+  speaking: a lens that runs both ways.
+- **Magic machines left the trinity (S10).** They are Leon's small apps, unrelated to visualizers.
+- **Not applied, still open:** Q1 (split `visualizers.md` into the idea and a pipeline doc) and Q3
+  (naming the call metaphors in the repo); the call candidates wait for something built (P2).
+
 ## 2026-11-14 — The docs loop starts: build from the public guide, correct, distill
 
 Source: cloud session (Leon + Claude) after the "Our Word Map" mockup was built with no markdown

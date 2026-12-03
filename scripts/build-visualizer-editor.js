@@ -32,7 +32,7 @@ import fs from "fs-extra";
 import path from "path";
 import { fileURLToPath } from "url";
 import { isMainModule } from "./utils/is-main.js";
-import { aiCard, aiIndex, displayName } from "../lib/visualizer-editor/ai-card.js";
+import { aiCard, aiIndex, displayName, servedGuide } from "../lib/visualizer-editor/ai-card.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "_visualizers");
@@ -253,7 +253,9 @@ export async function build() {
   // The live previews run in a sandboxed frame (origin "null"), so even this site's own example
   // pictures count as cross-site for a 3D texture: let any page read the public assets.
   await fs.outputFile(path.join(OUT, "_headers"), "/assets/*\n  Access-Control-Allow-Origin: *\n");
-  await fs.copy(path.join(EDITOR, "making-a-visualizer.md"), path.join(OUT, "making-a-visualizer.md"));
+  // One guide, one root (2026-12-02): the repo's making-visualizers.md is what every AI is sent to.
+  const guide = await fs.readFile(path.join(ROOT, "docs/architecture/making-visualizers.md"), "utf-8");
+  await fs.outputFile(path.join(OUT, "making-a-visualizer.md"), servedGuide(guide));
 
   console.log(`[visualizers] ${pages.length} pages, ${shapes.length} shapes: ${shapes.map((v) => v.name).join(", ")}; one-page: ${onePage.join(", ") || "none"}`);
   return { shapes, pages };

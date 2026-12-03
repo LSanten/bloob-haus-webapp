@@ -6,20 +6,48 @@ This is the **why/what** of Bloob Haus. Its companion, [`shapes.md`](shapes.md),
 
 It exists to answer the six ontological questions raised in the 2026-05-01 Engineering Review (Part 2, Section F) and to capture the conceptual model worked out across the shapes sessions. It is meant to be read in one sitting by a stranger and understood. It is the design brief the visual work expresses.
 
-Roots: this whole project traces to Leon's 2024 Master's thesis, including an interviews with Chris rose. The conversation with Chris seeded the lanuage without my awareness until reading our interview notes again. 
+Roots: this whole project traces to Leon's 2024 Master's thesis, including an interview with Chris Rose. The conversation with Chris seeded the language without my awareness until reading our interview notes again.
 
-> **These three documents are a living triad, still growing.** `ontology.md` (what a shape *is*),
-> `shapes.md` (the contract), `visualizers.md` (the renderer standard) — read together, never one
-> alone. Most of what is written here has serious empirical roots, but **they can and do diverge
-> from each other and from the code**, and not every line should be trusted as settled. They are
-> ground for philosophical *and* practical conversation.
+> **The trinity.** `ontology.md` (what a visualizer *is*, and why), `shapes.md` (the contract, the
+> mechanism) and `visualizers.md` (the drawing standard) are read together, never one alone. All
+> three open with this same block, and the public guide `making-visualizers.md` carries the same
+> seven rules. Change them everywhere at once; `tests/docs/trinity-core.test.js` fails when they drift.
+>
+> **One thing, three words.** A bloob object, a bloob shape and a bloob visualizer are the same
+> thing. The three words call up different feelings, so each is used in its moment; technically
+> there is no difference. "Visualizer" is the word in public copy and in URLs
+> (`bloob.haus/visualizers/`).
+>
+> **The core that holds.** Each rule is earned by something built and relied on.
+>
+> 1. **Note first.** The object comes from markdown a person could have typed, and that note still
+>    reads well in Obsidian.
+> 2. **The file is the object.** Markdown is how an object is saved and carried. When people edit
+>    together, the change log is the live truth and the markdown is what it writes out. Some objects
+>    may also export data (JSON), but markdown is the default.
+> 3. **Everything has a shape.** Every visualizer that makes an object of its own has an outside, a
+>    closed view, from rung 0. It is drawn from the top block alone, so a locked object can still be
+>    seen. It may be simple but must be more than text: blur the words and it still reads as a thing.
+>    When the inside is open to read, the outside may use it too (first lines, a picture). Helpers
+>    that only decorate text inside a note (math, citations, callouts, folds) have none of their
+>    own; the note they sit in has it.
+> 4. **From rung 1, the drawing code only draws.** It gets the note and gives back the picture: no
+>    fetching, no saving, no touching the page. The same note gives the same picture on any site.
+> 5. **For now, strangers' code runs only in the browser**, until there is a review system for
+>    shared code.
+> 6. **For now, public and unlisted are plaintext; private is locked.** Unlisted means reachable
+>    only by its long link, encrypted on disk, readable by Bloob Haus. Private means the server
+>    cannot read it. Unlisted may be encrypted later.
+> 7. **Nothing is wrong, only more or less defined.** A pile of notes is a valid state; objects
+>    stabilize over time.
+>
+> **Everything else is current understanding**: what we think today. It changes without ceremony
+> when something built shows a better way. The core changes only with its reason written down.
+> These docs say what is true now; how they got here is in `shape-authoring-log.md`.
 >
 > **Standing invitation, to a person or an AI reading this:** if you notice a contradiction, or a
-> larger pattern nobody has named yet, **say so and propose a change to these docs in the same
-> session** — do not quietly route around it. Precedent, 2026-09-20: this document specified
-> `renderClosed(envelope, state)` while its own sealing rule said a closed state must be drawn
-> "from the envelope alone". The code had followed the rule; the signature was the slip; the doc
-> was corrected. That is the expected motion, in either direction.
+> larger pattern nobody has named yet, say so and fix it in these docs in the same change. Do not
+> quietly route around it.
 
 ---
 
@@ -45,16 +73,42 @@ A pond is a pond. It behaves like a pond. It does what ponds do to the things th
 
 ## What a shape is
 
-A `bloob-type` (old terminology for `bloob-shape`), a `visualizer`, and an inline `:::` block are the same thing at different scopes: declarations of a **shape**. A shape is a kind of _bloob_ with its own visual identity, internal rules, and policy on what enters it. A pond, a garden, a marble, a book, a card, a map, a house, a room.
+A shape (or visualizer, or bloob object: one thing, see the block at the top) is a kind of _bloob_ with its own visual identity, internal rules, and policy on what enters it. A pond, a garden, a marble, a book, a card, a map, a house, a room. An inline `:::` block, a whole file with `bloob-shape:` in its top block, and a one-page visualizer are the same thing at different scopes. (`bloob-type:` is the old key for `bloob-shape:`.)
 
-"Shape" is the right word because it carries no implementation baggage. A shape has **one core** (the saved data — the thing that *is* the marble or garden) and up to **two faces** over it: a **renderer** that turns core → visual (read mode; the *visualizer* — that is code) and an optional **builder** that turns GUI → core (write mode). Because both faces read and write the *same* core through the *same* schema, they cannot drift — the builder is a face of the shape, not a separate app. The user encounters a shape; they never see which face they are touching.
+"Shape" is a good word because it carries no implementation baggage. A shape has **one core** (the saved data, the thing that *is* the marble or garden) and up to **two faces** over it: a **renderer** that turns core into a picture (read; that is the drawing code) and an optional **builder** that turns touches in an interface into core (write). Because both faces read and write the *same* core through the *same* schema, they cannot drift: the builder is a face of the shape, not a separate app. The person encounters a shape; they never see which face they are touching. The two faces are the two directions of one lens (see "A lens that runs both ways" below).
 
-**There are two kinds of shape, and conflating them is the trap.** The one-concept story is true for *authoring* (one syntax, one mental model, one word) but the *contract* differs:
+**Does this thing hold other things?** When it matters, that one plain question is enough; there are no separate kinds of shape to define. Most shapes built so far hold nothing: `latex`, `citations`, `image-grid`, `article`, the note, the letter. Some do:
 
-- **Leaf shapes** (renderers): transform a span of content into a visual. No contents, no placement, no metabolism, no meaningful closed state. This is almost everything built so far — `latex`, `citations`, `image-grid`, `article`, `folder-preview`.
-- **Container shapes** (places): hold other shapes, have placement, metabolism, recursion, and a distinct closed state. Pond, garden, book, research-collection. **The first one exists: the locker**, live in `bloob-haus-cloud` since 2026-09-20 and, since M4b (2026-09-23), the only thing a letter ever lands in. It is a folder with an `_index.md` — a *room* by this document's own test — and it proves the cheap half of the contract: a distinct closed state (its spine, drawn from the plaintext index alone), *preserve* content policy, and **sorted** placement (order comes from a field the locker's own `_index.md` names, `sort: postmark` by default; it never came from position in the markdown, and on 2026-09-24 Leon chose that on purpose). It deliberately has **no metabolism**, per "Metabolism — the last layer" below. The rest of the family — pond, garden, book — is still unbuilt, and so is every container in *this* repo.
+- **The locker** (live in `bloob-haus-cloud` since 2026-09-20, the only place a letter ever lands since 2026-09-23) holds letters. It is a folder with an `_index.md`, a *room* by this document's own test, and it shows the cheap part of holding things: a closed state of its own (its spine, drawn from the plaintext index alone), the *preserve* content policy, and **sorted** placement (order comes from a field the locker's own `_index.md` names, `sort: postmark` by default, never from position in the markdown; Leon chose that on purpose on 2026-09-24). It has **no metabolism**, on purpose, per "Metabolism — the last layer" below.
+- **Rooms on leons** (since the base haus work of 2026-11-02): a folder's page draws the folder's notes as their closed objects on the haus's background, each a real link (`lib/visualizers/_engine/room.js`, the `bloob-haus-26` theme's `folder-index.njk`).
 
-The practical consequence: don't write one 20-field contract that every shape must satisfy. Tier it — a minimal core every shape declares (identity, type, open-state renderer) plus an optional **container extension** (placement, metabolism, content policy, distinct closed state) that only container shapes fill in. See `shapes.md` for the field-level detail.
+Pond, garden and book are still unbuilt.
+
+A closed state is not reserved for things that hold others. The note's scroll and the letter's envelope are the whole point of those objects, and neither holds anything.
+
+The practical consequence: don't write one 20-field contract that every shape must satisfy. A small core every shape declares (identity, type, how it is drawn open) and the extras (placement, metabolism, content policy) only where a shape holds things and needs them. See `shapes.md` for the field-level detail.
+
+---
+
+## The cell: what every visualizer has (2026-12-02)
+
+Visualizers can be anything: a website, a menu, an object, a being, an interface. The architecture
+does not try to hold all of that. It holds only the small cell under every one of them:
+
+- **a note inside**: markdown a person could have typed (core rule 1);
+- **a shape outside**: a closed view drawn from the top block, simple if it likes, but more than
+  text (core rule 3). Leon: *"things feel real once they have a shape, always have a shape"*;
+- **a seed to make your own**: whoever meets the object can start one like it.
+
+Everything else is the maker's freedom. Leon: *"i don't need to hold it all what visualizers can be -
+but i do want to give some good guidance for DNA and architecture."*
+
+**Every made object carries its own seed.** Visualizers spread by being met: you see a beautiful
+thing somewhere and want to seed it. The catalog (`bloob.haus/visualizers/`) is a garden you can
+also browse, not the front door. Leon: *"you go across the planet and see beautiful things, and
+certain ones you want to seed."* What a seed holds (how it draws, a starter note, where it came from)
+is not decided yet; today the nearest things are a visualizer's example note and the compass's
+"Make your own".
 
 ---
 
@@ -67,7 +121,7 @@ Every shape has two states:
 
 Closed-state is not a thumbnail or a link. It *is* the thing, seen from outside. The closed marble IS the open marble — same identity, two views. Identity continuity is the whole point, and it's what makes a shape different from a link or a card.
 
-**Closed state is the soul of the system, not a detail.** Strip away the closed/open duality and recursive nesting and a "shape" is just a visualizer-plus-layout with poetic vocabulary. The keystone technical capability — still unbuilt — is rendering a `[[wikilink]]` as the target shape's closed-state visual instead of a generic pill.
+**Closed state is the soul of the system, not a detail.** Strip away the closed/open duality and recursive nesting and a "shape" is just a visualizer-plus-layout with poetic vocabulary. The keystone technical capability is rendering a `[[wikilink]]` in prose as the target shape's closed-state visual instead of a generic pill. That is still unbuilt; the rooms on leons already draw each page as its closed object, which is the same capability one step away.
 
 What should a closed state communicate? Chris answers it:
 
@@ -91,9 +145,9 @@ Bloob Haus makes **placement** the unit of meaning. Meaning lives in *where a th
 
 The same marble means something different in a pond than in a garden — not because of its backlinks, but because of the container's nature acting on it. Ambient environment influences communication, at the information level.
 
-**The honest cost.** The graph falls out of links for free; the space does not fall out of placement for free. A link is cheap to author (`[[x]]`) and the graph self-assembles. Placement requires someone to *put things somewhere* and something to *render the arrangement*. This is why Obsidian ships a graph view and not a room view — the graph is automatic, the room is labor. "Placement is the new backlink" is true and beautiful, and it is also the reason the spatial story is hard and still unbuilt. Price the bill; don't let the beauty hide it.
+**The honest cost.** The graph falls out of links for free; the space does not fall out of placement for free. A link is cheap to author (`[[x]]`) and the graph self-assembles. Placement requires someone to *put things somewhere* and something to *render the arrangement*. "Placement is the new backlink" is true and beautiful, and it is also the reason the spatial story is hard. Price the bill; don't let the beauty hide it.
 
-**Revisit (2026-10-23): this undercounts Obsidian.** It does ship a room view: **Canvas**, whose `.canvas` files are an open format (JSON Canvas) with x/y placement, groups and edges. People already do the labor of placing things, in a standard file, with a free editor — which may make the spatial story much cheaper than the paragraph above prices it. How Bloob Haus integrates canvas is **undecided**; see `shapes.md` → open question 10.
+**Obsidian already pays part of that bill.** Besides its graph view it ships a room view: **Canvas**, whose `.canvas` files are an open format (JSON Canvas) with x/y placement, groups and edges. People already do the labor of placing things, in a standard file, with a free editor, which may make the spatial story much cheaper than it looks. How Bloob Haus integrates canvas is **undecided**; see `shapes.md` → open question 10.
 
 ---
 
@@ -154,30 +208,34 @@ The foundation that makes this work has **zero metabolism** in it:
 
 Nothing is ever wrong; things are only more or less defined. This is what "lay the foundation and build on it" means concretely.
 
-**The same progression, for the visualizers themselves (2026-11-23).** A visualizer also stabilizes
-in stages, called **rungs**: one page that reads notes in the browser, made in an afternoon (rung
-0); markup the builder bakes, so it is there without script (rung 1); an object with an outside that
-can be placed, previewed and sealed (rung 2). A visualizer climbs only when climbing buys something,
-and none is forced to. The strict contract is where a visualizer arrives, not the door it has to fit
-through to be tried. Mechanism: `making-visualizers.md` → "Rungs".
+**The same progression, for the visualizers themselves (2026-11-23).** A visualizer's inside also
+stabilizes in stages, called **rungs**: one page that draws the note in the browser, made in an
+afternoon (rung 0), then markup a pure renderer bakes, so it is there without script (rung 1). A
+visualizer climbs only when climbing buys something, and none is forced to. The strict contract is
+where a visualizer arrives, not the door it has to fit through to be tried. The outside is not a
+rung: every visualizer has a shape from the start (core rule 3, and "The cell" below). Mechanism:
+`making-visualizers.md` → "Rungs".
 
 ---
 
-## Flows and stocks — the delivery layer (2026-09-20)
+## Sent things and kept things — the delivery layer (2026-09-20)
 
-The post office work (`bloob-haus-cloud`, sealed letters) surfaced the piece this ontology never
-had: **how things arrive.** Leon's framing, arrived at after returning to a "chat interface" idea for
-the tenth time: *a shape is a unit of communication, delivered differently depending on who receives
-it — one person, a few, a room, or the whole internet.*
+The post office work (`bloob-haus-cloud`, letters) surfaced the piece this ontology never had:
+**how things arrive.** Leon's framing: *a shape is a unit of communication, delivered differently
+depending on who receives it — one person, a few, a room, or the whole internet.*
 
-That reframe is true and it does not replace the ontology; it supplies its transport. Two kinds of
-thing, and conflating them is the trap (the same trap as leaf vs. container):
+That reframe does not replace the ontology; it supplies its transport. It comes down to two
+decisions, in plain words:
 
-- **Flows** — a letter, a forward, a song dropped into a room. Immutable, from someone, to someone or
-  somewhere, delivered once, in a sealed envelope. The unit of communication.
-- **Stocks** — a room, a garden, the haus. Mutable, inhabited, tended for years. Where flows land.
+- **A sent thing never changes.** A letter, a forward, a song dropped into a room: from someone, to
+  someone or somewhere, delivered once. It keeps the look it was sent with. A reply is a new thing.
+  (The look is not pinned yet: the post office redraws every letter with its newest copy of the
+  letter's renderer, and nothing records which look a letter was sent with.)
+- **A kept thing can change.** A room, a garden, a compass, the haus: inhabited, tended for years,
+  where sent things land. It always follows the newest version of its visualizer.
 
-A room *receives* a flow and does something with it — that is the membrane / metabolism, seen from
+Both decide real things today: every letter lands in a locker, and letters are never edited. A room
+*receives* a sent thing and does something with it — that is the membrane / metabolism, seen from
 the outside. "When is a communication accepted or rejected?" is answered here as before: shapes do
 not reject, they translate.
 
@@ -226,6 +284,50 @@ recorded so the shape of it stays available: nothing in the current model forecl
 Mechanism (doors, keys, rings, revocation, and the rule that two equally-unentitled requests must be
 indistinguishable): `bloob-haus-cloud/docs/architecture/permissions-and-doors.md`.
 
+---
+
+## A lens that runs both ways (2026-12-01)
+
+From Leon's drawing of 2026-12-01. The notes are the light; the visualizer bends them into a view
+you can see and touch; editing is light going back through it.
+
+> **A visualizer is a lens that runs both ways, held by a host that may be shared.**
+
+```
+the notes (markdown, the field)  ──read──▶  visualizer  ──draw──▶  the view
+              ▲                                                      │
+              └──────────── exactly one change ◀──── an edit ────────┘
+```
+
+**How good a visualizer is for editing comes down to how cleanly it runs backwards:** every touch
+becomes one change a person could have typed. The rule already existed for builders (`shapes.md` →
+"Authoring & resolution conventions" #6, a builder's output round-trips); this makes it the centre
+rather than a builder detail.
+
+**"Lens" is a way of speaking, not a kind.** Every visualizer is a lens in this sense. How many notes
+it reads (one note, a folder, a whole haus) is a size, not a kind. And a view is not a place: by the
+room-vs-shelf test above, a visualizer drawn over a whole haus holds nothing, because deleting it
+leaves every note where it was. This matters once views are editable: a room decides what is allowed
+inside it, and a view cannot.
+
+**The host.** Something holds the note while the lens draws it: a vault and its site builder, the post
+office, an app that embeds the page. A host may hold it for one person or for many at once, and the
+visualizer does not change. When people edit together, three parts come apart:
+
+- **storage**, where the `.md` lives. A plug: today the post office's storage in Paris; Google Drive
+  is the first plug after it, a person's own GitHub vault the second.
+- **the room**, where people meet over the note: who is here, the versions, the history. It writes
+  the markdown out to storage when edits settle.
+- **the lens**, the visualizer: it reads the markdown, draws it, and sends every touch back as one
+  change.
+
+The first shared host is the compass at `bloob.haus/viz/<code>` (2026-12-01). Mechanism: `shapes.md`
+→ "Editing together".
+
+**Who writes: a person, a group, or an agent.** The same two-way rule holds for all three. An agent's
+edit is one change a person could have typed, and it shows who made it.
+
+---
 
 ## Configuration and content are one surface
 
@@ -253,25 +355,25 @@ These are the Engineering Review's Section F questions. The answers below are th
 An object, not a page. States: closed (calling card), open (full content), hovered (preview), shared (with sender's note), embedded (chrome stripped). Data: title, body, shape/identity (`bloob-shape:`), banner image, author, dates, tags, links, visibility. Behavior: embeddable?, commentable?, linkable-to-heading? A marble has its own nature — it exists in relation to other things, not just in relation to a viewer.
 
 **2. What is a bloob object?**
-The taxonomy that distinguishes a marble from a recipe from a project from a machine — in current terms, the **identity facet of a shape** (its icon, banner image, banner text, description, display name; the other facet is rendering). "Bloob object" / "bloob type" are older names for this facet; the forward-facing key is `bloob-shape:`. **Decision: the taxonomy is open.** Each user names their own kinds of things in `_bloob-shapes.md` — their personal taxonomy, keyed by `bloob-shape:` (legacy `_bloob-types.md` / `_bloob-objects.md`, keyed by `bloob-type:` / `bloob-object:`, are still read). This is part of the differentiation. See "What a shape is" above — identity and rendering are two faces of one shape, resolved from one key.
+The same thing as a bloob shape and a bloob visualizer (see the block at the top): three words for one thing. What distinguishes a marble from a recipe from a project is its **identity facet** (its icon, banner image, banner text, description, display name); the other facet is how it is drawn. The key is `bloob-shape:`; `bloob-type:` and `bloob-object:` are older keys that are still read. **Decision: the taxonomy is open.** Each user names their own kinds of things in `_bloob-shapes.md` — their personal taxonomy, keyed by `bloob-shape:` (legacy `_bloob-types.md` / `_bloob-objects.md` are still read). This is part of the differentiation. See "What a shape is" above — identity and drawing are two facets of one shape, resolved from one key.
 
 **3. What is a connection?**
 Historically: backlink, tag, mention, embed, transclusion — five reference relationships, each with a visual form (pill, tag chip, inline link, embedded card, inlined fragment). **The reframe:** the primary connection in Bloob Haus is *containment / placement*, not reference. Placement is the new backlink. Reference relationships still exist and still render (backlinks ✓, tags ✓, embeds = portability work), but the structural spine is *where things are placed*, not *what points at what*.
 
 **4. What is a collection?**
-Three modes: *folder view* (partially shipped via folder-preview), *graph view* (shipped), *space view* (the inhabitable surface — does not exist; the differentiator). **Decision: space view is the default** for a room; folder and graph are toggles. This is where the killer visualizer lives.
+Three modes: *folder view* (partially shipped via folder-preview), *graph view* (shipped), *space view* (the inhabitable surface; the differentiator). Space views exist now: the **rooms on leons** (a folder's notes as their closed objects on the haus's background) and the **cells lens** (a note, or a whole haus, as living cells: `bloob.haus/visualizers/cells/`, and in the leons vault at `leons.bloob.haus/lenses/cells/`). **Decision: space view is the default** for a room; folder and graph are toggles. This is where the killer visualizer lives.
 
 **5. What is the haus?**
-The container for all of a user's marbles, organized into rooms (folders). **Decision: V1 is pile-on-a-surface, not a literal walled room.** The physical-room metaphor is too expensive for V1; the graph already exists; the pile is fresh, simple, and ships. The haus is what the pile stabilizes into as shapes get defined (see the progression above).
+All of a person's marbles, organized into rooms (folders). Today we think: **a haus is one possible world, and a haus may sit among others.** It started as a pile on a surface, the cheapest thing that ships; rooms have been live on leons since 2026-11-02. The haus is what the pile stabilizes into as shapes get defined (see the progression above).
 
 **6. What is a handle / subdomain?**
-`bloob.haus/leon/` is Leon's haus. The haus contains rooms. URLs are `bloob.haus/leon/recipes/challah/`. Path-based for V1; subdomains (`leon.bloob.haus`) are a later routing rule, not a launch requirement.
+`leons.bloob.haus` is Leon's haus: one subdomain per haus. The haus contains rooms, and a note's address is `<haus>.bloob.haus/<room>/<note>/`. Two addresses sit on `bloob.haus` itself: the catalog of visualizers (`bloob.haus/visualizers/<name>/`) and objects people make and share (`bloob.haus/viz/<code>`, a long random code).
 
 ---
 
 ## What a file can prove — trust, provenance, and the open surface (2026-09-20)
 
-Leon's rule, arrived at while building the sealed letter: *"the markdown file content is the THING
+Leon's rule, arrived at while building the letter: *"the markdown file content is the THING
 that is ONLY needed to visualize the object to the user — the way a real object is its own truth. I
 don't need to ask someone else if the letter is open, I can see it."*
 
@@ -286,8 +388,8 @@ written on an object is true in the same way.**
 
 **Two grades of trust, in the same YAML.**
 
-- **Mathematics.** A letter's `to`, `from`, `date_created` — anything its author sealed — are bound
-  into its encryption. The recipient's own browser re-checks them every single time it opens the
+- **Mathematics.** A letter's `to`, `from`, `date_created` — anything its author locked in — are
+  bound into its encryption. The recipient's own browser re-checks them every single time it opens the
   letter, and a tampered field makes it refuse to open. Nobody, the haus included, can alter them.
   **This survives leaving the haus.**
 - **Provenance.** The postmark, and the record of whether a letter was fetched and opened, are true
@@ -303,16 +405,17 @@ haus*, not properties of the file. The consequence is sharp — on a file that h
 claims, not facts, and must be re-derived rather than believed. (The post office already refuses a
 letter that arrives carrying someone else's postmark.)
 
-**So: three zones of writing.** What the author sealed (immutable, mathematically held), what the
+**So: three zones of writing.** What the author locked in (immutable, mathematically held), what the
 haus stamps (its own marks), and an **open surface** reserved for whatever we invent later —
 stickers, transit marks, a friend's scrawl on the envelope. Reserving that surface *before the first
 real object exists* is the difference between a system that can grow and one that has locked itself
 in: a name an author has already used can never later become a name the haus writes.
 
-**Portability follows leaf and container.** A leaf shape is one file and can be carried as one —
-that is what makes "the file is the object" literal. A container is a folder; carrying it means a
-zip. Not a failure of the rule but the leaf/container split seen from the outside: you put a letter
-in your pocket, and you carry a locker by carrying the box.
+**Portability asks the same plain question: does this thing hold other things?** A thing that holds
+nothing is one file and can be carried as one — that is what makes "the file is the object" literal.
+A thing that holds others is a folder; carrying it means a zip. Not a failure of the rule, just the
+rule seen from the outside: you put a letter in your pocket, and you carry a locker by carrying the
+box.
 
 Mechanism lives in `bloob-haus-cloud`: `docs/architecture/letters-and-envelopes.md` and that repo's
 `docs/DECISIONS.md` (2026-09-20, "The file is the object").
@@ -325,8 +428,10 @@ Mechanism lives in `bloob-haus-cloud`: `docs/architecture/letters-and-envelopes.
 
 This is the discipline the whole model points at. The conceptual model is now over-specified in prose and under-specified in pixels. You cannot think your way to the visual form — you have to draw it. Chris said this in 2024: get in contact with the material, and your intention improves.
 
+**Truth is defined by what we build.** A metaphor stays play until something built proves it, the way the letter brought in the difference between sent and kept things. Metaphors still at play are kept in the shared notes, outside these docs, and enter here only through something built.
+
 **The rule** (from the Engineering Review, and it still holds): *no new CSS in `themes/marbles-pouch/` until the visual primitives in this document have been drawn.* The single most clarifying drawing is **the progression** — the same set of notes at the three stages above (pile → partial → house). Draw those three frames and you have designed the core experience, proven the foundation-then-grow thesis, and sketched the killer visualizer, all in one artifact.
 
 ---
 
-*Companion docs: [`shapes.md`](shapes.md) (the technical contract), the 2026-05-31 shapes architecture doc and mockups in the notes vault (the long-form vision), the 2026-05-01 Engineering Review (the strategic frame). Last updated: 2026-06-06.*
+*Companion docs: [`shapes.md`](shapes.md) (the technical contract), the 2026-05-31 shapes architecture doc and mockups in the notes vault (the long-form vision), the 2026-05-01 Engineering Review (the strategic frame). Last updated: 2026-12-02 (the trinity pass: the review page is `docs/superpowers/specs/2026-12-01-trinity-review.html`).*

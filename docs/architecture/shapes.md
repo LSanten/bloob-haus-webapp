@@ -1,24 +1,55 @@
 # Shapes Architecture
 
-Shapes are the unified concept for everything that renders content visually: `bloob-type`, `visualizer`, and `:::` block are all the same thing at different scopes. See `bloobhaus-notes/.../2026-05-31-BLOOB-HAUS-SHAPES-ARCHITECTURE.md` for the full conceptual model.
+This is the contract: the mechanism every shape (visualizer, bloob object) obeys. An inline `:::` block, a file with `bloob-shape:`, and a one-page visualizer are the same thing at different scopes. The long-form conceptual model is `bloobhaus-notes/.../2026-05-31-BLOOB-HAUS-SHAPES-ARCHITECTURE.md`.
 
-> **These three documents are a living triad, still growing.** `ontology.md` (what a shape *is*),
-> `shapes.md` (the contract), `visualizers.md` (the renderer standard) — read together, never one
-> alone. Most of what is written here has serious empirical roots, but **they can and do diverge
-> from each other and from the code**, and not every line should be trusted as settled. They are
-> ground for philosophical *and* practical conversation.
+> **The trinity.** `ontology.md` (what a visualizer *is*, and why), `shapes.md` (the contract, the
+> mechanism) and `visualizers.md` (the drawing standard) are read together, never one alone. All
+> three open with this same block, and the public guide `making-visualizers.md` carries the same
+> seven rules. Change them everywhere at once; `tests/docs/trinity-core.test.js` fails when they drift.
+>
+> **One thing, three words.** A bloob object, a bloob shape and a bloob visualizer are the same
+> thing. The three words call up different feelings, so each is used in its moment; technically
+> there is no difference. "Visualizer" is the word in public copy and in URLs
+> (`bloob.haus/visualizers/`).
+>
+> **The core that holds.** Each rule is earned by something built and relied on.
+>
+> 1. **Note first.** The object comes from markdown a person could have typed, and that note still
+>    reads well in Obsidian.
+> 2. **The file is the object.** Markdown is how an object is saved and carried. When people edit
+>    together, the change log is the live truth and the markdown is what it writes out. Some objects
+>    may also export data (JSON), but markdown is the default.
+> 3. **Everything has a shape.** Every visualizer that makes an object of its own has an outside, a
+>    closed view, from rung 0. It is drawn from the top block alone, so a locked object can still be
+>    seen. It may be simple but must be more than text: blur the words and it still reads as a thing.
+>    When the inside is open to read, the outside may use it too (first lines, a picture). Helpers
+>    that only decorate text inside a note (math, citations, callouts, folds) have none of their
+>    own; the note they sit in has it.
+> 4. **From rung 1, the drawing code only draws.** It gets the note and gives back the picture: no
+>    fetching, no saving, no touching the page. The same note gives the same picture on any site.
+> 5. **For now, strangers' code runs only in the browser**, until there is a review system for
+>    shared code.
+> 6. **For now, public and unlisted are plaintext; private is locked.** Unlisted means reachable
+>    only by its long link, encrypted on disk, readable by Bloob Haus. Private means the server
+>    cannot read it. Unlisted may be encrypted later.
+> 7. **Nothing is wrong, only more or less defined.** A pile of notes is a valid state; objects
+>    stabilize over time.
+>
+> **Everything else is current understanding**: what we think today. It changes without ceremony
+> when something built shows a better way. The core changes only with its reason written down.
+> These docs say what is true now; how they got here is in `shape-authoring-log.md`.
 >
 > **Standing invitation, to a person or an AI reading this:** if you notice a contradiction, or a
-> larger pattern nobody has named yet, **say so and propose a change to these docs in the same
-> session** — do not quietly route around it. Precedent, 2026-09-20: this document specified
-> `renderClosed(envelope, state)` while its own sealing rule said a closed state must be drawn
-> "from the envelope alone". The code had followed the rule; the signature was the slip; the doc
-> was corrected. That is the expected motion, in either direction.
+> larger pattern nobody has named yet, say so and fix it in these docs in the same change. Do not
+> quietly route around it.
 
 ## Two scopes
 
-- **Inline scope** — authored as a `:::` block inside a page body. Rendered by the visualizer's `transform()` + optional `browser.js`. No layout needed.
-- **File scope** — its own `.md` file with `bloob-shape:` in frontmatter. Requires a `layout.njk` in the shape folder. Two sub-patterns exist (see below): the shape can replace the body entirely via `renderFilescope`, or it can act as a pure layout wrapper and leave the body untouched.
+- **Inline scope** — authored as a `:::` block inside a page body.
+- **File scope** — its own `.md` file with `bloob-shape:` in its top block; the shape draws the whole page.
+- **Page scope** — a one-page visualizer: one HTML file that reads a note in the browser (rung 0, `making-visualizers.md`).
+
+How this repo's site builder handles each (layouts, `renderFilescope`, template shapes) is in [`site-builder-visualizers.md`](site-builder-visualizers.md).
 
 ## Inline opener syntax
 
@@ -38,7 +69,7 @@ The `:::` opener line can carry settings inline, without a `:::settings` block:
 
 This is sugar for `state=open` / `state=closed`. The build pipeline normalizes to the verbose form before the renderer runs. Only shapes that declare a state model support this; for shapes without one, `+`/`-` is ignored (or warned on, when settings validation is implemented — see open question 4).
 
-**Sugar without a primitive: the foldable heading (corrected 2026-10-26).** The plan was a "sugar-to-primitive" preprocessor that rewrites `## > Heading` sections into `:::foldable` blocks before markdown-it runs. It was not built that way, because the rewrite collides with the container machinery: markdown-it-container closes a block at the first bare `:::`, so a fold holding a `:::collection` (Leon's homepage does exactly this) or another fold would be cut short, and `inject-container-raw.js` counts a longer `::::` closer as an opener. The shipped `foldable` shape instead works on markdown-it's **token stream** (`lib/visualizers/foldable/fold-headings.js`, registered through the new `markdownItPlugin` export, see `visualizers.md`), where code blocks, blockquotes and `:::` blocks are already tokens, so a fold can never cross their edges. Output is `<details>`/`<summary>`. `^` marks a fold that starts open (the `+`/`-` state suffix below stays a `:::` idea). There is no verbose `:::foldable` primitive yet; when one is wanted it should emit the same markup. The original spec is `docs/implementation-plans/2026-05-31 Foldable Shape Implementation Plan.md`.
+**Sugar without a primitive: the foldable heading.** `## > Heading` folds a section, and `## ^ Heading` marks one that starts open (the `+`/`-` state suffix above stays a `:::` idea). The `foldable` shape works on markdown-it's **token stream** (`lib/visualizers/foldable/fold-headings.js`, registered through the `markdownItPlugin` export, see `visualizers.md`), where code blocks, blockquotes and `:::` blocks are already tokens, so a fold can never cross their edges. Output is `<details>`/`<summary>`. There is no verbose `:::foldable` primitive yet; when one is wanted it should emit the same markup. Why it is not a preprocessor that rewrites headings into `:::foldable` blocks: `shape-authoring-log.md`, 2026-12-02.
 
 ## The metabolism principle
 
@@ -60,11 +91,11 @@ Common strategies:
 
 Every shape has a policy for how it treats the shapes inside it: **override** or **preserve**.
 
-**Override (transformation lens):** The shape renders everything according to its own type, regardless of the contained item's original shape. A pond-of-marbles renders every contained thing as a marble. The pond is the lens; items lose their individual identity inside it.
+**Override:** The shape renders everything according to its own type, regardless of the contained item's original shape. A pond-of-marbles renders every contained thing as a marble; items lose their individual identity inside it.
 
-**Preserve (place):** The shape lets each contained item render as itself. A garden lets a cactus stay a cactus, a seedling stay a seedling, an essay stay an essay. The garden is a place that holds many things without changing them.
+**Preserve:** The shape lets each contained item render as itself. A garden lets a cactus stay a cactus, a seedling stay a seedling, an essay stay an essay. The garden is a place that holds many things without changing them.
 
-The heuristic that emerges: shapes that are *transformation lenses* tend to override; shapes that are *places* tend to preserve. But this is per-shape policy, not a global rule — each shape decides for itself based on what it is.
+The heuristic that emerges: shapes that transform what they hold tend to override; shapes that are *places* tend to preserve. But this is per-shape policy, not a global rule — each shape decides for itself based on what it is. ("Lens" is not a policy name: in `ontology.md` every visualizer is a lens, see "A lens that runs both ways".)
 
 This policy is part of the shape's contract and must be declared in `schema.md`. It's also the source of the placement system choice: override shapes usually use a single placement system (everything goes in the same pool); preserve shapes often need richer placement (each item may need its own position).
 
@@ -110,7 +141,7 @@ policy instead. Not yet decided:
 
 | Option | How it maps to the policy | Cost / risk |
 |---|---|---|
-| **Cascade layers** (`@layer bloob.container, bloob.shape, bloob.lens`) | A shape's own styles sit in a layer that always beats a container's prose layer → **preserve is automatic**. An override/lens container puts its transformation styles in the winning layer → **override is automatic**. Specificity stops mattering. | Every shape stylesheet must be wrapped. **Unlayered CSS beats all layered CSS**, so theme `main.css` would outrank every shape unless themes are layered too — needs deciding, since themes overriding shapes is often desirable. |
+| **Cascade layers** (`@layer bloob.container, bloob.shape, bloob.override`) | A shape's own styles sit in a layer that always beats a container's prose layer → **preserve is automatic**. An override container puts its transformation styles in the winning layer → **override is automatic**. Specificity stops mattering. | Every shape stylesheet must be wrapped. **Unlayered CSS beats all layered CSS**, so theme `main.css` would outrank every shape unless themes are layered too — needs deciding, since themes overriding shapes is often desirable. |
 | **`@scope` donut** (`@scope (.article-body) to (.collection-visualizer)`) | Expresses "style my body, but stop at a nested shape" literally. | Per-pair rather than global; each container must know its children. Requires reasonably modern browsers. |
 
 Until one is adopted, the convention above (nested shape scopes to its own container root) is the
@@ -127,12 +158,42 @@ whether it preserves or overrides their look. This was missing until the locker 
 (2026-09-24): a person's editor is the same everywhere in the haus, but the room decides what
 that editor may do inside it.
 
-- **Locker:** *add, open, fold*. **Never edit, never delete**: a letter is a flow, sealed once,
-  and a response is always a new file (which is also what makes future margin notes reliable:
-  they can anchor to text that never changes).
+- **Locker:** *add, open, fold*. **Never edit, never delete**: a letter is a sent thing, written
+  once, and a response is always a new file (which is also what makes future margin notes
+  reliable: they can anchor to text that never changes).
+- **A made compass** (`bloob.haus/viz/<code>`): *edit* for anyone holding an edit link, *look*
+  for anyone holding a look-only link; the maker can always edit and picks the link's kind. See
+  "Editing together" below.
 - **Open question:** the same shape in a different host may allow more. A locker at home might
   allow reordering or private annotations; the post office's does not. Decide when a home
   locker exists.
+
+## Editing together (2026-12-01, the shared compass)
+
+The first visualizer several people edit at once is the compass, made at
+`bloob.haus/viz/<code>` (cloud `docs/DECISIONS.md` D6). It is the two-way lens of `ontology.md`
+held by a shared host, and it splits into the three parts named there:
+
+- **Storage** (cloud `app/src/lib/viz.ts`): the note's markdown, its revision number, and its last
+  50 saved versions, each with who made it. Unlisted (core rule 6): plaintext, reachable only by its
+  long link.
+- **The room** (`viz-host.ts`): who is here and which point each person is at, whether it saved,
+  the maker's share menu. It holds the
+  lens in an iframe and speaks the three messages of a page another app can hold
+  (`making-visualizers.md`), each carrying the revision the change started from, plus a few of its
+  own that are not in that contract yet and not versioned (`bloob-mode`, `bloob-rev`,
+  `bloob-account`, `bloob-pick` / `bloob-picked`). It saves 300 ms
+  after the last change and asks for news every 2 s (15 s while the tab is hidden).
+- **The lens**: the webapp's one-page compass, the same page the catalog shows.
+
+**When two people change the same version**, the post office merges their markdown line by line
+against the version both started from (`viz-merge.ts`, pure, the same for every visualizer
+because every visualizer's note is markdown). Where both added list items (two names under
+`Currently:`), both stay. Anywhere else the later save wins, and the other version stays in the
+history.
+
+**Not built yet:** a live connection instead of asking every 2 s. It would change only the route,
+never the link or the data.
 
 ## Width preference
 
@@ -208,25 +269,28 @@ Open authoring patterns:
 
 The future Obsidian plugin may provide an "extract" gesture — possibly "give it a life of its own" — that promotes a `:::` block to its own `.md` file and replaces the original with a wikilink. The shape is the same thing at both scopes; scope is just where it lives.
 
-## Sealing — the outside and the inside (decided 2026-09-18)
+## Locking — the outside and the inside (decided 2026-09-18)
+
+**Two words** (Leon, 2026-10-25): **lock** means encrypted, reversible with a key. **Seal** means
+the one-time first opening: a letter nobody has opened yet is sealed, and tearing it open (three
+taps) breaks the seal for everyone holding the link. Code keeps its older names on purpose: the
+`sealed-*` file keys and the manifest's `sealable` mean *locked*.
 
 A file has an **outside** (its frontmatter — the *envelope*) and an **inside** (its body). Private
-things in the cloud are stored **sealed**: the body is encrypted, the envelope stays plaintext. A
-sealed file is still a markdown file — same frontmatter, ciphertext where the prose was. The full
+things in the cloud are stored **locked**: the body is encrypted, the envelope stays plaintext. A
+locked file is still a markdown file — same frontmatter, ciphertext where the prose was. The full
 mechanism (doors, keys, escrow) is a cloud concern and lives in
 `bloob-haus-cloud/docs/architecture/letters-and-envelopes.md`. What belongs to the *shape* contract
 is one rule and one function:
 
-- **Sealable is a capability, not a permission.** A shape can be sealed only if it can draw its
-  closed state from the envelope alone. The server draws closed states (previews, `og:image`, inbox
-  rows, a locker's spine) with no key and no body. A shape whose closed state needs the body
-  (garden's canvas flatten) is not sealable until it attaches an envelope-only closed state at seal
-  time. Sealing is decided per **file** (a public page is never sealed; a letter always is); the
-  shape only says whether it *can* be.
+- **Lockable is a capability, not a permission** (manifest key: `sealable`). A shape can be locked
+  only if it can draw its closed state from the envelope alone. The server draws closed states
+  (previews, `og:image`, inbox rows, a locker's spine) with no key and no body. A shape whose closed
+  state needs the body (garden's canvas flatten) is not lockable until it attaches an envelope-only
+  closed state at lock time. Locking is decided per **file** (a public page is never locked; a
+  letter in the post office always is); the shape only says whether it *can* be.
 - **`renderClosed(envelope) → HTML string`** — pure, the closed-state face. **One input: the
-  envelope.** (Corrected 2026-09-20; it previously read `renderClosed(envelope, state)` with a second
-  argument carrying door facts, which contradicted this section's own rule that a sealed shape draws
-  its closed state *from the envelope alone*.) Door facts reach it **as envelope keys** — the post
+  envelope.** Door facts reach it **as envelope keys** — the post
   office stamps `date_postmarked`, `fetched` and `opened` onto the served copy before anything
   renders, so an opened envelope looks opened without a second channel of truth. One input means the
   page and the downloaded `.md` cannot disagree, and it is the stricter reading of
@@ -236,7 +300,7 @@ is one rule and one function:
   envelope). The letter's faces take one more, optional input: `inside`, `{ html }` or
   `{ lines }`. It does not loosen the rule above, because it can only show where the body is
   already open to read: on the paper of an envelope that is torn open, in the reader's browser
-  after unsealing (the same line the engine draws for `closed.html`, which gets `{{ firstLines }}`
+  after unlocking (the same line the engine draws for `closed.html`, which gets `{{ firstLines }}`
   only while the note is open to read). A sealed face ignores it, and `renderEnvelopeSvg`, the
   link preview's picture, does not take it at all; tests pin both. With `html` the part of the paper
   that sticks out carries the letter's beginning as real text, a teaser, set as a small copy of
@@ -279,11 +343,11 @@ is one rule and one function:
   times, the shape draws every frame.
 - **What goes on the envelope is authored as outside.** A sender chooses what the world may see
   (`to`, `from`, `date`, a subject). Nothing is derived from the inside for display — filenames,
-  previews, and search over sealed files use the envelope only.
+  previews, and search over locked files use the envelope only.
 
 Consequence for the two rendering hosts: the site builder renders public files, open state, at
-build time. The cloud app renders sealed files' *closed* state on the server and their *open* state
-in the browser after unsealing — through the same pure renderer (see `visualizers.md` → "three hosts,
+build time. The cloud app renders locked files' *closed* state on the server and their *open* state
+in the browser after unlocking — through the same pure renderer (see `visualizers.md` → "three hosts,
 one renderer").
 
 ## Step one: template shapes (2026-11-02)
@@ -348,8 +412,8 @@ lib/visualizers/[name]/
                       What must stay portable is the RENDERER, not the GUI.
 ```
 
-First shapes to exercise the new folders: `garden` (both `assets/` and `builder/`), `scene-nav`
-(`builder/`, once migrated out of `lib/magic-machines/`).
+First shapes to use the new folders: `scene-nav` (`assets/` and `builder/`) and `garden`
+(`assets/`; its builder is in progress in its creator's own repo).
 
 ### Where portability actually matters (2026-09-20)
 
@@ -370,7 +434,7 @@ computer."*
 The test to apply: **could a third party render this shape without our stack?** If yes, the contract
 is satisfied, whatever the editor is written in.
 
-### Open question — sealing and the two site-builder flows (raised 2026-09-20, undecided)
+### Locking what comes from a person's own repo
 
 Content reaches a haus two ways, and they do not have the same provenance:
 
@@ -378,147 +442,31 @@ Content reaches a haus two ways, and they do not have the same provenance:
    it with the next push.
 2. **Authored in bloob haus cloud** — the cloud holds it.
 
-Sealing flow 1 is unresolved: a seal freezes a specific set of bytes, and a repo push can replace the
-very file a sealed link points at. Leon: *"I could always package it as a full letter and encrypt the
-body, but then that's like sending an actual file rather than linking to content from my github."*
+**What is settled:** private is always locked, whichever way it came (core rule 6), and the seal,
+the one-time first opening, belongs to sent things (`ontology.md` → "Sent things and kept things").
+A repo-backed page is a kept thing: it can be private, and then it is locked, but it has no seal.
+Sending it to someone means packaging a copy as a letter, which was Leon's own instinct: *"I could
+always package it as a full letter and encrypt the body"*.
 
-**The pattern the ontology already suggests** (`ontology.md` → "Flows and stocks"): **you seal flows,
-not stocks.** A letter is a flow — immutable, from someone, delivered once — and sealing freezes a
-moment, which is exactly its nature. A repo-backed page is a stock — mutable, tended for years — and
-freezing it fights what it is. So a stock can be *private* (access-controlled) but is not a candidate
-for *sealing*; sealing something from a repo means packaging a copy as a flow, which is Leon's own
-instinct above. Not a decision yet — recorded so the next person does not re-derive it.
+**What is open:** how a private page pushed from a person's own repo gets locked again on every
+push. It is decided when that way back is built (the GitHub plug, `ontology.md` → "A lens that runs
+both ways").
 
-## Conversion checklist per shape type
+## How this repo's site builder runs shapes
 
-### Inline-only shapes (`build-time`, `runtime`, or `hybrid` used only as `:::`)
+Layouts (`layout.njk`), the preprocessor's layout and identity resolution, `default_shape`, the
+`:::settings` → `shape_settings` mechanism, the `_base` partials, unknown-shape fallbacks and the
+per-type conversion checklists are how *this repo's* Eleventy site builder hosts shapes. A visualizer
+that ships without it (the compass) needs none of them. They live in
+[`site-builder-visualizers.md`](site-builder-visualizers.md).
 
-These are already valid shapes. Remaining gaps are documentation only:
-
-- [ ] `manifest.json` exists with correct `type`
-- [ ] `schema.md` exists with settings table and examples
-
-No `layout.njk` needed — ever.
-
-### Layout-only shapes (no body renderer — pure layout wrapper)
-
-The simplest file-scope pattern: the shape provides a `layout.njk` template and optional `styles.css`, but does NOT replace the body. The user's markdown content renders normally inside the layout. `article` is the canonical example.
-
-Checklist:
-- [ ] `manifest.json` has `"type": "layout"` and `"defaultLayout": "layouts/[name].njk"`
-- [ ] No `index.js` — there is no `renderFilescope` and no `transform()`
-- [ ] `layout.njk` inherits from `layouts/base.njk`; renders `{{ content | safe }}` inside its chrome
-- [ ] `styles.css` uses only CSS token contract variables (see "Token-based styles.css" below)
-- [ ] `schema.md` documents settings and activation
-- [ ] User only needs `bloob-shape: [name]` in frontmatter — no `layout:` required
-
-Layout resolution for layout-only shapes: the preprocessor derives the layout name directly from the shape folder name (`bloob-shape: article` → `layouts/article.njk`). This path does **not** read `manifest.defaultLayout` — that field is only used by `assemble-src.js` to know which file to copy (Step 2b.5), and by `renderFilescope` shapes to inject the layout via `shapeManifestLayout`. See the manifest.defaultLayout asymmetry note in DECISIONS.md 2026-06-05.
-
-### renderFilescope shapes (`file-scope` type, or `hybrid` used as a full-page shape)
-
-These shapes actively replace the page body with a custom renderer. `folder-preview` is the canonical example.
-
-Checklist:
-- [ ] `manifest.json` has `"type": "file-scope"` (or `"hybrid"` if also used inline)
-- [ ] `manifest.json` has `"filescope": true`
-- [ ] `manifest.json` has `"defaultLayout": "layouts/[name].njk"`
-- [ ] `index.js` exports `renderFilescope(settings, body)` returning inner HTML
-- [ ] `layout.njk` exists — inherits from `layouts/base.njk`, renders `{{ content | safe }}`
-- [ ] `schema.md` documents settings and activation
-- [ ] User only needs `bloob-shape: [name]` — no `layout:`, `title:`, `folder:`, or `permalink:` required (all auto-injected by preprocessor)
-
-## How layout.njk gets into the build
-
-`assemble-src.js` Step 2b.5 scans all `lib/visualizers/*/layout.njk` files and copies each one to `src-*/_includes/layouts/[defaultLayout filename]` **before** `_base` and theme layouts run. The override chain is:
-
-```
-shape layout.njk   (lowest priority — shape's own default, always present)
-_base layouts      (can override shape default)
-theme layouts      (highest priority — always wins)
-```
-
-Themes that want custom folder chrome create their own `layouts/folder-index.njk`. Themes that don't get the shape's default for free.
-
-## Two shape variables in the preprocessor
-
-The preprocessor maintains two distinct variables for shape resolution:
-
-| Variable | Source | Purpose |
-|----------|--------|---------|
-| `bloobShape` | `frontmatter["bloob-shape"]` — explicit only | Drives **body rendering** (`renderFilescope`) and `::: settings` extraction. Never set from the site default. |
-| `effectiveShape` | `bloobShape ?? siteConfig.default_shape` | Drives **layout selection** only. Falls back to the site-wide default when no shape is declared in frontmatter. |
-
-This distinction matters: if `default_shape: marble` is configured and the `marble` shape later gains a `renderFilescope` renderer, regular pages won't have their bodies replaced — only pages with an explicit `bloob-shape: marble` declaration get that treatment.
-
-## Site-wide default shape
-
-Set `default_shape` in `_bloob-settings.md` to apply a shape's layout to all pages that don't declare one explicitly:
-
-```yaml
-default_shape: marble
-```
-
-- Only influences layout selection — body rendering never fires from the default
-- If the named shape has no `lib/visualizers/[name]/` folder yet, it silently falls through to `page.njk` — safe to declare a future shape name in advance
-- Documented in `docs/architecture/settings-registry.md` → Shapes
-
-## How the preprocessor selects the layout
-
-The preprocessor resolves the layout in this priority order (highest wins):
-
-1. Explicit `layout: layouts/…` in the file's frontmatter
-2. Layout from the shape registry's optional `layout` column (`_bloob-shapes.md`, or legacy `_bloob-types.md` / `_bloob-objects.md`). The forward-facing `_bloob-shapes.md` omits this column — layout is the shape's job (step 3/4 below)
-3. `bloobShapeLayout` — set when shape has no `renderFilescope` (layout-only shapes: `bloob-shape: article` → `layouts/article.njk`)
-4. `shapeManifestLayout` — read from `manifest.json.defaultLayout` when the shape has `renderFilescope` (e.g. `folder-preview` → `layouts/folder-index.njk`)
-5. Default: `layouts/page.njk` (or `layouts/base.njk` for `index.md` files)
-
-Steps 3 and 4 use `effectiveShape` — so both an explicitly declared shape and the site's `default_shape` can supply a layout through these steps.
-
-**A user only needs `bloob-shape: folder-preview`** — no `layout:` required. The preprocessor reads the manifest and injects the correct layout automatically. For index.md files the preprocessor also auto-injects `folder`, `folder_display`, and `title` from the directory name when the user hasn't provided them.
-
-## How the preprocessor resolves identity
-
-Layout is one face of a shape; **identity** (banner image, banner text, icon, display name) is the other. Both now resolve from the same forward-facing key, `bloob-shape:`. The preprocessor calls `resolveIdentityKey(frontmatter)` (`scripts/utils/bloob-objects-reader.js`), which picks the identity key in precedence order:
-
-1. `bloob-type:` — legacy explicit identity key (wins when set)
-2. `bloob-object:` — oldest legacy alias
-3. `bloob-shape:` — the single forward-facing key; used as the identity fallback so a note that declares **only** `bloob-shape:` still resolves its identity from the registry (`_bloob-shapes.md`, keyed by the shape name)
-
-The resolved name is looked up in the shape registry for banner/icon metadata. The legacy keys win when present, so a note can still render as one shape but identify as another. See `ontology.md` → "What a shape is" for why identity and rendering are two faces of one shape.
-
-## The `shape_settings` mechanism
-
-Shape layouts can read per-page configuration values that the user authors in a `:::settings` block in the page body — without polluting the user's frontmatter with shape-internal options.
-
-**How it works:**
-
-1. User writes a `:::settings` block in the body:
-   ```
-   :::settings
-   share_bar: false
-   :::
-   ```
-2. `preprocess-content.js` calls `extractSettingsBlock()` on the raw body whenever `bloob-shape` is declared in frontmatter
-3. The parsed key/value pairs are written to `outputFrontmatter.shape_settings` (only if non-empty and `bloob-shape` is present)
-4. The shape's `layout.njk` reads them via `{{ shape_settings.key }}`
-
-**Example — article shape's share bar toggle:**
-```njk
-{% if shape_settings.share_bar !== false %}
-  {% include "partials/share-bar.njk" %}
-{% endif %}
-```
-The default is "on" (include renders unless explicitly opted out). Users opt out with `share_bar: false` in a `:::settings` block.
-
-**Why `:::settings` instead of direct frontmatter keys:**
-- Shape-internal options shouldn't compete with standard page frontmatter keys
-- The `:::settings` block is strip-parsed at build time — it never appears in rendered output
-- Layout templates read from a single `shape_settings` object, making it obvious which keys come from shape config vs page metadata
-- See DECISIONS.md 2026-06-05 for the full rationale
+**Comments are a shape behavior** (the `commentable?` of `ontology.md` Q1): whether a page shows
+comments, and where the thread sits, is the shape's decision, not a global one. In the site builder a
+shape opts in by including the comments partial (`site-builder-visualizers.md` → "Comments").
 
 ## Shape-named blocks — a shape may own its parsing
 
-The `:::settings` path above assumes per-instance configuration is YAML key/values. That is the
+The `:::settings` block (`site-builder-visualizers.md` → "The `shape_settings` mechanism") assumes per-instance configuration is YAML key/values. That is the
 **default, not a law.** A shape whose body syntax is not valid YAML declares a **shape-named block**
 (`::: garden`) and parses it itself:
 
@@ -558,15 +506,16 @@ here once. Full rationale: `docs/implementation-plans/2026-07-21_scene-nav-build
    never has to think about encoding. Anything that *writes markdown back out* — a builder's export,
    a serializer — emits the **percent-encoded** form, because a raw space terminates a CommonMark link
    destination and the link does not resolve in Obsidian's editor. One emitted string then works in
-   both hosts. *(Amended 2026-08-15; previously builders emitted literal spaces, which produced refs
-   that built correctly but appeared broken in the vault. The original rule reasoned only about
-   storage and carried the same form over to emission without arguing for it.)*
+   both hosts.
 5. **Tri-state + boolean vocabulary (all shapes).** Optional attribute: **absent → default**,
    **`false`/`off` → disable**, **`true`/`on` → enable**, **other value → override**; `false`/`off` and
    `true`/`on` accepted case-insensitively so authors don't hit syntax errors. Distinct from **bare
    flags** (`- background`, `- flipH` → true) and **keyed values** (`- at: x, y`).
 6. **A write-face (builder) emits authorable output that round-trips.** Whatever a builder produces
-   must be something a human could have typed and that re-parses + re-renders identically. It preserves
+   must be something a human could have typed and that re-parses + re-renders identically. This is
+   the backward direction of the two-way lens (`ontology.md` → "A lens that runs both ways"), so it
+   holds for every visualizer you can edit through, builder or not, and for every writer: a person,
+   a group, an agent. It preserves
    the authored **target** granularity (full path stays full path; basename stays basename; spaces are
    percent-encoded per #4). **Note-links (`goto`) are preserved verbatim, with one exception** — the
    exact `[label](note.md)` or `[[wiki]]` the author wrote is kept, but **a space inside a
@@ -597,64 +546,6 @@ here once. Full rationale: `docs/implementation-plans/2026-07-21_scene-nav-build
    ratio, same positions). A builder should surface this state plainly ("same as desktop" vs
    "customized") so an author never sees a silently-broken mobile view they didn't create.
 
-## Comments — a shape behavior
-
-Whether a page shows comments, and *where* the comment thread sits, is a **shape decision** —
-not a global one. This realizes the `commentable?` behavior named in [`ontology.md`](ontology.md)
-(Q1, "What is a marble?").
-
-**Mechanism.** The reusable partial `themes/_base/partials/comments.njk` renders the site's
-`fast-comments-embed` snippet (authored in `_bloob-settings.md`). A shape:
-
-- **opts in** by including the partial in its `layout.njk`, at whatever position it wants;
-- **opts out** by simply not including it.
-
-```njk
-{# article shape places the thread right after the body #}
-</article>
-{% include "partials/comments.njk" %}
-```
-
-Key properties:
-
-- **Placement is the shape's choice.** The partial is position-agnostic — a shape can put
-  comments at content-bottom, in a sidebar slot, above a footer, etc. A container shape could
-  even place them per-region.
-- **Commentable = include the partial; not commentable = omit it.** Reading shapes (`article`,
-  and the default `page.njk`) include it; index/utility shapes (`folder-preview`, `rss-feed`)
-  omit it. The default `page.njk` is commentable so the "undefined pile" (see ontology) gets
-  comments before any shape is declared.
-- **The partial self-guards** — it renders nothing unless the site has a `fast-comments-embed`
-  snippet *and* the page hasn't set `comments: false`. Including it is always safe (no-op when
-  the site has no comments configured).
-- **Per-page override:** `comments: false` in frontmatter suppresses comments on any one page.
-- **Never on embed fragments:** the embed layout does not include the partial, so `/slug/embed/`
-  versions never carry comments.
-- The `{{ page_id }}` token inside the snippet resolves to the canonical page ID (and honors the
-  `bloob-page-id:` override) — see [`urls-and-ids.md`](urls-and-ids.md).
-
-**How commentability resolves (the fallback chain).** A page's commentability follows the
-**effective shape**, resolved in this order:
-
-1. **Explicit `bloob-shape:`** whose layout includes (or omits) the comments partial.
-2. **The vault's `default_shape`** (declared in `_bloob-settings.md`) — the fallback shape for
-   any page that doesn't declare one. Its layout's choice applies.
-3. **`page.njk`** — the ultimate fallback when the effective shape has no built layout (as with
-   the not-yet-built `marble` / `note` / `page` / `video` shapes). It is commentable by default,
-   so the "undefined pile" gets comments before any shape is built.
-4. **Per-page `comments: false`** always wins — it suppresses comments on that page regardless
-   of shape.
-
-So a vault steers undefined pages by its `default_shape`, and once that shape is built its layout
-(or, later, its manifest flag) decides commentability. Until then the `page.njk` fallback is
-commentable, which is the desired default for the current vaults.
-
-**Future formalization (deferred).** Per the three-tier declaration model, a shape could declare
-`commentable: true/false` (and a default placement) in its `manifest.json`, read by the layout —
-the natural home for this behavior, and the clean way for a vault's `default_shape` to turn
-undefined-page comments on or off without touching `page.njk`. Not needed yet: every current
-vault wants its default (`page.njk`) pages commentable.
-
 ## Shapes vs. callouts — the boundary
 
 `:::` blocks and `>` callouts coexist in the same content; they serve different purposes and don't compete.
@@ -674,7 +565,7 @@ Content with real internal structure. A shape.
 :::
 ```
 
-Ship a small baseline set of callout types — `note`, `tip`, `warning`, `quote`, `cite` — as styled elements in the base theme, not as registered shapes. If a callout type starts wanting internal structure beyond styled prose, that is the signal to promote it to a shape.
+Callouts are drawn by one small visualizer, `callout` (`lib/visualizers/callout/`): any `[!type]` (note, tip, question, warning, danger, success, quote, example, ...) becomes a soft box with a title, tinted by its kind, and an ordinary quote stays a quote. It is one visualizer for every kind, not a shape per kind. If a callout kind starts wanting internal structure beyond styled prose, that is the signal to promote it to a shape of its own.
 
 **One observation worth noting:** Obsidian's foldable callouts (`[!note]+` / `[!note]-`) already do the closed/open state move at annotation scale. The `+`/`-` suffix convention in the shape architecture is a direct echo of something Obsidian users already know.
 
@@ -726,43 +617,6 @@ Shape CSS must not use shorthand properties (e.g., `padding: ...`) for any value
 
 Similarly, any color that a theme might want to vary per-use should be its own named token with a generic fallback — e.g., `--article-title-color` falling back to `--text-color`. Don't hard-code a single token where a shape-specific override slot is useful.
 
-## `_base` partials in shape layouts
-
-Shape `layout.njk` files can reference `_base` partials directly:
-```njk
-{% include "partials/share-bar.njk" %}
-```
-This works because `assemble-src.js` copies `themes/_base/partials/` into `src-*/_includes/partials/` before Eleventy runs — those partials are available to all themes and all shape layouts.
-
-**Caveat:** If a `_base` partial uses a JS querySelector to target the body content (e.g., `share-bar.njk` for heading anchor links), the new shape's body class must be added to that selector. When `article` was introduced, `share-bar.njk` needed `.article-body` added alongside `.marble-content` and `.page-body`.
-
-## Unknown shape names — fallback behaviour
-
-When `effectiveShape` names a shape with no `lib/visualizers/[name]/` folder:
-- If the shape was **explicitly declared** in frontmatter → logs a warning, falls back to the default layout
-- If the shape came from **`default_shape`** → silent, falls back to the default layout
-
-> ⚠️ **"the default layout" is NOT always `page.njk`.** It is `page.njk` for ordinary pages but
-> **`layouts/base.njk` for `index.md` / `_index.md`** — see step 5 of "How the preprocessor selects
-> the layout" above. `base.njk` is bare chrome: **no content column and no `<h1>` render.**
->
-> This bites hard, because the preprocessor strips a leading `# Heading` from the body on the
-> assumption that `page.njk` will re-render it as the title. On an index file that fell through to
-> `base.njk`, the title is consumed into frontmatter and then **never displayed** — the page silently
-> loses both its column and its heading.
->
-> Real case (2026-07-27): melt's `Resources/_index.md` declared `bloob-shape: page`. There is no
-> `lib/visualizers/page/`, so it fell through to `base.njk` and rendered untitled and full-bleed,
-> while `about-melt.md` — the same declared shape, an ordinary page — rendered correctly via
-> `page.njk`. The console warning even said *"falling back to page.njk"*, which was wrong for that
-> file. **If a page's title vanishes and its column is gone, check the resolved `layout:` first.**
-
-This means content files can use `bloob-shape: note` today even though `lib/visualizers/note/` doesn't exist yet — the build won't crash. When the `note` shape is eventually built and its folder appears, those files will automatically pick up its layout.
-
-## Deferred: body-only shape declaration
-
-Authoring goal: a `folder-preview` code fence in the body (no `bloob-shape:` in frontmatter) should implicitly set the page's bloob-shape and inherit its `defaultLayout`. This requires the preprocessor to detect code-fence types in the body before deciding on layout — a two-pass dependency. Current position: `bloob-shape:` in frontmatter is canonical; code fences in body work via Eleventy `addTransform` but don't influence layout selection. See DECISIONS.md 2026-06-05.
-
 ## Current shape status
 
 | Shape | Type | Complete? | Builder | Gaps |
@@ -770,13 +624,14 @@ Authoring goal: a `folder-preview` code fence in the body (no `bloob-shape:` in 
 | `article` | layout-only | ✓ | — | First layout-only shape; reference implementation |
 | `collection` | hybrid | Partial | — | Phase 1 (metadata mode) shipped: cards, list, slider, bubbles, marbles display modes. Phase 2 (Pagefind full-text) deferred — needs browser testing. No `layout.njk` yet (file-scope use emits runtime placeholder only). |
 | `folder-preview` | hybrid + file-scope | ✓ | — | — |
-| `foldable` | inline (build-time + runtime) | Not yet built | — | Plan written: `docs/implementation-plans/2026-05-31 Foldable Shape Implementation Plan.md` |
+| `foldable` | markdown plugin (`## >` / `## ^` headings) | ✓ (2026-10-26) | — | Folds at build time as `<details>`, so it works without script and folded text stays searchable; closed folds show round previews of the cards they hold. |
 | `garden` | hybrid + file-scope | In progress | ✓ `builder/` | External creator's shape (Odalys Benitez), converted in its own repo — `schema.md` done; renderer + builder in progress. Plan: `bloob-haus-cloud/docs/implementation-plans/2026-07-13_garden-shape-and-builder.md` |
 | `rss-feed` | file-scope | Partial | — | Missing `layout.njk`, `schema.md`, `styles.css` |
-| `cells` | one page (rung 0), a lens | ✓ as a page, at `bloob.haus/visualizers/cells/` (2026-11-25) | ✓ in the page: its tool belt (edit words, add a cell, add a note, tie two cells) writes the note | Any note of nested bullets as living cells; `##` headings are centres. Takes its note from its example, `?note=`, an embedding host (three messages, `making-visualizers.md`) or a paste. Its card sits on the catalog's "Pages you open" shelf (2026-12-01). Not yet: a pure `parse`/`render` (rung 1), a closed view (rung 2). |
-| `compass` | one page (rung 0) | ✓ as a page, at `bloob.haus/visualizers/compass/` (2026-12-01) | ✓ in the page: write on each point's paper, add points (dragged around the rim, snapped to 5°), add roles, add your name | A group's shared page: `#` headings are points on a compass, `##` inside a point are roles with `Aim:` and `Currently:`. Takes its note from its example, `?note=`, an embedding host or a paste; keeps changes in the visitor's browser. Its tool belt sends notes with their context to the post office. Next: saved links edited together, `bloob.haus/viz/<code>` (cloud `docs/DECISIONS.md` D6). |
+| `cells` | one page (rung 0), reads one note or a whole haus | ✓ as a page, at `bloob.haus/visualizers/cells/` (2026-11-25) | ✓ in the page: its tool belt (edit words, add a cell, add a note, tie two cells) writes the note | Any note of nested bullets as living cells; `##` headings are centres. Takes its note from its example, `?note=`, an embedding host (three messages, `making-visualizers.md`) or a paste. Its card sits on the catalog's "Pages you open" shelf (2026-12-01). Not yet: an outside (core rule 3, queued), a pure `parse`/`render` (rung 1). |
+| `compass` | one page (rung 0) | ✓ as a page, at `bloob.haus/visualizers/compass/` (2026-12-01) | ✓ in the page: write on each point's paper, add points (dragged around the rim, snapped to 5°), add roles, add your name | A group's shared page: `#` headings are points on a compass, `##` inside a point are roles with `Aim:` and `Currently:`. Takes its note from its example, `?note=`, an embedding host or a paste; keeps changes in the visitor's browser. Its tool belt sends notes with their context to the post office. Made compasses are edited together at `bloob.haus/viz/<code>` (2026-12-01, see "Editing together"). Not yet: an outside (core rule 3, queued). |
 | `card-preview` | build-time | Partial | — | Missing `schema.md` |
 | `checkbox-tracker` | runtime | Partial | — | — |
+| `callout` | hybrid (`> [!type]` quotes) | ✓ | — | Callouts as in Obsidian and GitHub: a soft box with a title, tinted by its kind. An ordinary quote stays a quote. |
 | `citations` | runtime (CSS-only) | ✓ | — | — |
 | `circular-nav` | hybrid | Partial | (in-page `debug: on` mode) | Missing `schema.md` |
 | `fridge-magnets` | hybrid | Partial | — | Missing `schema.md` |
@@ -784,38 +639,23 @@ Authoring goal: a `folder-preview` code fence in the body (no `bloob-shape:` in 
 | `heading-and-paragraph` | build-time | Partial | — | Missing `schema.md` |
 | `image-grid` | build-time | Partial | — | Missing `schema.md` |
 | `image-text` | build-time | ✓ | — | — |
-| `ken-burns-zoom` | unknown | Incomplete | planned (its builder is still filed in `lib/magic-machines/` — reclassified in docs, not moved) | Missing `manifest.json` entirely |
+| `ken-burns-zoom` | unknown | Incomplete | planned (its builder still sits in `lib/magic-machines/ken-burns-zoom-builder/`, not moved into the shape yet) | Missing `manifest.json` entirely |
 | `latex` | runtime | Partial | — | Missing `schema.md` |
-| `letter` | leaf, sealable | **Built. Its drawing code lives here**, in `lib/visualizers/letter/` (moved 2026-11-16 from `bloob-haus-cloud`, where it was born 2026-09-20; decision: one home for drawing code, cloud `docs/DECISIONS.md` 2026-11-16) | ✓ in the cloud: `EnvelopeWriter.tsx` / `EnvelopeFields.tsx` (React) | The first shape with a real closed state (the envelope) and the first sealable one. **`renderer.js`** (pure, no imports, typed with JSDoc): `renderClosed(envelope, inside?)`, `renderTearing(envelope, tears, inside?)` for the three-tap tear, `renderBack(envelope, tears?, inside?)` for its other side, `renderEnvelopeSvg(envelope)` (the same face with its look written in, for a picture printer), and `renderEnvelopePaper` / `renderStamp` / `FLAP_LINES` for a builder that writes on the same envelope. **`paper.js`** (pure, imports only markdown-it): the open sheet, `renderPaper(envelope, markdown)`, and the letter's markdown rules, `renderPaperBody` (raw HTML as text, an image as its alt text, links `rel=noopener`). **`styles.css`**: the glassine look, its own `--bh-*` tokens each with a fallback, so any host draws it. **`index.js`** is this repo's glue only: `renderNote({ data, body })` draws a whole note as envelope plus paper for the visualizer editor (listed at `bloob.haus/visualizers/letter`, starter note `lib/visualizer-editor/examples/letter.md`). Tests beside it (`letter.test.js`, ported from the cloud's). The outside is one SVG with the writer's words as real text; the tear is seeded from the envelope, so each letter tears its own way, always the same way; the timing is drawn as the stamp; everything written wraps and the envelope grows; the status is screen-reader text. The paper is plain: only what the writer typed, no greeting or signature made from the envelope. Since 2026-11-16 the part of the paper that sticks out of a torn-open envelope can carry the letter's beginning, and the paper is folded to fit (see Sealing → "The inside, when the host holds it"). **On a haus** (2026-11-16): the site builder draws a vault note with `bloob-shape: letter` through `renderFilescope(settings, body, { frontmatter })` as the envelope above and its open paper below, no script. The envelope there carries a **fixed list** of keys and nothing else from the frontmatter: `to`, `from`, `intention`, `need`, `timing` (the stamp) and `envelope_note` (free text, a string or a list); the list lives in `index.js` (`ENVELOPE_KEYS`), not in the pure renderer, so the post office's envelopes keep every key their writer typed. A typed line break (a YAML block, or list items) is a new line on the envelope, in the printed SVG too. No office postmark on a haus (the postmark is the office's credential); the paper's date line says "written … · updated …" from `date_created` / `date_updated` (the latest of a list), an optional `dates` input of `renderPaper`. On a theme's surface the letter's paper and ink follow the theme's tokens, so day and night come with them. **`state:` on a haus** (2026-11-16): `sealed` (the whole envelope; three taps on a real "Tear open" button, the same `renderTearing` frames as the post office, then the paper is taken out), `opened` (already torn, the paper's first lines sticking out; one tap on "Open"), or `unfolded` (the default, also for a missing or unknown value). The built HTML is always the whole letter, unfolded, so no-script readers, screen readers and search engines get the words; the letter's `browser.js` (imports only `renderer.js`) folds it on load, unless this browser already opened it (localStorage, keyed by the page's path; nothing breaks when storage throws). It appears whole: a line of script inside the letter marks it before paint, it waits unseen until folded (`is-assembled`, `BloobObjects.assembled` when the engine is there), and shows after 3s anyway. `state` is never on the envelope. **Sealed on a haus is a ritual, not privacy: the words are in the page.** Real sealing is the post office's. **Not done yet:** the post office still draws from its own copy until its deploy copies these files in (cloud backlog H2/H3), and does not use `browser.js` (H5). Sealing, the tear's counting, the turning and lockers stay the post office's. |
-| `locker` | container, sealable closed state | **Built — in `bloob-haus-cloud`** (M4b, M5a 2026-09-24) | the room itself (React) | First container shape. Settings in `_index.md` (`contents`, `sort`); pure helpers in `app/src/shapes/locker/`; closed state = one drawing for everyone on the page (D1), a glassine SVG since 2026-11-12 (`renderLockerArt()`, no input); its link preview (2026-10-02, drawn since 2026-11-14) is the same glassine drawing (`renderLockerPicture()`, the page's SVG with its look written in, since a picture printer has no stylesheet) with the locker's NAME painted on the door, still D1-safe because the name comes from the address, never a lookup. The preview engine has two printers: `printTextArt` (character art in, PNG out) and `printDrawing` (a closed state's SVG plus the words to set on it, PNG out). That is the preview engine's contract: a shape's closed state as lines or SVG in, picture out. Your lockers (the list) draws each locker with the same art, every name that arrived in it on its door. Open state (the room): its letters stand on shelves filled from the bottom, oldest first, newest on the left, so time shows as letters being added (2026-11-12; placement is pure, `shapes/locker/shelves.ts`). Contents from `[[links]]` (M5b) not built. |
-| `marble` | — | Not yet built | — | Declared as `default_shape` in marbles vault — will auto-apply layout once shape folder exists |
-| `note` | — | Not yet built | — | Used as `bloob-shape: note` in content files — safely falls back to `page.njk` until built |
+| `letter` | file-scope, lockable | **Built. Its drawing code lives here**, in `lib/visualizers/letter/` (moved 2026-11-16 from `bloob-haus-cloud`, where it was born 2026-09-20; decision: one home for drawing code, cloud `docs/DECISIONS.md` 2026-11-16) | ✓ in the cloud: `EnvelopeWriter.tsx` / `EnvelopeFields.tsx` (React) | The first shape with a real closed state (the envelope) and the first lockable one. **`renderer.js`** (pure, no imports, typed with JSDoc): `renderClosed(envelope, inside?)`, `renderTearing(envelope, tears, inside?)` for the three-tap tear, `renderBack(envelope, tears?, inside?)` for its other side, `renderEnvelopeSvg(envelope)` (the same face with its look written in, for a picture printer), and `renderEnvelopePaper` / `renderStamp` / `FLAP_LINES` for a builder that writes on the same envelope. **`paper.js`** (pure, imports only markdown-it): the open sheet, `renderPaper(envelope, markdown)`, and the letter's markdown rules, `renderPaperBody` (raw HTML as text, an image as its alt text, links `rel=noopener`). **`styles.css`**: the glassine look, its own `--bh-*` tokens each with a fallback, so any host draws it. **`index.js`** is this repo's glue only: `renderNote({ data, body })` draws a whole note as envelope plus paper for the visualizer editor (listed at `bloob.haus/visualizers/letter`, starter note `lib/visualizer-editor/examples/letter.md`). Tests beside it (`letter.test.js`, ported from the cloud's). The outside is one SVG with the writer's words as real text; the tear is seeded from the envelope, so each letter tears its own way, always the same way; the timing is drawn as the stamp; everything written wraps and the envelope grows; the status is screen-reader text. The paper is plain: only what the writer typed, no greeting or signature made from the envelope. Since 2026-11-16 the part of the paper that sticks out of a torn-open envelope can carry the letter's beginning, and the paper is folded to fit (see Locking → "The inside, when the host holds it"). **On a haus** (2026-11-16): the site builder draws a vault note with `bloob-shape: letter` through `renderFilescope(settings, body, { frontmatter })` as the envelope above and its open paper below, no script. The envelope there carries a **fixed list** of keys and nothing else from the frontmatter: `to`, `from`, `intention`, `need`, `timing` (the stamp) and `envelope_note` (free text, a string or a list); the list lives in `index.js` (`ENVELOPE_KEYS`), not in the pure renderer, so the post office's envelopes keep every key their writer typed. A typed line break (a YAML block, or list items) is a new line on the envelope, in the printed SVG too. No office postmark on a haus (the postmark is the office's credential); the paper's date line says "written … · updated …" from `date_created` / `date_updated` (the latest of a list), an optional `dates` input of `renderPaper`. On a theme's surface the letter's paper and ink follow the theme's tokens, so day and night come with them. **`state:` on a haus** (2026-11-16): `sealed` (the whole envelope; three taps on a real "Tear open" button, the same `renderTearing` frames as the post office, then the paper is taken out), `opened` (already torn, the paper's first lines sticking out; one tap on "Open"), or `unfolded` (the default, also for a missing or unknown value). The built HTML is always the whole letter, unfolded, so no-script readers, screen readers and search engines get the words; the letter's `browser.js` (imports only `renderer.js`) folds it on load, unless this browser already opened it (localStorage, keyed by the page's path; nothing breaks when storage throws). It appears whole: a line of script inside the letter marks it before paint, it waits unseen until folded (`is-assembled`, `BloobObjects.assembled` when the engine is there), and shows after 3s anyway. `state` is never on the envelope. **Sealed on a haus is a ritual, not privacy: the words are in the page.** Real locking is the post office's. **Not done yet:** the post office still draws from its own copy until its deploy copies these files in (cloud backlog H2/H3), and does not use `browser.js` (H5). Locking, the tear's counting, the turning and lockers stay the post office's. |
+| `locker` | holds letters; lockable closed state | **Built — in `bloob-haus-cloud`** (M4b, M5a 2026-09-24) | the room itself (React) | The first shape that holds other things. Settings in `_index.md` (`contents`, `sort`); pure helpers in `app/src/shapes/locker/`; closed state = one drawing for everyone on the page (D1), a glassine SVG since 2026-11-12 (`renderLockerArt()`, no input); its link preview (2026-10-02, drawn since 2026-11-14) is the same glassine drawing (`renderLockerPicture()`, the page's SVG with its look written in, since a picture printer has no stylesheet) with the locker's NAME painted on the door, still D1-safe because the name comes from the address, never a lookup. The preview engine has two printers: `printTextArt` (character art in, PNG out) and `printDrawing` (a closed state's SVG plus the words to set on it, PNG out). That is the preview engine's contract: a shape's closed state as lines or SVG in, picture out. Your lockers (the list) draws each locker with the same art, every name that arrived in it on its door. Open state (the room): its letters stand on shelves filled from the bottom, oldest first, newest on the left, so time shows as letters being added (2026-11-12; placement is pure, `shapes/locker/shelves.ts`). Contents from `[[links]]` (M5b) not built. |
+| `marble` | template with `closed.html` | ✓ (base haus, 2026-11-02) | — | A glass marble: closed, it holds its picture bent through glass; click it and its page pours out. Drawn by the engine on themes with `objects: true` (bloob-haus-26, leons); elsewhere `page.njk`. |
+| `note` | template | ✓ (base haus, 2026-11-02) | — | A note hanging from its top edge, the rest rolled up below; click to unroll. No `closed.html`: its closed look is its open one at 0 (the rolled tip). Same theme rule as `marble`. |
 | `page-preview` | runtime | Partial | — | — |
 | `page` | — | **Not a shape** | — | A bare NAME with no `lib/visualizers/page/` package, so `bloob-shape: page` resolves to nothing and the layout comes entirely from the step-5 fallback. It works on ordinary pages only by coincidence (that fallback *is* `page.njk`); on an `index.md` the same declaration lands on `base.njk` and the page loses its column and title. Four divergent theme-local `page.njk` files back it. **Prefer `bloob-shape: article`** — a real layout-only shape. If `page` should become real, add `lib/visualizers/page/manifest.json` with `defaultLayout: layouts/page.njk` and NO `layout.njk`, so each theme keeps its own. |
 | `photo-grid` | build-time | Partial | — | — |
 | `quotes-stack` | hybrid | Partial | — | Missing `schema.md` |
-| `scene-nav` | hybrid | ✓ | ✓ `builder/` (debug-mode overlay; `:::` block + Shopify embed exports; magic machine deleted 2026-07-20) | v2 nested-bullet grammar; code fence deprecated |
+| `scene-nav` | hybrid | ✓ | ✓ `builder/` (debug-mode overlay; `:::` block + Shopify embed exports) | v2 nested-bullet grammar; code fence deprecated |
 | `search` | hybrid | Partial | — | Missing `schema.md` |
 | `services` | build-time | Partial | — | Missing `schema.md` |
 | `slideshow` | build-time | ✓ | — | — |
 | `tags` | hybrid | Partial | — | Missing `schema.md` |
 | `testimonials` | hybrid | Partial | — | — |
-
-## The next file-scope shape to convert: rss-feed
-
-`rss-feed` is the only other declared `file-scope` shape. It currently works because users write `layout: layouts/page.njk` explicitly in their frontmatter. Converting it to a proper shape means:
-
-1. Add `layout.njk` to `lib/visualizers/rss-feed/` (inheriting from `base.njk`)
-2. Add `"defaultLayout": "layouts/rss-feed.njk"` to its `manifest.json`
-3. Add `"filescope": true` to its `manifest.json`
-4. Write `schema.md`
-5. Users can then drop the `layout:` line from their frontmatter
-
-## Rule: do not convert visualizers wholesale
-
-Convert one shape at a time, starting with shapes that are actively being used as file-scope pages. Inline-only shapes need no conversion beyond documentation gaps. Attempting to convert all shapes at once risks breaking existing content.
-
----
+| `vinyl-sleeve` | template with `closed.html` | ✓ | — | A record sleeve with its record inside: the sleeve turns, the record slides out, and the page with its music video opens below. |
 
 ## User-authored shapes & the marketplace (2026-07-07 — direction settled, mostly not built)
 
@@ -850,11 +690,12 @@ sameness is what lets a shape port cleanly between Repo Mode and the webapp, and
 (`lib/visualizers/`) and the vault's `_bloob-shapes/` folder** (local shapes win on name collision).
 That pipeline scanning is not yet implemented — see open question #7 below and TECH-DEBT.
 
-### The safety model — one hard line
+### The safety model — one hard line, for now
 
-> **User-authored shape code runs client-side only. Build-time renderers (Node, run in *our* build
-> job) are reserved for shapes we authored or explicitly approved. Third-party & reused shapes are
-> runtime-only (`browser.js`).**
+> **For now, user-authored shape code runs client-side only** (core rule 5), until there is a review
+> system for shared code. Build-time renderers (Node, run in *our* build job) are reserved for shapes
+> we authored or explicitly approved. Third-party & reused shapes are runtime-only (`browser.js`).
+> Where their files are kept is decided when it makes sense; the line above is what keeps it safe.
 
 - **Why the split:** `index.js` `transform()` / `renderFilescope()` run in the build job (your
   server). Untrusted build-time code there is the dangerous "run a stranger's server code" class.
@@ -862,7 +703,7 @@ That pipeline scanning is not yet implemented — see open question #7 below and
 - **The one residual risk of reuse:** a shape authored by user A running on user B's site is
   XSS-as-a-service. Mitigate with the approval gate + CSP on hosted pages, and keep reuse
   provenance-visible.
-- **Approval gate (V1):** shapes/magic-machines are published via **public GitHub pull request** —
+- **Approval gate (V1):** shapes are published via **public GitHub pull request** —
   all code is public and auditable, Leon reviews & merges. A miner or exfil attempt is obvious in a
   diff. No open self-service upload of build-time/server code.
 - **Provenance:** the webapp ledger records `author` + `approver` + `visibility` per shape so reuse
@@ -977,21 +818,17 @@ Currently `:::settings` is freeform YAML — any key is accepted, invalid keys a
 
 ---
 
-### 5. Closed-state rendering — deferred, but needs a home in the contract
+### 5. Closed-state rendering — in the contract, not yet everywhere
 
-The conceptual architecture says every shape has two states: open (the full page when visited directly) and closed (the iconified form when referenced via `[[wikilink]]` from another page). Almost all technical work has gone into open-state rendering. Closed state is currently handled by one thing: the wikilink pill (`<a class="internal-link">`).
+Every shape has two states: open (the full page when visited directly) and closed (the iconified form when seen from somewhere else). A shape gets its closed look one of three ways:
 
-**The gap:** `manifest.json` and `schema.md` have no fields for closed-state renderer. Nothing in the shape contract says what the shape's closed-state visual looks like. The shape table above only covers open-state completeness.
+- **`renderClosed(envelope) → HTML string`**, pure, for code visualizers. The letter's envelope is the first. Drawn from the outside alone, so a locked file can still show it (see "Locking" above).
+- **`closed.html`**, for template shapes (`marble`, `vinyl-sleeve`). With no `closed.html`, the closed look is the open one at 0 (the `note`'s rolled tip).
+- **The wikilink pill** (`<a class="internal-link">`), for shapes that have filled neither. Since
+  2026-12-02 that is not enough: every visualizer that makes an object has an outside from rung 0,
+  more than text (core rule 3). The pill stays only as the fallback for a broken file.
 
-**Open question:** should closed-state be part of the shape contract now (so shape creators think about it from the start), or deferred until wikilink embedding is built properly? 
-
-**Tentative position:** add a `closed-state visual` section to `schema.md` template now (even if it just says "TBD — uses default wikilink pill"), so the question doesn't get forgotten. Don't implement any renderer yet.
-
-**Update 2026-09-18:** the letter forces this. Sealed files (see "Sealing" above) can only show their
-closed state, and the server must draw it with no body — so `renderClosed(envelope, state)` becomes a
-contract function, pure like `renderer.js`, and the first implementation is the letter's envelope.
-The `schema.md` section is now "closed state: what the envelope carries and how it is drawn", not
-TBD. The wikilink-pill default stays for shapes that haven't filled it.
+Rooms on leons and peeks already draw pages by their closed looks. **Still open:** drawing a `[[wikilink]]` in prose as its target's closed look (the keystone in `ontology.md`), and the `schema.md` template's section "closed state: what the outside carries and how it is drawn" (question 3).
 
 ---
 
@@ -1030,7 +867,7 @@ Leon's question: is this "action step" part of the shape contract (declared, e.g
 
 **Current position: the shape's own code.** One shape has one gesture. Don't design the contract until
 a second shape needs one; the reusable part already exists, because the frames come from the pure
-renderer (see Sealing → "Transitions are renderer output too"). Candidates that would make it two:
+renderer (see Locking → "Transitions are renderer output too"). Candidates that would make it two:
 breaking a wax seal, opening a locker's door, signing something.
 
 ### 6. Lineage / shape inheritance — deferred
@@ -1074,15 +911,14 @@ with mobile overrides). JSON Canvas is the standard form of the **Coordinates** 
 systems" above, and it ships with an editor people already use.
 
 **Working position, not a decision:** a canvas is **not a shape**. It is a placement file — *where
-things sit* — and shapes are *what sits*. Keep the two apart; merging them is the same trap as
-leaf vs. container.
+things sit* — and shapes are *what sits*. Keep the two apart.
 
 | JSON Canvas | Bloob Haus reading |
 |---|---|
 | `file` node | a note placed in a room, drawn as its **closed state** (the keystone in `ontology.md`) |
 | `group` node | a room inside a room (recursive placement) |
 | `edge` | a relation / wire between objects; also a comment pinned to its target (text node + edge) |
-| `text` node | a leaf whose outside is its inside (a sticky note) |
+| `text` node | a thing that holds nothing and whose outside is its inside (a sticky note) |
 | `link` node | an outside thing, drawn as a link card |
 
 **Open, in rough order of how much they would change the build:**
@@ -1097,14 +933,13 @@ leaf vs. container.
 - **Rendering stays pure:** `.canvas` JSON in, HTML out, so it runs in all three hosts
   (`visualizers.md` → "three hosts, one renderer"). Look for prior art drawing JSON Canvas on the web
   before writing one.
-- **Sealing:** a canvas is a stock (a room), not a flow, so it can be private but is not sealed (see
-  "Sealing and the two site-builder flows" above).
+- **Locking:** a canvas is a kept thing (a room), so it can be private, and then it is locked, but it
+  has no seal (see "Locking what comes from a person's own repo" above).
 
-Context: raised in the workbench session (2026-10-23), where a rung-0 shape became a folder of plain
+Context: raised in the workbench session (2026-10-23), where a shape became a folder of plain
 HTML templates (`open.html`, optional `closed.html`, `style.css`) filled from `{{yaml.x}}` and
-`{{body}}`. The canvas is the natural room those shapes get placed in. *(Naming moved on 2026-11-23:
-"rung 0" now means a one-page visualizer that reads notes in the browser, and a template folder is
-rung 1, or rung 2 with a `closed.html`. See `making-visualizers.md` → "Rungs".)*
+`{{body}}` (a template shape, rung 1; `making-visualizers.md` →
+"Rungs"). The canvas is the natural room those shapes get placed in.
 
 ---
 

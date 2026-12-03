@@ -17,9 +17,16 @@ This file is read automatically by Claude Code at session start. It contains dev
 
    | File | Owns | Read it for |
    |---|---|---|
-   | `ontology.md` | **What a shape *is*** — the concept | The two states, closed-state purpose, placement-as-backlink, the context stack, metabolism, graceful degradation |
-   | `shapes.md` | **The shape *contract*** — rules every shape obeys | Container-contents policy (override/preserve), layout selection order, `default_shape`, unknown-shape fallback, `shape_settings`, identity resolution, authoring conventions, current shape status |
-   | `visualizers.md` | **How a shape *renders*** — the machinery | Pure-renderer standard, the four files, three hosts, activation methods, `data-vis-raw`, `browser.js` ownership, per-page asset loading + `detect` |
+   | `ontology.md` | **What a shape *is*** — the concept | The core rules (top of all three), the two states, placement-as-backlink, the context stack, metabolism, graceful degradation, sent and kept things, the lens that runs both ways |
+   | `shapes.md` | **The shape *contract*** — rules every shape obeys | Container-contents policy (override/preserve), what a room allows, editing together, locking, template shapes, authoring conventions, current shape status |
+   | `visualizers.md` | **How a shape is *drawn*** — in any host | Pure-renderer standard, the four files, the hosts, one home for drawing code, appear whole, the engine, tokens, `schema.md` |
+
+   The trinity holds only what is true for every visualizer, including ones that ship without this
+   repo's site builder (the compass). **When shape work touches the site builder**, also read
+   **`docs/architecture/site-builder-visualizers.md`**: activation methods, `data-vis-raw`, layout
+   selection order (and the `index.md` → `base.njk` exception), `default_shape`, unknown-shape fallback,
+   `shape_settings`, identity resolution, comments, per-page asset loading + `detect` (moved there
+   2026-12-02).
 
    **"Shape work" means any of:** `lib/visualizers/**` · a `layout.njk` or `manifest.json` · `bloob-shape:` /
    `default_shape` / layout-selection logic in `scripts/preprocess-content.js` · a theme's `page.njk`/`article.njk`/
@@ -27,7 +34,7 @@ This file is read automatically by Claude Code at session start. It contains dev
 
    **This rule exists because it was violated on 2026-07-27.** Two core shapes (`collection`, `article`) were
    reworked after reading *only* `visualizers.md`. Consequences: the `page`-shaped folder-index bug was
-   misdiagnosed for far longer than needed even though `shapes.md` documents the exact layout-selection
+   misdiagnosed for far longer than needed even though the docs spelled out the exact layout-selection
    order and the `index.md` → `base.njk` exception; and a nested-shape styling collision shipped that
    `shapes.md`'s container-contents section would have prompted a check for. **Read all three first —
    it is minutes, and it is cheaper than the rework.**

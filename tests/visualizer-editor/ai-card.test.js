@@ -3,7 +3,7 @@
  * (bloob.haus/visualizers/<name>/ai.md), that a person can hand to any AI chat.
  */
 import { describe, it, expect } from "vitest";
-import { aiCard, displayName, aiIndex } from "../../lib/visualizer-editor/ai-card.js";
+import { aiCard, displayName, aiIndex, GROUND } from "../../lib/visualizer-editor/ai-card.js";
 
 const base = {
   name: "services",
@@ -53,6 +53,15 @@ describe("aiIndex", () => {
     const index = aiIndex([base, { ...base, name: "foldable", description: "Folds." }]);
     expect(index).toContain("- [Services](https://bloob.haus/visualizers/services/ai.md): Two columns");
     expect(index).toContain("- [Foldable](https://bloob.haus/visualizers/foldable/ai.md): Folds.");
+  });
+});
+
+describe("the same ground under every card", () => {
+  it("each card and the index carry the trinity's ground and point to the one guide", () => {
+    expect(aiCard(base)).toContain(GROUND);
+    expect(GROUND).toContain("a note a person could have typed");
+    expect(GROUND).toContain("https://bloob.haus/visualizers/making-a-visualizer.md");
+    expect(aiIndex([])).toContain("a note inside, a shape outside, a seed to make your own");
   });
 });
 

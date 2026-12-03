@@ -1,21 +1,61 @@
-# Making a visualizer (v0, 2026-11-14; rungs added 2026-11-24; one-page visualizers 2026-11-25)
+# Making a visualizer
 
-The public guide for anyone, person or AI, who makes a Bloob Haus visualizer. It is short on
-purpose: the few things that must hold, then pointers to the practices that usually hold. It is
-distilled from three docs and grows by the loop at the bottom, not by guessing.
+The one guide for anyone, person or AI, who makes a Bloob Haus visualizer. It is kept in the Bloob
+Haus repo as `docs/architecture/making-visualizers.md` and served from there, with its links pointed
+at the repo, at `bloob.haus/visualizers/making-a-visualizer.md` (the address `llms.txt` gives every
+AI). There is no second copy to keep in step. It is short on purpose: the small
+cell every visualizer has, the few rules that must hold, then practices that usually hold. It grows
+by the loop at the bottom, not by guessing.
 
-Bundle for an agent: this file, `writing-notes-for-shapes.md` and `ui-principles.md`.
+Bundle for an agent: this file, [`writing-notes-for-shapes.md`](writing-notes-for-shapes.md) and
+[`ui-principles.md`](ui-principles.md).
 
-**The three visualizer docs.** Behind this guide stand three docs that are read together, never one
-alone (the same rule as the repo's `CLAUDE.md` → "the shape trinity"):
+**Behind this guide** stand three docs read together, never one alone: [`ontology.md`](ontology.md)
+(what a visualizer *is*, and why), [`shapes.md`](shapes.md) (the contract) and
+[`visualizers.md`](visualizers.md) (how it is drawn, in any host). They open with the same seven rules
+as below. A rung-0 page can be made from this guide alone. Before climbing to rung 1, or before
+changing how visualizers work for everyone, read all three. When they disagree with each other or
+with the code, say so and fix them in the same change. How the Bloob Haus site builder wires a
+visualizer in is not a maker's concern ([`site-builder-visualizers.md`](site-builder-visualizers.md)).
 
-- [`ontology.md`](ontology.md): what a visualizer *is*, and why (the two states, placement, rungs).
-- [`shapes.md`](shapes.md): the contract, the mechanism (template shapes, sealing, canvas).
-- [`visualizers.md`](visualizers.md): the renderer standard ("three hosts, one renderer").
+## The cell: what every visualizer has
 
-A rung-0 page can be made from this guide alone. Before climbing to rung 1, or before changing how
-visualizers work for everyone, read all three. When they disagree with each other or with the code,
-say so and fix them in the same change.
+A visualizer can be anything: a page, a menu, an object, a being, an interface. Under all of them is
+one small cell:
+
+- **a note inside**: markdown a person could have typed;
+- **a shape outside**: a closed view drawn from the note's top block, simple if you like, but more
+  than text (blur the words and it still reads as a thing);
+- **a seed**: whoever meets the object can make their own like it.
+
+Everything else is yours to choose.
+
+## The core
+
+The same seven rules open the three docs behind this guide, word for word.
+
+> **The core that holds.** Each rule is earned by something built and relied on.
+>
+> 1. **Note first.** The object comes from markdown a person could have typed, and that note still
+>    reads well in Obsidian.
+> 2. **The file is the object.** Markdown is how an object is saved and carried. When people edit
+>    together, the change log is the live truth and the markdown is what it writes out. Some objects
+>    may also export data (JSON), but markdown is the default.
+> 3. **Everything has a shape.** Every visualizer that makes an object of its own has an outside, a
+>    closed view, from rung 0. It is drawn from the top block alone, so a locked object can still be
+>    seen. It may be simple but must be more than text: blur the words and it still reads as a thing.
+>    When the inside is open to read, the outside may use it too (first lines, a picture). Helpers
+>    that only decorate text inside a note (math, citations, callouts, folds) have none of their
+>    own; the note they sit in has it.
+> 4. **From rung 1, the drawing code only draws.** It gets the note and gives back the picture: no
+>    fetching, no saving, no touching the page. The same note gives the same picture on any site.
+> 5. **For now, strangers' code runs only in the browser**, until there is a review system for
+>    shared code.
+> 6. **For now, public and unlisted are plaintext; private is locked.** Unlisted means reachable
+>    only by its long link, encrypted on disk, readable by Bloob Haus. Private means the server
+>    cannot read it. Unlisted may be encrypted later.
+> 7. **Nothing is wrong, only more or less defined.** A pile of notes is a valid state; objects
+>    stabilize over time.
 
 ## What a visualizer is
 
@@ -24,21 +64,26 @@ note has an **outside** (its top block of YAML) and an **inside** (its body). Th
 **closed view** (seen from elsewhere: a book's spine, a sealed envelope) and an **open view**. The
 note is the object: the file alone is enough to draw it.
 
-A visualizer that reads many notes at once (a whole folder, a whole haus) is a **lens**. It is
-not a new kind of thing: in `ontology.md` terms it is a container that draws everything it holds
-its own way. Everything below applies to lenses too.
+Every visualizer is a **lens that runs both ways** (`ontology.md`): it bends notes into a view,
+and every touch in the view goes back as one change a person could have typed. One that reads many
+notes at once (a whole folder, a whole haus) is no new kind of thing: how many notes it reads is a
+size. It holds nothing either: delete it and every note is still where it was. A view is not a
+place. Everything below applies whatever the size.
 
 ## Rungs: start in an afternoon, climb when it buys something (2026-11-23)
 
-A visualizer does not have to meet every rule on its first day. It starts on a low rung and climbs
-only when climbing buys something. **No visualizer is forced to climb**; a rung-0 page that does its
+A visualizer does not have to meet every rule on its first day. Its inside starts on a low rung and
+climbs only when climbing buys something. **No visualizer is forced to climb**; a rung-0 page that does its
 job can stay one. (Leon, 2026-11-23: "easy idea super fast, then build out the real thing".)
 
 | Rung | What it is | What climbing to it buys | What it must hold |
 |---|---|---|---|
 | **0** | One HTML page that reads notes in the browser. Made with AI in an afternoon. | Trying an idea on real notes today. | The rung-0 list below |
-| **1** | The builder bakes its markup: a pure `parse` and `render`. | Search engines and no-script readers see it; the same drawing in every host (`visualizers.md` → "three hosts, one renderer"). | Musts 1 to 4 and 6 to 8 |
-| **2** | An object with an outside: a closed view, so it can be previewed, placed in a room, sealed. | It lives in the world, not only on its own page. | All eight musts |
+| **1** | The builder bakes its markup: a pure `parse` and `render`. | Search engines and no-script readers see it; the same drawing in every host (`visualizers.md` → "three hosts, one renderer"). | All eight musts |
+
+**The outside is not a rung.** Every visualizer has one from rung 0 (core rule 3): a closed view
+from the top block alone, more than text, so it can be previewed, placed in a room and locked. The
+first one-page visualizers to get theirs are the compass and cells (queued, 2026-12-02).
 
 ### Rung 0: one page
 
@@ -64,28 +109,32 @@ job can stay one. (Leon, 2026-11-23: "easy idea super fast, then build out the r
 
 1. **Note first.** It reads markdown a person could have typed, and that note still reads well in
    Obsidian (must 1).
-2. **It changes nothing itself.** No file is written by the page. When the edit loop exists, a page
-   saves only through the platform's own save, never to an endpoint of its own (the rule for
-   builders in `shapes.md` → "The safety model").
-3. **Looks from theme tokens, with fallbacks,** so it fits a haus and still stands alone (must 7).
-4. **Its dials are named.** Sizes, speeds and timings sit together at the top of its script as named
+2. **It has an outside** (must 5): a closed view from the top block alone, more than text.
+3. **It changes nothing itself.** No file is written by the page. A page saves only through its
+   host (the three messages below) or the platform's own save, never to an endpoint of its own (the
+   rule for builders in `shapes.md` → "The safety model"). The field is read-only: today an edit
+   made through a lens on a haus (cells on leons) lives only in that browser tab. The way back to the
+   vault is not built yet: the page saves, the change becomes a commit to the vault, the next build
+   shows it (the GitHub plug in `ontology.md` → "A lens that runs both ways").
+4. **Looks from theme tokens, with fallbacks,** so it fits a haus and still stands alone (must 7).
+5. **Its dials are named.** Sizes, speeds and timings sit together at the top of its script as named
    values, so the workbench can show them and keep a person's tuning.
-5. **It runs in the browser only** (must 8, which a single page meets by itself).
-6. **The note button is always there** (Leon, 2026-12-01: "on every page in bloob haus everywhere"):
+6. **It runs in the browser only** (must 8, which a single page meets by itself).
+7. **The note button is always there** (Leon, 2026-12-01: "on every page in bloob haus everywhere"):
    kinds idea / something broke, point at something, optional email, sent to the post office
    (`https://post-office.bloob.haus/api/feedback`) with the page's context (the visualizer and its
    version, what is open, theme, screen). It stays visible when the page's other tools are put away.
-7. **A way back to the shelf**: a quiet link to all visualizers (`../`), hidden when another app
+8. **A way back to the shelf**: a quiet link to all visualizers (`../`), hidden when another app
    holds the page.
-8. **Quiet by default**: the page is the drawing. Tools for writing and the dials stay put away until
+9. **Quiet by default**: the page is the drawing. Tools for writing and the dials stay put away until
    the visitor opens them with one button, unless writing *is* the drawing (the compass: click a word to
    change it).
 
 Today each page carries its own copy of the note button and the link; one shared piece both load is the
 next step (the one tool belt, cloud `DECISIONS.md` D5).
 
-What it may skip, until it climbs: a pure `parse` and `render` (must 3), working without script
-(must 4), and a closed view (must 5). At rung 0 the page is its own host, so it fetches its data
+What it may skip, until it climbs: a pure `parse` and `render` (must 3) and working without script
+(must 4). At rung 0 the page is its own host, so it fetches its data
 itself; from rung 1 the drawing never does (must 2).
 
 **A page another app can hold.** A one-page visualizer can be embedded by any app (a board, a
@@ -104,16 +153,15 @@ name. Reference: `lib/visualizers/cells/` (`page.html`, and the contract in its 
 - **To rung 1:** move the page's reading into `parser.js` and its drawing into `renderer.js`, both
   pure and returning an HTML string; what remains is behaviour, in `browser.js`. From here the
   pure-renderer standard in `visualizers.md` applies in full.
-- **To rung 2:** draw the closed view from the outside alone (`closed.html`, or `renderClosed`).
-- **Template visualizers start at rung 1:** the engine bakes them, and one with a `closed.html` is
-  already at rung 2. Earlier docs (`shapes.md` question 10, the 2026-10-23 workbench session) called
-  a template folder a "rung-0 shape"; the name moved down on 2026-11-23, when the one-page lens became
-  the lowest rung.
+- **Template visualizers start at rung 1:** the engine bakes them; their `closed.html` is their
+  outside. Earlier docs (`shapes.md` question 10, the 2026-10-23 workbench session) called a template
+  folder a "rung-0 shape"; the name moved down on 2026-11-23, when the one-page lens became the lowest
+  rung. Until 2026-12-02 a closed view was "rung 2"; it is now required at every rung (must 5).
 
 ## The musts (the hard boundary)
 
-These hold from rung 1 up (rung 2 adds must 5). Rung 0 has its own shorter list, above. Anything
-inside these lines is fine, however differently it is built.
+These hold from rung 1 up; rung 0 has its own shorter list, above, which already includes must 5.
+Anything inside these lines is fine, however differently it is built.
 
 1. **Note first.** Design the note before the drawing: what a person types, and how it reads as
    plain markdown in Obsidian before any visualizer exists. A visualizer without a note behind it is
@@ -126,8 +174,9 @@ inside these lines is fine, however differently it is built.
    motion, listeners) to markup that already exists; it never builds the markup.
 4. **It works without script.** If JavaScript never runs, the content is still there as real HTML.
    No empty placeholder that script fills later.
-5. **The closed view is drawn from the outside alone.** Title and top-block fields only, never the
-   body, so a private or sealed note can still show its closed view.
+5. **It has an outside, drawn from the top block alone.** Title and top-block fields only, never the
+   body, so a locked note can still show its closed view. Simple is fine; text alone is not: blur
+   the words and it still reads as a thing (core rule 3).
 6. **A builder writes what a person could have typed.** If the visualizer has a GUI for writing its
    note, the GUI writes markdown that re-reads and re-draws identically, in the same short form a
    person would type (no extra copies a person would then have to keep in step).
@@ -140,21 +189,55 @@ inside these lines is fine, however differently it is built.
 
 - **A one-page visualizer** (rung 0): a single `.html` file, as above, in a vault or as
   `lib/visualizers/<name>/page.html`. The fastest way to try an idea; climb from it when it earns a
-  place.
-- **A template visualizer** (no code): a folder with `manifest.json`, `schema.md`, `open.html`, an
-  optional `closed.html` and `style.css`. Templates fill blanks from the note (`{{ title }}`,
+  place. How a page hands over its outside is being built now, with the compass's (2026-12-02).
+- **A template visualizer** (no code): a folder with `manifest.json`, `schema.md`, `open.html`,
+  `closed.html` (its outside) and `style.css`. Templates fill blanks from the note (`{{ title }}`,
   `{{ yaml.<key> }}`, `{{ body }}`); no ifs, no loops.
 - **A code visualizer:** a folder with `manifest.json`, `schema.md`, `parser.js`, `renderer.js`
-  (both pure), optional `browser.js` (behaviour only) and `styles.css`.
+  (both pure, the renderer with a `renderClosed` for the outside), optional `browser.js` (behaviour
+  only) and `styles.css`.
 
 Any way, the note comes first. From rung 1, `schema.md` starts with the **writing card**: the
 note, an example, and its rules. A rung-0 page carries its example note inside itself instead.
 
-## The shoulds
+## The shoulds: practices that usually hold
 
-- How to write notes a visualizer can read: `writing-notes-for-shapes.md` (one rule, seven
+**The note**
+
+- Name the visualizer in the top block with `bloob-shape: <name>`, not `visualizer:` or `type:`.
+- Keep the top block flat and everything optional: a note writes only what differs from the defaults.
+- Images and links: accept both `![[photo.png]]` / `[[Other note]]` and `![alt](photo.png)` /
+  `[text](other-note.md)`. Refer to files by name; the site finds them.
+- More on notes a visualizer can read: `writing-notes-for-shapes.md` (one rule, seven
   recommendations, and what Obsidian already understands).
+
+**The drawing**
+
+- Objects sit on the background of whatever haus or room they are in. The theme provides it, so a
+  visualizer never paints a page background of its own.
+- Theme variables only: `--bg-color`, `--text-color`, `--accent-color`, `--border-color`,
+  `--card-bg`, `--font-body`, `--font-heading`. Scope every class under the visualizer's own root
+  element. Look right by day and by night (`prefers-color-scheme`).
+- **Appear whole.** If the look is built in layers (a picture, then an effect, then a 3D scene), it
+  must not appear layer by layer. Set `"assembles": true` in the manifest and call
+  `BloobObjects.assembled(el)` once everything is drawn; if the effect can't run, call it once the
+  plain picture has loaded.
+- **Opening is one number.** Draw every moment between closed (0) and open (1) from a single progress
+  value. The page around the visualizer counts the click; the visualizer draws.
+- Load heavy libraries only on pages where the visualizer appears.
+- Respect `prefers-reduced-motion`. The open control is a real button: Enter and Space work, and it
+  has a label a screen reader can say.
+- Never fetch anything from another site while drawing a note: a remote image tells that site who is
+  reading.
 - How Bloob Haus interfaces feel: `ui-principles.md`.
+
+**What to hand over**
+
+A folder named after the visualizer with its `schema.md` (what it is, a table of its top-block keys:
+key, required, default, meaning; what the body holds; how it opens; a complete example note), an
+example note and small sample assets, and its code. The example note is the nearest thing today to
+the visualizer's **seed**, the starter a person writes over to make their own (what a seed holds is
+not decided yet). How the Bloob Haus site builder wires it in is the Bloob Haus side's work.
 
 A visualizer may depart from a should for a reason. It may never break a must.
 

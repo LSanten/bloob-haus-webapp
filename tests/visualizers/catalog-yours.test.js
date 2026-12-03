@@ -14,11 +14,11 @@ describe("the catalog's Your visualizers", () => {
   it("asks bloob.haus itself for the list, with this site's cookie only", () => {
     expect(yours).toContain('fetch("/viz/mine.json", { credentials: "same-origin", cache: "no-store" })');
   });
-  it("draws the newest six small, each its own lens told to only look", () => {
+  it("draws the newest six as their outsides, from their own notes, and each opens with a motion", () => {
     expect(yours).toContain(".slice(0, 6)");
-    expect(yours).toContain("src: `/viz/lens/${it.visualizer}`");
-    expect(yours).toContain('{ type: "bloob-mode", mode: "view" }');
-    expect(yours).toContain("e.origin !== location.origin");
+    expect(yours).toContain("outsideThumb(it.visualizer, it.md, title)");
+    expect(yours).toContain("card(`/viz/${it.code}`, thumb,");
+    expect(yours).not.toContain("/viz/lens/"); // no live minis any more: the outside is the object, closed
   });
   it("checks the code, the visualizer's name and the sign-in address before putting them in a link", () => {
     expect(yours).toContain("/^[A-Za-z0-9]{8,40}$/.test(it.code)");

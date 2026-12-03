@@ -7,7 +7,7 @@
  * The output is the future bloob.haus/visualizers/ (spec:
  * docs/superpowers/specs/2026-11-01-live-shape-editor.md):
  *
- *   index.html               the catalog, with a small live preview per visualizer
+ *   index.html               the catalog: each visualizer as its outside or a small live preview
  *   <name>/index.html        the editor: markdown beside the live visualizer
  *   <name>/ai.md             the card an AI is given to write for it
  *   llms.txt                 every AI card, one line each
@@ -27,6 +27,7 @@
 import * as esbuild from "esbuild";
 import { loadTemplateShapes } from "./utils/template-shapes.js";
 import { VERSION } from "../lib/visualizers/_engine/version.js";
+import { OPENING_CSS, ARRIVE_SCRIPT } from "../lib/visualizers/_engine/opening.js";
 import fs from "fs-extra";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -117,6 +118,10 @@ function page({ title, view, root, visualizer }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="${root}editor.css">
+<style>
+${OPENING_CSS}
+</style>
+${ARRIVE_SCRIPT}
 </head>
 <body data-view="${view}" data-root="${root}"${visualizer ? ` data-visualizer="${visualizer}"` : ""}>
 <div id="app"></div>
@@ -146,6 +151,15 @@ export async function publishEngine(outDir = OUT) {
 }
 
 /**
+ * The example note a one-page visualizer carries inside itself (its first
+ * `<script type="text/markdown">`), or "" when it has none.
+ */
+export function pageExample(html) {
+  const m = /<script type="text\/markdown"[^>]*>\n?([\s\S]*?)<\/script>/.exec(html);
+  return m ? m[1].trim() + "\n" : "";
+}
+
+/**
  * One-page visualizers (rung 0, docs/architecture/making-visualizers.md → "Rungs"): a folder whose
  * manifest says "format": "page" holds one self-contained page.html. It is published as it is, at
  * <name>/index.html, with its writing card beside it. Returns the names published.
@@ -170,11 +184,18 @@ export async function build() {
   await fs.emptyDir(OUT);
   await publishEngine(OUT);
   const onePage = await publishPages(OUT);
-  // One-page visualizers get a card on the catalog too; the card opens the page itself.
+  // One-page visualizers get a card on the catalog too; the card shows the visualizer's outside
+  // (its closed.js, drawn from the example note it carries) and opens the page itself.
   const onePages = await Promise.all(onePage.map(async (name) => {
     const m = JSON.parse(await fs.readFile(path.join(SHAPES, name, "manifest.json"), "utf-8"));
-    return { name, title: displayName(name), description: m.description || "" };
+    const example = pageExample(await fs.readFile(path.join(SHAPES, name, "page.html"), "utf-8"));
+    return { name, title: displayName(name), description: m.description || "", example };
   }));
+  const outsides = [];
+  for (const name of onePage) {
+    const file = path.join(SHAPES, name, "closed.js");
+    if (await fs.pathExists(file)) outsides.push({ name, file });
+  }
 
   // The page: the editor host plus every live shape's own index.js, one bundle. Template shapes
   // (note, marble) have no index.js: the engine draws them from their templates, carried here.
@@ -188,7 +209,7 @@ export async function build() {
   const pageData = pages.map(({ schema, ...rest }) => rest);
   await esbuild.build({
     stdin: {
-      contents: `import { start } from ${JSON.stringify(path.join(EDITOR, "ui.js"))};\n${imports.join("\n")}\nstart({ modules: [${modules.join(",\n")}], pages: ${JSON.stringify(pageData)}, onePages: ${JSON.stringify(onePages)} });\n`,
+      contents: `import { start } from ${JSON.stringify(path.join(EDITOR, "ui.js"))};\n${imports.join("\n")}\n${outsides.map((o, i) => `import { renderClosed as o${i} } from ${JSON.stringify(o.file)};`).join("\n")}\nstart({ modules: [${modules.join(",\n")}], pages: ${JSON.stringify(pageData)}, onePages: ${JSON.stringify(onePages)}, outsides: { ${outsides.map((o, i) => `${JSON.stringify(o.name)}: o${i}`).join(", ")} } });\n`,
       resolveDir: ROOT,
       sourcefile: "visualizer-editor-entry.js",
     },

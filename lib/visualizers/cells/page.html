@@ -127,6 +127,19 @@ body.board .shelf-link{display:none}
 .pick-hint{position:fixed;z-index:61;left:50%;top:14px;transform:translateX(-50%);background:#2a2418;color:#fbf6e8;border-radius:999px;padding:6px 14px;font:13.5px "Instrument Sans",system-ui,sans-serif;pointer-events:none}
 .gui-toggle:hover,.gui-toggle:focus-visible,.gui .gui-toggle{box-shadow:0 0 0 1px #a97c1a,0 0 14px rgba(226,172,62,.4);outline:none}
 </style>
+<style>
+/* Opening is a motion, never a cut: an exact copy of OPENING_CSS and ARRIVE_SCRIPT in
+   lib/visualizers/_engine/opening.js (tests/visualizers/opening.test.js checks it). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(bh-open) { animation-duration: 600ms; animation-timing-function: cubic-bezier(.32, .72, .2, 1); }
+  ::view-transition-old(bh-open), ::view-transition-new(bh-open) { height: 100%; object-fit: contain; }
+  .bh-arrive [data-bh-opens] { animation: bh-arrive 520ms cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes bh-arrive { from { opacity: 0; transform: scale(.9); } }
+}
+[data-bh-opens] { view-transition-name: bh-open; }
+</style>
+<script>(function(){var d=document.documentElement;if(window.top!==window||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;var vt=typeof CSSViewTransitionRule!=="undefined";if(!("onpagereveal" in window)&&vt){try{if(new URL(document.referrer).origin===location.origin)return}catch(e){}}d.classList.add("bh-arrive");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.remove("bh-arrive")});setTimeout(function(){d.classList.remove("bh-arrive")},1400)})();</script>
 </head>
 <body data-style="glassine">
 <a class="shelf-link" href="../">← all visualizers</a>
@@ -135,7 +148,7 @@ body.board .shelf-link{display:none}
   <p id="hint">Any note of nested bullets, grown as cells. Rest on a cell to read it. Click to let it bud. Click an open cell to fold it back in. Esc folds the last one.</p>
 </header>
 <main class="wrap">
-  <div class="fig" id="fig" data-style="glassine">
+  <div class="fig" id="fig" data-style="glassine" data-bh-opens>
     <canvas id="cv" aria-hidden="true"></canvas>
     <button class="fold" id="foldLast" type="button">fold last</button>
     <div class="belt" id="belt">

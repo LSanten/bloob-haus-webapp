@@ -140,6 +140,13 @@ textarea.code:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .btn, .sel { border-radius: 999px; }
 
 /* the feedback footer (every Bloob Haus page asks for feedback) */
+/* Your visualizers, at the top of the catalog (1bbc576e): a real section, its button the catalog's big one. */
+.yours { margin: 0 0 8px; }
+.yours__body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.yours__body .sec-lead { margin: 0; }
+.yours__btn { font: 600 15px var(--font-body, system-ui); padding: 11px 20px; border-radius: 999px; background: var(--ink, #2a2418); color: var(--surface, #fffaf0); text-decoration: none; }
+.yours__btn:hover { opacity: 0.9; }
+.yours__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fb-foot { margin: 40px 0 20px; padding: 22px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 640px; }
 .fb-foot p { margin: 0; color: var(--muted); }
 .fb-open { font: 600 15px var(--font-body, system-ui); padding: 11px 20px; border-radius: 999px; border: 0; background: var(--ink, #2a2418); color: var(--surface, #fffaf0); cursor: pointer; }

@@ -1,10 +1,26 @@
 /* belt.css: the look of the one tool belt (belt.js beside it). Edited only here; the post office
-   copies it in. The belt carries its own colours for day, dawn and night (data-shown, set by
-   belt.js from the visitor's sky), so it looks the same on every page. */
+   copies it in.
+
+   Its colours come from the page's shared tokens (docs/architecture/tokens.md): --card-bg,
+   --surface-text-color, --border-color, --accent-color. So it wears each page's own colours and
+   follows that page's day and night, and one change to the tokens changes it everywhere (Leon,
+   2026-12-03: "can we standardize with tokens?"). A page without tokens gets the belt's own colours
+   below, for day, dawn and night (data-shown, set by belt.js from the visitor's sky). Its shape,
+   size, type and motion never change from page to page.
+
+   Glass (Leon, 44ece4e4): the button, tools and cards are the page's paper, a little see-through,
+   with what is behind them softly blurred. */
 
 .bh-belt {
-  --belt-paper: #fdfcf9; --belt-ink: #1d1c18; --belt-muted: #57534a; --belt-line: #d9d5ca;
-  --belt-accent: #9a6c16; --belt-glow: rgba(154, 108, 22, 0.24); --belt-shadow: 0 6px 22px rgba(60, 48, 20, 0.14);
+  --belt-paper-own: #fdfcf9; --belt-ink-own: #1d1c18; --belt-line-own: #d9d5ca; --belt-accent-own: #9a6c16;
+  --belt-glow: rgba(154, 108, 22, 0.24); --belt-shadow: 0 6px 22px rgba(60, 48, 20, 0.14);
+  --belt-paper: var(--card-bg, var(--belt-paper-own));
+  --belt-ink: var(--surface-text-color, var(--belt-ink-own));
+  --belt-line: var(--border-color, var(--belt-line-own));
+  --belt-accent: var(--accent-color, var(--belt-accent-own));
+  --belt-muted: color-mix(in srgb, var(--belt-ink) 68%, var(--belt-paper));
+  --belt-glass: color-mix(in srgb, var(--belt-paper) 84%, transparent);
+  --belt-glass-card: color-mix(in srgb, var(--belt-paper) 90%, transparent);
   position: fixed; left: 50%; z-index: 1000;
   bottom: calc(14px + var(--bottom-bar, 0px) + env(safe-area-inset-bottom, 0px));
   width: 48px; height: 48px; margin-left: -24px;
@@ -12,13 +28,21 @@
   -webkit-tap-highlight-color: transparent;
 }
 .bh-belt[data-shown="dawn"] {
-  --belt-paper: #f4eee4; --belt-ink: #24201b; --belt-muted: #5b5247; --belt-line: #c9bcaa;
-  --belt-accent: #9a6a1e; --belt-glow: rgba(214, 140, 110, 0.3);
+  --belt-paper-own: #f4eee4; --belt-ink-own: #24201b; --belt-line-own: #c9bcaa; --belt-accent-own: #9a6a1e;
+  --belt-glow: rgba(214, 140, 110, 0.3);
 }
 .bh-belt[data-shown="night"] {
-  --belt-paper: #1d1b17; --belt-ink: #f8f4ea; --belt-muted: #d6cbb0; --belt-line: #48412f;
-  --belt-accent: #f0c86a; --belt-glow: rgba(240, 200, 106, 0.28); --belt-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  --belt-paper-own: #1d1b17; --belt-ink-own: #f8f4ea; --belt-line-own: #48412f; --belt-accent-own: #f0c86a;
+  --belt-glow: rgba(240, 200, 106, 0.28); --belt-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
 }
+/* A browser without colour mixing gets plain paper (a var() it can't read would leave no colour at all). */
+@supports not (color: color-mix(in srgb, red 50%, transparent)) {
+  .bh-belt { --belt-muted: var(--belt-ink); --belt-glass: var(--belt-paper); --belt-glass-card: var(--belt-paper); }
+}
+/* On a phone it sits in the bottom-left corner, out of the way; its tools open to the right
+   (Leon, 2026-12-03). belt.js sets data-place from the same width. */
+.bh-belt[data-place="corner"] { left: calc(14px + env(safe-area-inset-left, 0px)); margin-left: 0; }
+.bh-belt[data-place="corner"] .bh-belt__card { left: 0; transform: none; width: min(360px, calc(100vw - 28px)); }
 .bh-belt [hidden] { display: none !important; }
 /* A host's own button and field looks (rings, pills) stop at the belt. */
 .bh-belt button, .bh-belt input, .bh-belt textarea { font: inherit; color: inherit; box-shadow: none; }
@@ -28,7 +52,8 @@
 /* The button: who you are, or the dials. */
 .bh-belt__main {
   width: 48px; height: 48px; border-radius: 50%; border: 0; padding: 0; margin: 0;
-  background: var(--belt-paper); color: var(--belt-ink); cursor: pointer;
+  background: var(--belt-glass); color: var(--belt-ink); cursor: pointer;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
   box-shadow: 0 0 0 1px var(--belt-line), var(--belt-shadow);
   display: grid; place-items: center; transition: box-shadow 0.2s ease;
 }
@@ -45,7 +70,8 @@
 .bh-belt__side--right { left: calc(100% + 10px); }
 .bh-belt__tool {
   width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; margin: 0;
-  background: var(--belt-paper); color: var(--belt-ink); cursor: pointer;
+  background: var(--belt-glass); color: var(--belt-ink); cursor: pointer;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
   box-shadow: 0 0 0 1px var(--belt-line), var(--belt-shadow);
   display: grid; place-items: center;
   opacity: 0; visibility: hidden; transform: translateX(var(--from, 0)) scale(0.6);
@@ -67,7 +93,8 @@
 .bh-belt__card {
   position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
   box-sizing: border-box; width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow: auto;
-  padding: 16px 18px; border-radius: 16px; background: var(--belt-paper); color: var(--belt-ink); text-align: left;
+  padding: 16px 18px; border-radius: 16px; background: var(--belt-glass-card); color: var(--belt-ink); text-align: left;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
   box-shadow: 0 0 0 1px var(--belt-line), 0 14px 40px rgba(40, 30, 10, 0.2);
 }
 .bh-belt__heading { margin: 0 0 10px; font-weight: 600; }
@@ -88,9 +115,9 @@
   font-size: 13.5px; text-decoration: none; cursor: pointer;
 }
 .bh-belt__btn svg { width: 16px; height: 16px; }
-.bh-belt__btn--primary { background: var(--belt-ink); color: var(--belt-paper); border-color: var(--belt-ink); }
+.bh-belt .bh-belt__btn--primary { background: var(--belt-ink); color: var(--belt-paper); border-color: var(--belt-ink); }
 .bh-belt__btn:disabled { cursor: default; }
-.bh-belt__btn--primary:disabled { background: transparent; color: var(--belt-muted); border-color: var(--belt-line); }
+.bh-belt .bh-belt__btn--primary:disabled { background: transparent; color: var(--belt-muted); border-color: var(--belt-line); }
 .bh-belt__linkish { display: inline; background: none; border: 0; border-radius: 0; padding: 4px 0; margin: 0; font-size: 12px; color: var(--belt-muted); text-decoration: underline; cursor: pointer; }
 .bh-belt__picked { margin: 0 0 8px; font-size: 12.5px; color: var(--belt-muted); word-break: break-word; }
 .bh-belt__check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 12px; color: var(--belt-muted); }
@@ -100,8 +127,8 @@
 .bh-belt[data-shown="night"] .bh-belt__error { color: #ffb4a8; }
 .bh-belt__send { display: flex; justify-content: flex-end; margin: 10px 0 0; }
 .bh-belt__sky { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 3px; border-radius: 999px; border: 1px solid var(--belt-line); }
-.bh-belt__sky button { border: 0; margin: 0; padding: 5px 12px; border-radius: 999px; background: transparent; font-size: 13.5px; cursor: pointer; }
-.bh-belt__sky button[aria-pressed="true"] { background: var(--belt-ink); color: var(--belt-paper); }
+.bh-belt__sky button { color: var(--belt-ink); border: 0; margin: 0; padding: 5px 12px; border-radius: 999px; background: transparent; font-size: 13.5px; cursor: pointer; }
+.bh-belt .bh-belt__sky button[aria-pressed="true"] { background: var(--belt-ink); color: var(--belt-paper); }
 
 /* Pointing at something, on pages that bring no picker of their own. */
 .bh-belt-outline { outline: 2px solid #c9922b !important; outline-offset: 2px; }

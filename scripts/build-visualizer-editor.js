@@ -220,7 +220,10 @@ export async function build() {
     outfile: path.join(OUT, "editor.js"),
     logLevel: "warning",
   });
-  await fs.copy(path.join(EDITOR, "editor.css"), path.join(OUT, "editor.css"));
+  // The page's own look, then the one tool belt's (lib/visualizers/_engine/belt.css).
+  await fs.outputFile(path.join(OUT, "editor.css"),
+    (await fs.readFile(path.join(EDITOR, "editor.css"), "utf-8")) + "\n" +
+    (await fs.readFile(path.join(SHAPES, "_engine", "belt.css"), "utf-8")));
 
   // Each shape's styles and browser behavior, exactly as the site ships them,
   // plus the article page every note is drawn inside.

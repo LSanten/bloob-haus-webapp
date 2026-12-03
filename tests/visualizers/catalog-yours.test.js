@@ -12,7 +12,10 @@ describe("the catalog's Your visualizers", () => {
     expect(ui).not.toContain("sign in there to see the ones you made and opened");
   });
   it("asks bloob.haus itself for the list, with this site's cookie only", () => {
-    expect(yours).toContain('fetch("/viz/mine.json", { credentials: "same-origin", cache: "no-store" })');
+    expect(ui).toContain('fetch("/viz/mine.json", { credentials: "same-origin", cache: "no-store" })');
+    // asked once: the list and the tool belt share the answer (mine())
+    expect(ui.match(/fetch\("\/viz\/mine\.json"/g)).toHaveLength(1);
+    expect(yours).toContain("mine()");
   });
   it("draws the newest six as their outsides, from their own notes, and each opens with a motion", () => {
     expect(yours).toContain(".slice(0, 6)");

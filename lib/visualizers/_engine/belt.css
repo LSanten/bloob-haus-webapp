@@ -1,0 +1,110 @@
+/* belt.css: the look of the one tool belt (belt.js beside it). Edited only here; the post office
+   copies it in. The belt carries its own colours for day, dawn and night (data-shown, set by
+   belt.js from the visitor's sky), so it looks the same on every page. */
+
+.bh-belt {
+  --belt-paper: #fdfcf9; --belt-ink: #1d1c18; --belt-muted: #57534a; --belt-line: #d9d5ca;
+  --belt-accent: #9a6c16; --belt-glow: rgba(154, 108, 22, 0.24); --belt-shadow: 0 6px 22px rgba(60, 48, 20, 0.14);
+  position: fixed; left: 50%; z-index: 1000;
+  bottom: calc(14px + var(--bottom-bar, 0px) + env(safe-area-inset-bottom, 0px));
+  width: 48px; height: 48px; margin-left: -24px;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--belt-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.bh-belt[data-shown="dawn"] {
+  --belt-paper: #f4eee4; --belt-ink: #24201b; --belt-muted: #5b5247; --belt-line: #c9bcaa;
+  --belt-accent: #9a6a1e; --belt-glow: rgba(214, 140, 110, 0.3);
+}
+.bh-belt[data-shown="night"] {
+  --belt-paper: #1d1b17; --belt-ink: #f8f4ea; --belt-muted: #d6cbb0; --belt-line: #48412f;
+  --belt-accent: #f0c86a; --belt-glow: rgba(240, 200, 106, 0.28); --belt-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+.bh-belt [hidden] { display: none !important; }
+.bh-belt button, .bh-belt input, .bh-belt textarea { font: inherit; color: inherit; }
+.bh-belt svg { display: block; width: 20px; height: 20px; }
+.bh-belt__icon { display: grid; place-items: center; }
+
+/* The button: who you are, or the dials. */
+.bh-belt__main {
+  width: 48px; height: 48px; border-radius: 50%; border: 0; padding: 0; margin: 0;
+  background: var(--belt-paper); color: var(--belt-ink); cursor: pointer;
+  box-shadow: 0 0 0 1px var(--belt-line), var(--belt-shadow);
+  display: grid; place-items: center; transition: box-shadow 0.2s ease;
+}
+.bh-belt[data-account="in"] .bh-belt__main { box-shadow: 0 0 0 2px var(--belt-accent), var(--belt-shadow); }
+.bh-belt__main[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--belt-accent), 0 0 18px var(--belt-glow), var(--belt-shadow); }
+.bh-belt__main:focus-visible, .bh-belt__tool:focus-visible { outline: 2px solid var(--belt-accent); outline-offset: 3px; }
+.bh-belt__face { display: grid; place-items: center; transition: opacity 0.2s ease; }
+.bh-belt[data-account="asking"] .bh-belt__face { opacity: 0; }
+.bh-belt__initials { font: 600 15px/1 Georgia, "Newsreader", serif; letter-spacing: 0.03em; }
+
+/* The tools: out to the left and right of the button, like a belt. */
+.bh-belt__side { position: absolute; bottom: 4px; display: flex; gap: 10px; }
+.bh-belt__side--left { right: calc(100% + 10px); flex-direction: row-reverse; }
+.bh-belt__side--right { left: calc(100% + 10px); }
+.bh-belt__tool {
+  width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; margin: 0;
+  background: var(--belt-paper); color: var(--belt-ink); cursor: pointer;
+  box-shadow: 0 0 0 1px var(--belt-line), var(--belt-shadow);
+  display: grid; place-items: center;
+  opacity: 0; visibility: hidden; transform: translateX(var(--from, 0)) scale(0.6);
+  transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.26s, box-shadow 0.2s ease;
+}
+.bh-belt__side--left .bh-belt__tool { --from: calc((var(--k, 0) + 1) * 50px); }
+.bh-belt__side--right .bh-belt__tool { --from: calc((var(--k, 0) + 1) * -50px); }
+.bh-belt.is-open .bh-belt__tool {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s, box-shadow 0.2s ease;
+}
+.bh-belt__tool:hover { box-shadow: 0 0 0 1px var(--belt-accent), var(--belt-shadow); }
+.bh-belt__tool[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--belt-accent), 0 0 12px var(--belt-glow), var(--belt-shadow); }
+@media (prefers-reduced-motion: reduce) {
+  .bh-belt__tool, .bh-belt.is-open .bh-belt__tool { transform: none; transition: opacity 0.12s ease, visibility 0s; }
+}
+
+/* A tool's card, above the belt. */
+.bh-belt__card {
+  position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  box-sizing: border-box; width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow: auto;
+  padding: 16px 18px; border-radius: 16px; background: var(--belt-paper); color: var(--belt-ink); text-align: left;
+  box-shadow: 0 0 0 1px var(--belt-line), 0 14px 40px rgba(40, 30, 10, 0.2);
+}
+.bh-belt__heading { margin: 0 0 10px; font-weight: 600; }
+.bh-belt__line { margin: 8px 0 0; font-size: 12.5px; color: var(--belt-muted); }
+.bh-belt__line a, .bh-belt__links a { color: inherit; }
+.bh-belt__links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.bh-belt__kinds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; }
+.bh-belt__kinds label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.bh-belt__card input:not([type="radio"]):not([type="checkbox"]), .bh-belt__card textarea {
+  display: block; box-sizing: border-box; width: 100%; margin: 0 0 8px; padding: 8px 10px;
+  border-radius: 10px; border: 1px solid var(--belt-line); background: transparent; font-size: 14px;
+}
+.bh-belt__card textarea { resize: vertical; min-height: 88px; }
+.bh-belt__btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; margin: 0;
+  border-radius: 999px; border: 1px solid var(--belt-line); background: transparent; color: var(--belt-ink);
+  font-size: 13.5px; text-decoration: none; cursor: pointer;
+}
+.bh-belt__btn svg { width: 16px; height: 16px; }
+.bh-belt__btn--primary { background: var(--belt-ink); color: var(--belt-paper); border-color: var(--belt-ink); }
+.bh-belt__btn:disabled { opacity: 0.45; cursor: default; }
+.bh-belt__linkish { background: none; border: 0; padding: 4px 0; margin: 0; font-size: 12px; color: var(--belt-muted); text-decoration: underline; cursor: pointer; }
+.bh-belt__picked { margin: 0 0 8px; font-size: 12.5px; color: var(--belt-muted); word-break: break-word; }
+.bh-belt__check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 12px; color: var(--belt-muted); }
+.bh-belt__check input { margin-top: 2px; }
+.bh-belt__log { font-size: 11px; color: var(--belt-muted); max-height: 120px; overflow: auto; margin: 4px 0; padding: 0 0 0 16px; }
+.bh-belt__error { margin: 8px 0 0; font-size: 13px; color: #b3261e; }
+.bh-belt[data-shown="night"] .bh-belt__error { color: #ffb4a8; }
+.bh-belt__send { display: flex; justify-content: flex-end; margin: 10px 0 0; }
+.bh-belt__sky { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 3px; border-radius: 999px; border: 1px solid var(--belt-line); }
+.bh-belt__sky button { border: 0; margin: 0; padding: 5px 12px; border-radius: 999px; background: transparent; font-size: 13.5px; cursor: pointer; }
+.bh-belt__sky button[aria-pressed="true"] { background: var(--belt-ink); color: var(--belt-paper); }
+
+/* Pointing at something, on pages that bring no picker of their own. */
+.bh-belt-outline { outline: 2px solid #c9922b !important; outline-offset: 2px; }
+.bh-belt-hint {
+  position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 1001;
+  padding: 8px 14px; border-radius: 999px; background: #1d1c18; color: #fdfcf9;
+  font: 13.5px/1.4 system-ui, sans-serif; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.25);
+}
+.bh-belt-hint button { margin-left: 6px; border: 0; border-radius: 999px; padding: 2px 10px; background: #fdfcf9; color: #1d1c18; font: inherit; cursor: pointer; }

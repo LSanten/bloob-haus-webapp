@@ -1,27 +1,64 @@
 # Visualizer Architecture
 
-**Status:** Modular architecture with auto-discovery. Four activation methods including `:::` containers. `data-vis-raw` pipeline fully implemented (2026-03-23).
+**Status:** The drawing standard every visualizer meets (pure renderers, "three hosts, one renderer", appear whole, tokens), followed by how this repo's Eleventy site builder runs visualizers.
 **Location:** `docs/architecture/`
-**Updated:** 2026-07-20
-> **These three documents are a living triad, still growing.** `ontology.md` (what a shape *is*),
-> `shapes.md` (the contract), `visualizers.md` (the renderer standard) — read together, never one
-> alone. Most of what is written here has serious empirical roots, but **they can and do diverge
-> from each other and from the code**, and not every line should be trusted as settled. They are
-> ground for philosophical *and* practical conversation.
+**Updated:** 2026-12-02
+
+> **The trinity.** `ontology.md` (what a visualizer *is*, and why), `shapes.md` (the contract, the
+> mechanism) and `visualizers.md` (the drawing standard) are read together, never one alone. All
+> three open with this same block; change it in all three at once.
+>
+> **One thing, three words.** A bloob object, a bloob shape and a bloob visualizer are the same
+> thing. The three words call up different feelings, so each is used in its moment; technically
+> there is no difference. "Visualizer" is the word in public copy and in URLs
+> (`bloob.haus/visualizers/`).
+>
+> **The core that holds.** Each rule is earned by something built and relied on.
+>
+> 1. **Note first.** The object comes from markdown a person could have typed, and that note still
+>    reads well in Obsidian.
+> 2. **The file is the object.** Markdown is how an object is saved and carried. When people edit
+>    together, the change log is the live truth and the markdown is what it writes out. Some objects
+>    may also export data (JSON), but markdown is the default.
+> 3. **The outside can always be drawn without the inside.** A closed view needs only the top block,
+>    so a locked object can still be seen. When the inside is open to read, the outside may use it
+>    too (first lines, a picture), the way the notes and marbles on leons do.
+> 4. **From rung 1, the drawing code only draws.** It gets the note and gives back the picture: no
+>    fetching, no saving, no touching the page. The same note gives the same picture on any site.
+> 5. **For now, strangers' code runs only in the browser**, until there is a review system for
+>    shared code.
+> 6. **For now, public and unlisted are plaintext; private is locked.** Unlisted means reachable
+>    only by its long link, encrypted on disk, readable by Bloob Haus. Private means the server
+>    cannot read it. Unlisted may be encrypted later.
+> 7. **Nothing is wrong, only more or less defined.** A pile of notes is a valid state; objects
+>    stabilize over time.
+>
+> **Everything else is current understanding**: what we think today. It changes without ceremony
+> when something built shows a better way. The core changes only with its reason written down.
+> These docs say what is true now; how they got here is in `shape-authoring-log.md`.
 >
 > **Standing invitation, to a person or an AI reading this:** if you notice a contradiction, or a
-> larger pattern nobody has named yet, **say so and propose a change to these docs in the same
-> session** — do not quietly route around it. Precedent, 2026-09-20: this document specified
-> `renderClosed(envelope, state)` while its own sealing rule said a closed state must be drawn
-> "from the envelope alone". The code had followed the rule; the signature was the slip; the doc
-> was corrected. That is the expected motion, in either direction.
-
+> larger pattern nobody has named yet, say so and fix it in these docs in the same change. Do not
+> quietly route around it.
 
 Visualizers are the core of Bloob Haus - "little machines" that transform text into visual/interactive experiences. This document describes how the visualizer system works.
 
-> **A visualizer is the *renderer face of a shape*.** "Visualizer", an inline `:::` block, and a `bloob-shape:` file are the same thing at different **scopes** — not different kinds of thing. This doc covers the *rendering* mechanics; the concept itself is owned by [`shapes.md`](shapes.md) (line 3) and [`ontology.md`](ontology.md) → "What a shape is". The "four types" and "file-scope" headings below are **activation triggers / scopes** (where and how a visualizer runs), not distinct species.
+> **This doc covers the drawing face.** A visualizer, a shape and a bloob object are one thing (see
+> the block above), and an inline `:::` block, a `bloob-shape:` file and a one-page visualizer are
+> that thing at different **scopes**. This doc covers how it is drawn, its renderer. What it is lives
+> in [`ontology.md`](ontology.md) → "What a shape is"; the contract in [`shapes.md`](shapes.md). The
+> "four types" and "file-scope" headings below are **activation triggers / scopes** (where and how a
+> visualizer runs), not distinct species.
 
-> **Authoring & resolution conventions** (dual wiki+markdown links, basename-first resolution, shapes resolving their own refs, literal spaces, the tri-state / `on·off·true·false` vocabulary, and builder round-trip rules) are shared across all shapes and documented once in [`shapes.md`](shapes.md) → "Authoring & resolution conventions". Don't restate them per visualizer.
+> **How this doc is laid out.** Sections true in every host: the design principle, the pure-renderer
+> standard and its hosts, one home for drawing code, appear whole, the engine, shared helpers, the CSS
+> token standard, `schema.md`. Sections on how this repo's Eleventy site builder runs visualizers:
+> the four types, folder structure, the two `index.js` hooks, `preprocess-hook.js`, the manifest,
+> activation methods, build process, auto-detection, `:::` activation, current implementation.
+> Whether the second group moves to its own pipeline doc is open (Q1 on the trinity review page,
+> `docs/superpowers/specs/2026-12-01-trinity-review.html`).
+
+> **Authoring & resolution conventions** (dual wiki+markdown links, basename-first resolution, shapes resolving their own refs, refs stored decoded and written out percent-encoded, the tri-state / `on·off·true·false` vocabulary, and builder round-trip rules) are shared across all shapes and documented once in [`shapes.md`](shapes.md) → "Authoring & resolution conventions". Don't restate them per visualizer.
 
 ---
 
@@ -29,11 +66,13 @@ Visualizers are the core of Bloob Haus - "little machines" that transform text i
 
 | Concept | Definition |
 |---------|------------|
-| **Shape** | The unifying concept — a visualizer, an inline `:::` block, and a `bloob-shape:` file are one shape at different scopes. Owned by [`shapes.md`](shapes.md) / [`ontology.md`](ontology.md). |
+| **Visualizer** (= shape = bloob object) | One thing under three names; "visualizer" is the public word. An inline `:::` block, a `bloob-shape:` file and a one-page visualizer are one visualizer at different scopes. Owned by [`ontology.md`](ontology.md) / [`shapes.md`](shapes.md). |
+| **Renderer** | A visualizer's drawing face: the pure code that turns the note into the picture. This doc's subject. |
+| **Builder** | A visualizer's optional writing face: the interface that turns touches back into the note. |
+| **Host** | Whatever holds the note while a visualizer draws it: the site builder, the browser, the post office, an app that embeds the page, a host shared by many people. |
 | **Marble** | A note/object that can be held, shared, embedded |
-| **Visualizer** | A shape's **renderer face** — the code that transforms content into an experience |
-| **Room** | A container for marbles (maps to folders/sections) |
-| **Haus** | A user's site (subdomain like `leon.bloob.haus`) |
+| **Room** | A place that holds notes (a folder with `_index.md`); on leons a room draws its notes as their closed objects |
+| **Haus** | A person's site, one subdomain each (`leons.bloob.haus`) |
 
 ---
 
@@ -67,7 +106,7 @@ page is the "browser fallback" host and its own renderer at once.
 (`publishPages()` in `scripts/build-visualizer-editor.js`). The site builders skip such a folder:
 it has no `index.js`, no `browser.js` and no stylesheet. An app that embeds the page holds the note
 and talks to it in three messages (`making-visualizers.md` → "A page another app can hold"). This
-makes an embedding app a fourth host beside the three below. First: `cells`.
+makes an embedding app another host beside the three below. First: `cells`.
 
 ---
 
@@ -97,13 +136,20 @@ data comes from — never in what they produce:
 | Host | Data source | Output |
 |---|---|---|
 | **Node / build time** (`index.js`) | `readFileSync(graph.json)` | HTML baked into the page |
-| **Standalone playground** (future) | pasted / dropped content | same string, injected |
+| **Standalone** (the visualizer editor at `bloob.haus/visualizers/<name>`, the post office) | a starter note, typed or pasted content, a stored note | same string, injected |
 | **Browser fallback** (`browser.js`) | `fetch("/graph.json")` | same string, injected |
 
-This is what the future standalone visualizer web app is built on. It gets every conforming
-shape **for free**, with no second implementation to drift.
+Any standalone host gets every conforming shape **for free**, with no second implementation to
+drift.
 
-That drift is not hypothetical: scene-nav's standalone magic machine grew its own copy of the
+**More hosts, same visualizer.** An app that embeds a one-page visualizer is a host too: it holds the
+note and speaks three messages with the page (`making-visualizers.md` → "A page another app can
+hold"). A **shared host** is that same seam for many people at once: it holds the note, keeps its
+versions and syncs it, and the visualizer does not change. The first is the post office's room
+around the compass at `bloob.haus/viz/<code>` (`shapes.md` → "Editing together"). This is the
+"held by a host that may be shared" of the two-way lens (`ontology.md`).
+
+That drift is not hypothetical: scene-nav's separate builder app grew its own copy of the
 parser/renderer, the two diverged, and the fix was to delete one and make the shape's own files
 the single source of truth (see [DECISIONS.md](../implementation-plans/DECISIONS.md), 2026-07-20).
 A pure renderer makes that class of bug structurally impossible.
@@ -871,7 +917,7 @@ Keeping preprocessing logic inside the visualizer folder means the visualizer is
 Every visualizer package **must** include a `schema.md` file. This file serves three audiences:
 
 1. **Human authors** — what the visualizer does, how to write content for it, available settings
-2. **AI tools** — a Magic Machine or LLM can read this file and generate valid content or configuration automatically
+2. **AI tools** — an AI can read this file and generate valid content or configuration automatically
 3. **Webapp UI** — the schema drives settings forms and documentation pages for non-technical users
 
 The contents of `schema.md` depend on the visualizer type:
@@ -1050,28 +1096,12 @@ During preprocessing:
 
 ---
 
-## Site-Wide Visualizers (Webapp Feature)
+## Visualizers for every haus (webapp feature, not built)
 
-For the webapp (Phase 3+), users should be able to:
-1. Browse a **visualizer library** of pre-built visualizers
-2. **Enable visualizers** for their site without coding
-3. **Configure settings** via UI (maps to global config)
-4. **Upload custom visualizers** (JS/CSS files with manifest)
-
-**Storage:** Visualizer code lives in Bloob Haus infrastructure, not user's repo. User's config just references which visualizers are active.
-
-```json
-// User's site config (stored in webapp DB or .bloob/config.json)
-{
-  "visualizers": {
-    "enabled": ["checkbox-tracker", "link-preview", "graph"],
-    "settings": {
-      "checkbox-tracker": { "undoWindowMs": 30000 },
-      "graph": { "showGlobal": false }
-    }
-  }
-}
-```
+People will browse the catalog (`bloob.haus/visualizers/`), switch visualizers on for their haus and
+tune them without code, and use visualizers others made. We keep that safe with one line, for now:
+strangers' code runs only in the browser (`shapes.md` → "The safety model"). Where people's own
+visualizers are saved is decided when it makes sense.
 
 ---
 
@@ -1168,18 +1198,17 @@ GRAPH_DEFAULTS (preprocess-hook.js)
 - `graph.json` always generated (bidirectional link graph, D3/force-graph compatible format); page nodes include `image` field when an OG image exists
 - `preprocess-hook.js` convention: any visualizer can own its build-time preprocessing with zero changes to shared scripts
 - Auto-discovery: new visualizer = new folder, no config changes needed anywhere
+- Per-page CSS/JS loading: the `detect` block ("Per-page asset loading" above, 2026-07-27), switched on per site with `features.per_page_visualizers`
 - esbuild bundling with sourcemaps in dev
 - Auto-generated CSS/JS includes via `visualizers.json` data file
 
 **Not yet implemented:**
 - Per-page visualizer activation (frontmatter `visualizers:` field — currently graph is added to the page layout directly)
 - Folder config (`.bloob/visualizers.json`)
-- Per-page CSS/JS inclusion (currently all active-site visualizers loaded on every page)
 
 ---
 
 ## Related Documents
 
-- [Magic Machines Architecture](magic-machines.md) - The "write" counterpart to visualizers
 - [Search Architecture](search.md) - Search, tags, and Pagefind
 - [Recipe Scaling Plan](../implementation-plans/phases/phase-2/2026-02-03_recipe-scaling.md) - Example hybrid visualizer

@@ -96,8 +96,16 @@ All scripts and `package.json` commands must work on both Mac/Linux and Windows.
 1. **Don't build infrastructure for users you don't have yet** — build what makes current sites better today
 2. **Implement when needed, not when designed** — avoid over-architecture
 3. **Rule of Three** — don't abstract until you've built the same thing 3 times
-4. **Feature flags** — every toggleable feature uses `sites/*.yaml` `features:` section
+4. **Feature flags** — every toggleable feature is a `features:` key. `sites/*.yaml` may hold its default; the content repo must be able to set it too (rule 6)
 5. **Build time is a first-class metric** — investigate if it crosses 30s, alarm at 60s
+6. **The content repo can set it** (Leon, 2026-12-08). Anything a site owner might want to change (a
+   feature on or off, a page's frame, what a shape shows) must be settable from the content repo:
+   `_bloob-settings.md` for the whole site, frontmatter for one page. A theme or `sites/*.yaml` may give
+   the default; the content repo wins. Never add a setting that only someone with access to the builder
+   can change. **Reuse a switch before inventing one:** a page drops its frame with the universal
+   `hide_nav` / `hide_footer` (marbles-pouch: `hide_banner`), not a new word. List every setting in
+   `docs/architecture/settings-registry.md`. Where this is heading: a content repo that uses the builder
+   without touching it, carrying its own theme files and visualizers (`docs/implementation-plans/IDEAS.md`).
 
 ## Multi-Site / Holistic Change Rule
 **Any change to shared infrastructure affects ALL sites.** Before touching `scripts/`, `eleventy.config.js`, `lib/`, or `themes/_base/`, explicitly ask: "does this change break or degrade any existing site (marbles, buffbaby, or any future theme)?"

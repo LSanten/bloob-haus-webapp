@@ -39,8 +39,12 @@ This file is read automatically by Claude Code at session start. It contains dev
    `shapes.md`'s container-contents section would have prompted a check for. **Read all three first —
    it is minutes, and it is cheaper than the rework.**
 4. **`docs/architecture/themes.md`** — before touching `themes/` or CSS tokens. Contains the **required CSS token contract** — every theme's `main.css` must declare `--accent-color`, `--bg-color`, `--text-color`, `--border-color`, `--card-bg`, `--font-body`, `--font-heading`, and `--pagefind-ui-*` so all shared visualizers pick up the right colors. Missing tokens = visualizers fall back to warm-kitchen defaults silently.
-5. **`docs/architecture/settings-registry.md`** — before adding any new per-page frontmatter or site-wide setting to any theme. This is the authoritative list of all settings across all themes (universal vs theme-specific).
-6. **`docs/architecture/security-by-obscurity.md`** — **READ THIS** before doing or advising on *anything* that makes content "private", "unlisted", "client-only", "hidden", "not on Google", "share by link", or "just for one client". It defines the obscured-path + `unlisted` convention, the mandatory user-facing flag (this is security by obscurity — as safe as a Google "anyone with the link" share, **not** access control), and the **mandatory pre-ship dependency scan** an AI must run on every file that will be hosted.
+5. **`docs/architecture/ui-principles.md`** — before designing or changing **anything a person sees or
+   touches**: a visualizer's look or behaviour, a theme, a page, a dialog, the editor, a standalone
+   page in a vault. It holds Leon's interface principles, each marked firm, default, soft or open.
+   A *default* may be broken on purpose, said out loud; never by accident.
+6. **`docs/architecture/settings-registry.md`** — before adding any new per-page frontmatter or site-wide setting to any theme. This is the authoritative list of all settings across all themes (universal vs theme-specific).
+7. **`docs/architecture/security-by-obscurity.md`** — **READ THIS** before doing or advising on *anything* that makes content "private", "unlisted", "client-only", "hidden", "not on Google", "share by link", or "just for one client". It defines the obscured-path + `unlisted` convention, the mandatory user-facing flag (this is security by obscurity — as safe as a Google "anyone with the link" share, **not** access control), and the **mandatory pre-ship dependency scan** an AI must run on every file that will be hosted.
 
 The session checklists below are a reminder for the END of the session.
 

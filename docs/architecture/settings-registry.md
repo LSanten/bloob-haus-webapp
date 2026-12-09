@@ -566,8 +566,8 @@ Authored in a `::: settings` block in the page body, not in frontmatter — see
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `share_bar` | bool | `true` | `false` hides the Copy link / Embed bar |
-| `show_date_created` | bool | `true` | `false` hides the "Written on" pill (added 2026-07-27) |
-| `show_date_updated` | bool | `true` | `false` hides the "Updated on" pill (added 2026-07-27) |
+| `show_date_created` | bool | `true`; **`false` inside a vinyl sleeve** | `false` hides the "Written on" pill (added 2026-07-27). A vinyl sleeve starts at `false` (its manifest, 2026-12-09); `true` or `on` brings it back |
+| `show_date_updated` | bool | `true`; **`false` inside a vinyl sleeve** | `false` hides the "Updated on" pill (added 2026-07-27). A vinyl sleeve starts at `false` (its manifest, 2026-12-09); `true` or `on` brings it back |
 
 **Date authoring — two conventions, both supported** (`scripts/utils/date-field.js`):
 

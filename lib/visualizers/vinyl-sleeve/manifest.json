@@ -17,5 +17,17 @@
       ".bloob-object--vinyl-sleeve"
     ]
   },
-  "assembles": true
+  "assembles": true,
+  "settings": {
+    "show_date_created": {
+      "type": "tri-state",
+      "default": false,
+      "description": "The \"Written on\" pill on the page inside. Off on a sleeve; on in the page's ::: settings block brings it back"
+    },
+    "show_date_updated": {
+      "type": "tri-state",
+      "default": false,
+      "description": "The \"Updated on\" pill on the page inside. Off on a sleeve; on in the page's ::: settings block brings it back"
+    }
+  }
 }

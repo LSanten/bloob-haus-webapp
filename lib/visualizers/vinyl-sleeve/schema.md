@@ -16,6 +16,17 @@ and the record goes back in. Drag to turn the sleeve by hand.
 
 **Body:** any text, and behind-the-scenes pictures as ordinary markdown images, in order.
 
+**No date pills.** The page inside a sleeve shows no "Written on" or "Updated on" pill, even when
+the note has `date_created` / `date_updated`: a record is not a dated post. A page that wants them
+back says so in a `::: settings` block (the defaults sit in `manifest.json` → `settings`):
+
+```markdown
+::: settings
+show_date_created: on
+show_date_updated: on
+:::
+```
+
 ```markdown
 ---
 bloob-shape: vinyl-sleeve

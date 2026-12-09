@@ -57,7 +57,7 @@ import {
 } from "./utils/bloob-objects-reader.js";
 import { safeDecode } from "./utils/safe-decode.js";
 import { extractExcerpt } from "./utils/page-excerpt.js";
-import { pageShape, loadTemplateShapes, themeSupportsObjects, templateShapeLayout } from "./utils/template-shapes.js";
+import { pageShape, loadTemplateShapes, themeSupportsObjects, templateShapeLayout, shapeSettingsWithDefaults } from "./utils/template-shapes.js";
 import { dropHausStampedKeys } from "./utils/haus-stamped.js";
 import { catalogFields } from "./utils/catalog-fields.js";
 import { cleanMarkdownForSharing } from "./utils/share-markdown.js";
@@ -396,6 +396,8 @@ export async function preprocessContent({
     if (effectiveShape && templateShapes.has(effectiveShape)) {
       bloobShapeLayout = templateShapeLayout(templateShapes.get(effectiveShape), { objects: themeHasObjects });
       if (bloobShapeLayout) console.log(`[shape] "${effectiveShape}" is drawn by the engine → ${bloobShapeLayout}`);
+      // The shape's defaults first (its manifest `settings`), the page's ::: settings block over them.
+      if (bloobShapeLayout) shapeSettings = shapeSettingsWithDefaults(templateShapes.get(effectiveShape), shapeSettings);
       else if (bloobShape) console.warn(`[shape] bloob-shape: "${effectiveShape}" needs a theme with objects — falling back to page.njk`);
     } else if (effectiveShape) {
       const shapePath = path.join(ROOT_DIR, "lib/visualizers", effectiveShape, "index.js");
@@ -513,7 +515,8 @@ export async function preprocessContent({
       // without a heading; the tab, search and rooms still use the name).
       ...(pageInfo?.titleFromFilename && !frontmatter.title && { title_from_filename: true }),
       // Expose :::settings block values to layout templates (e.g. share_bar toggle in article shape)
-      ...(bloobShape && Object.keys(shapeSettings).length > 0 && { shape_settings: shapeSettings }),
+      // (a shape drawn by the engine may bring default settings of its own, see 6e.6)
+      ...((bloobShape || bloobShapeLayout) && Object.keys(shapeSettings).length > 0 && { shape_settings: shapeSettings }),
     };
 
     // Propagate redirect to graph node

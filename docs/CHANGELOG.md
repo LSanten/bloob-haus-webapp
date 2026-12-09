@@ -6,6 +6,12 @@ Development session history and completed work.
 
 ## Session Log
 
+### December 9, 2026: no date pills inside a vinyl sleeve (from the AE fork, live on alterengineers.com)
+**Worked on:** Leon: by default the vinyl sleeve shouldn't show the created and updated date pills at all.
+
+- **A template shape can give a page's starting settings:** its manifest's `settings` (`{ key: { type, default, description } }`, the form every visualizer's manifest uses); the page's `::: settings` block wins key by key (`shapeSettingsWithDefaults` in `scripts/utils/template-shapes.js`, called in `preprocess-content.js` once the engine draws the page; tested in `tests/utils/template-shapes.test.js`). Only shapes whose manifest has `settings` change; today that is the vinyl sleeve alone.
+- **vinyl-sleeve:** `show_date_created` and `show_date_updated` default `false`; `on` in a `::: settings` block brings a pill back (`schema.md`).
+
 ### Session 77 — November 16, 2026: the letter moves in (branch `letter-visualizer`, not merged)
 **Worked on:** H1 of "one home for drawing code" (cloud `docs/DECISIONS.md`, 2026-11-16): the letter's pure drawing code now lives in `lib/visualizers/letter/`.
 

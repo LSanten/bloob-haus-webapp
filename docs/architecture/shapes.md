@@ -388,6 +388,10 @@ note/
 - **Shared behavior is switched on, not copied.** Manifest keys `opens`, `remembers`, `arrives`,
   `shares` become data attributes the toolbox reads. A shape brings its own `browser.js` only for
   what is truly its own.
+- **A shape can start a page's settings** (2026-12-09). The manifest's `settings` (the form every
+  visualizer's manifest uses) give each `default`; the page's `::: settings` block wins key by key.
+  This is the shape-level tier of the three-tier model below. The vinyl sleeve turns the article's
+  date pills off this way: a record is not a dated post.
 
 ## What a complete shape carries
 

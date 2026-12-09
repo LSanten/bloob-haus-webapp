@@ -9,6 +9,7 @@ import {
   generatedLayout,
   writeTemplateShapeLayouts,
   pageShape,
+  shapeSettingsWithDefaults,
 } from "../../scripts/utils/template-shapes.js";
 
 let root;
@@ -114,5 +115,37 @@ describe("generated layouts", () => {
     expect(await writeTemplateShapeLayouts(shapes, { objects: false, layoutsDir: dir })).toEqual([]);
     expect(await writeTemplateShapeLayouts(shapes, { objects: true, layoutsDir: dir })).toEqual(["note.njk"]);
     expect(await fs.readFile(path.join(dir, "note.njk"), "utf-8")).toContain("bloobObject");
+  });
+});
+
+describe("a shape's default settings", () => {
+  const sleeve = {
+    name: "vinyl-sleeve",
+    manifest: {
+      format: "template",
+      settings: {
+        show_date_created: { type: "tri-state", default: false, description: "..." },
+        show_date_updated: { type: "tri-state", default: false, description: "..." },
+        note: { type: "string", description: "no default, so the page gets nothing" },
+      },
+    },
+  };
+
+  it("start the page's settings from the manifest's defaults", () => {
+    expect(shapeSettingsWithDefaults(sleeve, {})).toEqual({ show_date_created: false, show_date_updated: false });
+  });
+
+  it("the page's own ::: settings block wins, key by key", () => {
+    expect(shapeSettingsWithDefaults(sleeve, { show_date_created: "on", share_bar: false })).toEqual({
+      show_date_created: "on",
+      show_date_updated: false,
+      share_bar: false,
+    });
+  });
+
+  it("a shape without settings changes nothing", () => {
+    expect(shapeSettingsWithDefaults({ name: "marble", manifest: { format: "template" } }, { a: 1 })).toEqual({ a: 1 });
+    expect(shapeSettingsWithDefaults(undefined, {})).toEqual({});
+    expect(shapeSettingsWithDefaults(sleeve, undefined)).toEqual({ show_date_created: false, show_date_updated: false });
   });
 });

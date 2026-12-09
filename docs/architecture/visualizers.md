@@ -293,6 +293,26 @@ object assembled once its closed-look picture (`closedLookReady`) and the peeked
 stylesheets have loaded, then opens it. When the shape's script is present its live layer still
 replaces the baked look afterwards, which it does without a jump.
 
+## Linked everywhere (Leon, 2026-12-08)
+
+**When the same thing shows up in two places on a page, it is linked: pointing at it in one place
+lights it up in the others.** A category in a chart legend, a spoke of a spider web, a chip, a tag
+in a list and the dots on a map are one thing seen several times, so a reader who clicks it in any
+of them expects to see where else it lives.
+
+- **Click to highlight, click again (or ×) to stop.** The highlighted thing stands out everywhere
+  it appears; everything else fades but stays visible, so the reader keeps their bearings.
+- **Say what is highlighted**, in words, in one visible place ("Highlighting: Yoga ×"), so the
+  state is never only a colour.
+- **Every appearance is a way in.** If a name shows up as a label, a chip and a heading, each of
+  them starts the same highlight, by mouse and by keyboard (Enter or Space).
+- **A shared link carries the highlight**, when the page has shareable links.
+
+Where it was learned: the Valencia neighborhood map in Leon's marbles vault. Clicking a
+spider-web spoke there lights up that category's pins, filters the list, marks the chip and shows a
+key on the map. When a shape shows one thing in two places (a legend and its marks, a tag cloud and
+its list), build the link in from the start.
+
 ## The engine — `lib/visualizers/_engine/` (2026-11-02)
 
 The one home for what every visualizer needs and should never rewrite: filling a template shape

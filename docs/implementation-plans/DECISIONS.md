@@ -475,3 +475,12 @@ status_field: website_status   # optional, this is the default field name
 
 **Why redirects default on:** a URL that moves breaks links already shared; a 301 costs nothing. Cloudflare follows a redirect even over a real file, so a rule is only written when the alias is no other page's URL. The `_redirects` file is never served, so unlisted pages are safe to include.
 
+### Linked everywhere: the same thing shown twice is one link (2026-12-08)
+
+Leon, on the Valencia map: clicking a category in the spider web should highlight it on the map,
+and that is a rule for every Bloob Haus visualizer and every artifact Claude makes for him. Whatever
+appears in more than one place on a page (a legend entry and its marks, a chip and its pins, a tag
+and its list) is linked: clicking any appearance highlights all of them, says so in words, and a
+second click or × stops it. Written up in `docs/architecture/visualizers.md` → "Linked everywhere";
+the artifact side is in Leon's tweakable-artifacts skill.
+

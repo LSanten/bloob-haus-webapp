@@ -836,6 +836,12 @@ Shape layouts can read per-page configuration values that the user authors in a 
 3. The parsed key/value pairs are written to `outputFrontmatter.shape_settings` (only if non-empty and `bloob-shape` is present)
 4. The shape's `layout.njk` reads them via `{{ shape_settings.key }}`
 
+**A shape can give the starting values** (2026-12-09). A template shape's `manifest.json` lists its
+settings in the form every visualizer's manifest uses (`settings: { key: { type, default, description } }`).
+Each `default` is where a page of that shape starts, and the page's `:::settings` block wins key by
+key (`shapeSettingsWithDefaults`, `scripts/utils/template-shapes.js`). The vinyl sleeve hides the
+article's date pills this way (`show_date_created` / `show_date_updated` default `false`).
+
 **Example — article shape's share bar toggle:**
 ```njk
 {% if shape_settings.share_bar !== false %}

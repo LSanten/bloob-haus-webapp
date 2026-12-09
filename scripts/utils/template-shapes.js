@@ -74,6 +74,20 @@ export function templateShapeLayout(shape, { objects }) {
   return objects ? `layouts/${shape.name}.njk` : null;
 }
 
+/**
+ * A page's settings, starting from its shape's defaults. A template shape's manifest lists its
+ * settings the way every visualizer's does (`settings: { key: { type, default, description } }`);
+ * each `default` is where the page starts, and the page's own `::: settings` block wins, key by key.
+ * This is the shape-level tier of the three (shapes.md → "The three-tier declaration model").
+ */
+export function shapeSettingsWithDefaults(shape, pageSettings) {
+  const defaults = {};
+  for (const [key, spec] of Object.entries(shape?.manifest?.settings || {})) {
+    if (spec && typeof spec === "object" && "default" in spec) defaults[key] = spec.default;
+  }
+  return { ...defaults, ...(pageSettings || {}) };
+}
+
 export function generatedLayout(name, { inside } = {}) {
   const head = `---\nlayout: layouts/base.njk\n---\n`;
   // The page's words go into the search index (unless the page is unlisted); a shape that opens

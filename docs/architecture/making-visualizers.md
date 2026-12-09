@@ -230,6 +230,9 @@ note, an example, and its rules. A rung-0 page carries its example note inside i
   plain picture has loaded.
 - **Opening is one number.** Draw every moment between closed (0) and open (1) from a single progress
   value. The page around the visualizer counts the click; the visualizer draws.
+- **The same thing shown twice is linked.** If one thing appears in two places (a legend and its
+  marks, a tag and its list), clicking it in either lights it up in both and says so in words.
+  Leave it out only on purpose, and say why in `schema.md`. (`ui-principles.md` #35)
 - Load heavy libraries only on pages where the visualizer appears.
 - Respect `prefers-reduced-motion`. The open control is a real button: Enter and Space work, and it
   has a label a screen reader can say.

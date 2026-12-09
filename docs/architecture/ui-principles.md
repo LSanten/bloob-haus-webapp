@@ -89,6 +89,14 @@ design. *Leon, 2026-11-23.*
 22. **Leave a trace of change.** Something that moved or was taken leaves a quiet mark (where a cell
     lifted out, a perforated outline like a torn-off stamp), so a space shows the passing of time.
     *Soft, a guideline. Leon, 2026-11-23.*
+35. **The same thing shown twice is one thing.** When something appears in more than one place on a
+   screen (a spoke of a chart, a chip, a heading in a list, dots on a map), pointing at it in any of
+   them lights it up in all of them. The rest fades but stays visible, one line in words says what
+   is lit ("Highlighting: Yoga ×"), and a second click or the × lets go. Keyboard works too; a shared
+   link carries it. Each appearance is a way in, and the page becomes one picture of a few things
+   instead of several pictures side by side. *Default: build it in wherever something shows up
+   twice; leaving it out is a choice to say out loud. Leon, 2026-12-08, the Valencia map's spider
+   web.*
 
 ## Moving through space
 

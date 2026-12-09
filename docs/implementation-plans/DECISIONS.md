@@ -475,12 +475,12 @@ status_field: website_status   # optional, this is the default field name
 
 **Why redirects default on:** a URL that moves breaks links already shared; a 301 costs nothing. Cloudflare follows a redirect even over a real file, so a rule is only written when the alias is no other page's URL. The `_redirects` file is never served, so unlisted pages are safe to include.
 
-### Linked everywhere: the same thing shown twice is one link (2026-12-08)
+### The same thing shown twice is one thing: a strong default, not a law (2026-12-08)
 
-Leon, on the Valencia map: clicking a category in the spider web should highlight it on the map,
-and that is a rule for every Bloob Haus visualizer and every artifact Claude makes for him. Whatever
-appears in more than one place on a page (a legend entry and its marks, a chip and its pins, a tag
-and its list) is linked: clicking any appearance highlights all of them, says so in words, and a
-second click or × stops it. Written up in `docs/architecture/visualizers.md` → "Linked everywhere";
-the artifact side is in Leon's tweakable-artifacts skill.
-
+Leon, on the Valencia map: clicking a category in the spider web should highlight it on the map. He
+first called it a rule, then chose a strong guideline: it lives in `ui-principles.md` as #35, marked
+*Default*, and in `making-visualizers.md` as a should (a visualizer may leave it out on purpose and
+says why in its `schema.md`). Why not a must: some visualizers show each thing once, and a forced
+highlight adds state to things that don't need it. Why strong: linked appearances turn several
+pictures into one, and they are the in-page cousin of backlinks between notes. The artifact side is
+in Leon's tweakable-artifacts skill.

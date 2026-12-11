@@ -47,6 +47,12 @@ design. *Leon, 2026-11-23.*
 4. **An object appears whole,** never layer by layer, and never as raw text that becomes formatted
    a moment later. While it loads, nothing shows. *Firm. `visualizers.md` → "Appear whole"; triage
    `246b864a`.*
+   **But nobody is left guessing what is happening.** While something takes a moment, one short line
+   says what is really going on, in the object's own concrete words, never "Loading…": "Taking 2
+   polaroids out of the envelope…", "Sealing your pictures, 1 of 3…", "Carrying it to the post
+   office… 35%". It is true (it names the step that is actually running, not a metaphor for something
+   else), it is plain and a little playful, and it gives a real number when there is one. The line
+   is not the object, so it may show while the object waits. *Firm. Leon, 2026-12-11.*
 5. **An object looks the same at every size and zoom.** Sizes relative to the object itself
    (container units), vector lines that stay sharp, no raster grain. *Default. Leon, 2026-11-12 and
    2026-11-14.*

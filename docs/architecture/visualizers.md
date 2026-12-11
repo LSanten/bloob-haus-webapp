@@ -293,6 +293,12 @@ object assembled once its closed-look picture (`closedLookReady`) and the peeked
 stylesheets have loaded, then opens it. When the shape's script is present its live layer still
 replaces the baked look afterwards, which it does without a jump.
 
+## Settings in the note: only what differs (Leon, 2026-12-10)
+
+Everything a person can set has a default, and only what differs from it is written into the note, as
+one `key: value` line right under the thing it is about. A reader passes over a key it doesn't know, so
+a new setting never breaks an old note. First: a letter's pictures (`letter/schema.md` → Pictures).
+
 ## The engine — `lib/visualizers/_engine/` (2026-11-02)
 
 The one home for what every visualizer needs and should never rewrite: filling a template shape

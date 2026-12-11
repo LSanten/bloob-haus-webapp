@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { settingsFrom, readConfig, accountLinks, SETTINGS } from "../../lib/visualizers/_engine/toolbelt.js";
+import { settingsFrom, readConfig, accountLinks, signInFrom, SETTINGS } from "../../lib/visualizers/_engine/toolbelt.js";
 
 // The haus's mount of the one tool belt (2026-12-03).
 describe("the haus's tool belt", () => {
@@ -19,5 +19,10 @@ describe("the haus's tool belt", () => {
     expect(accountLinks().map((l) => l.label)).toEqual(["Your visualizers", "Post Office Lockers"]);
     expect(accountLinks({ lockers: 3 })[1]).toEqual({ label: "Post Office Lockers", href: "https://post-office.bloob.haus/counter/history" });
     expect(accountLinks({ lockers: 0 })[1]).toEqual({ label: "Write letters at the post office", href: "https://post-office.bloob.haus/counter" });
+  });
+  it("every haus can sign you in and bring you back to the page, without what the address carried (2026-12-10)", () => {
+    expect(signInFrom("https://leons.bloob.haus", "/marbles/")).toBe("https://post-office.bloob.haus/login?callbackURL=" + encodeURIComponent("https://leons.bloob.haus/marbles/"));
+    expect(signInFrom("https://bloob.haus", "/")).toContain("callbackURL=");
+    for (const elsewhere of ["http://localhost:8080", "https://example.org", "https://bloob.haus.example.org", "https://notbloob.haus"]) expect(signInFrom(elsewhere, "/")).toBeNull();
   });
 });

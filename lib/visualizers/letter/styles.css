@@ -171,6 +171,28 @@
 .bh-paper__body .img-alt { color: var(--bh-muted, #6f6347); font-style: italic; }
 /* the sheet's grain: the envelope's, a little fainter, at a fixed tile (the sheet is not a container) */
 .bh-paper::before { background-size: 320px 200px; opacity: var(--bh-sheet-grain-a, 0.088); }
+/* ---------- pictures that go with the letter: polaroids under the sheet (6e9fd1e8) ---------- */
+/* White by day and by night, like the real thing. Never wider than the picture itself, so a small
+   one stays small; its place is kept before it is there (--w, --ratio, from the note). */
+.bh-polaroids { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 22px; margin: 30px 0 6px; padding: 0 8px; }
+.bh-polaroid {
+  box-sizing: border-box; flex: none; margin: 0; padding: 12px 12px 14px; border-radius: 2px; text-align: center;
+  width: clamp(120px, calc(var(--w, 280) * 1px + 24px), min(100%, 300px));
+  background: var(--bh-polaroid, #fffefa); color: #40382a; transform: rotate(-1.1deg);
+  box-shadow: 0 0 0 1px rgba(60, 48, 24, 0.08), 0 6px 18px rgba(60, 48, 24, 0.16);
+}
+.bh-polaroid:nth-child(even) { transform: rotate(1.3deg); }
+.bh-polaroid:nth-child(3n) { transform: rotate(-0.4deg); }
+.bh-polaroid__photo { position: relative; container-type: inline-size; display: block; overflow: hidden; aspect-ratio: var(--ratio, 1); background: rgba(60, 48, 24, 0.05); }
+.bh-polaroid__photo:has(img[src]) { background: none; }
+.bh-polaroid__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bh-polaroid__photo img:not([src]) { visibility: hidden; }
+.bh-polaroid figcaption { margin: 10px 2px 0; min-height: 1.4em; font: italic 400 15px/1.4 var(--bh-serif, Georgia, serif); overflow-wrap: anywhere; }
+/* the day it was taken, burned into the corner the way a camera did: part of the photo, so every size
+   here is a share of the photo's width (cqw) and it looks the same on any screen. The place, under its words */
+.bh-polaroid__date { position: absolute; right: 3.2cqw; bottom: 2.6cqw; font: 500 5.4cqw/1.2 var(--bh-mono, ui-monospace, Menlo, monospace); letter-spacing: 0.04em; white-space: nowrap; -webkit-text-size-adjust: none; text-size-adjust: none; color: #ffb352; text-shadow: 0 0 0.22em rgba(90, 30, 0, 0.9), 0 0 0.08em rgba(60, 20, 0, 1); }
+.bh-polaroid__place { margin: 4px 2px 0; font: 400 12.5px/1.4 var(--bh-mono, ui-monospace, Menlo, monospace); color: #6b6049; overflow-wrap: anywhere; }
+.bh-polaroid__place a { color: inherit; text-decoration-color: var(--bh-line, #d4698d); text-underline-offset: 3px; }
 @keyframes bh-unfold { 0% { transform: perspective(1200px) rotateX(70deg) scaleY(0.34); opacity: var(--bh-paper-from, 0.15); } 100% { transform: none; opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {

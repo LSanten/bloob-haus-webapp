@@ -1,0 +1,22 @@
+/* writing.css: the look of the writing bar (writing.js beside it). Edited only here; the post office
+   copies it in. It wears the page's shared tokens like the tool belt (belt.css), and keeps its height
+   from the start, so opening it never moves the paper (ui-principles #14). */
+
+.bh-write {
+  --write-ink: var(--surface-text-color, #1d1c18); --write-line: var(--border-color, #d9d5ca); --write-accent: var(--accent-color, #9a6c16);
+  --write-muted: color-mix(in srgb, var(--write-ink) 62%, transparent);
+  display: flex; align-items: center; gap: 2px; min-height: 40px; color: var(--write-ink);
+}
+.bh-write [hidden] { display: none !important; }
+.bh-write__row { display: flex; flex-wrap: wrap; gap: 2px; }
+.bh-write button.bh-write__btn {
+  display: inline-grid; grid-auto-flow: column; gap: 10px; place-items: center; min-width: 36px; height: 36px; margin: 0; padding: 0 8px;
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: inherit; cursor: pointer;
+  font: 16px/1 Georgia, "Newsreader", serif;
+}
+.bh-write button.bh-write__btn:hover { background: color-mix(in srgb, var(--write-ink) 8%, transparent); }
+.bh-write button.bh-write__btn:focus-visible { outline: 2px solid var(--write-accent); outline-offset: 1px; }
+.bh-write button.bh-write__more { padding-left: 2px; font-size: 13.5px; color: var(--write-muted); }
+.bh-write button.bh-write__more u { text-decoration-color: var(--write-accent); text-underline-offset: 2px; }
+.bh-write button.bh-write__own { margin-left: auto; gap: 6px; font-size: 13.5px; color: var(--write-muted); }
+@media (pointer: coarse) { .bh-write button.bh-write__btn { min-width: 40px; height: 40px; } }

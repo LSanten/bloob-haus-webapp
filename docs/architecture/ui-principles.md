@@ -158,8 +158,10 @@ design. *Leon, 2026-11-23.*
     look; a link sent to a person can never be migrated. *Firm.*
 33. **Feedback never carries what someone wrote.** A note sends the note, what its sender pointed at,
     and, if they leave the box ticked, how the page is set up (which part is open, theme, screen);
-    never the words on the page. Signed in, it goes with the account, and the form says so instead
-    of asking for an email. *Firm. Leon, 2026-12-02 (34398d7e, 07e66bc8).*
+    never the words on the page. Signed in, it goes with the account, and the email is filled in. A
+    picture of what was pointed at may go along (2026-12-10): the sender sees it first and can take
+    it off, and words people wrote are dots in it. *Firm. Leon, 2026-12-02 (34398d7e, 07e66bc8),
+    2026-12-10 (6216fcde).*
 30. **A dial you moved stays moved.** Settings and tuning survive reloads and updates; an update
     never silently resets them. Matters most while testing and designing artifacts. *Firm. Leon,
     2026-11-23: a republish reset the sliders he liked.*

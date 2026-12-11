@@ -22,7 +22,7 @@
   --belt-glass: color-mix(in srgb, var(--belt-paper) 84%, transparent);
   --belt-glass-card: color-mix(in srgb, var(--belt-paper) 90%, transparent);
   position: fixed; left: 50%; z-index: 1000;
-  bottom: calc(14px + var(--bottom-bar, 0px) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(14px + var(--bottom-bar, 0px) + var(--belt-lift, 0px) + env(safe-area-inset-bottom, 0px));
   width: 48px; height: 48px; margin-left: -24px;
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--belt-ink);
   -webkit-tap-highlight-color: transparent;
@@ -92,7 +92,7 @@
 /* A tool's card, above the belt. */
 .bh-belt__card {
   position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
-  box-sizing: border-box; width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow: auto;
+  box-sizing: border-box; width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 560px, calc(var(--belt-view, 100vh) - 92px - var(--bottom-bar, 0px))); overflow: auto;
   padding: 16px 18px; border-radius: 16px; background: var(--belt-glass-card); color: var(--belt-ink); text-align: left;
   -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
   box-shadow: 0 0 0 1px var(--belt-line), 0 14px 40px rgba(40, 30, 10, 0.2);
@@ -108,6 +108,11 @@
   border-radius: 10px; border: 1px solid var(--belt-line); background: transparent; font-size: 14px;
 }
 .bh-belt__card textarea { resize: vertical; min-height: 88px; }
+/* A phone zooms the whole page in when a field's letters are smaller than 16px, and stays zoomed
+   (77f1d27a). On a touch screen they are 16px, so the page holds still. */
+@media (pointer: coarse), (max-width: 640px) {
+  .bh-belt__card input:not([type="radio"]):not([type="checkbox"]), .bh-belt__card textarea { font-size: 16px; }
+}
 .bh-belt__card input:focus-visible, .bh-belt__card textarea:focus, .bh-belt__btn:focus-visible, .bh-belt__linkish:focus-visible, .bh-belt__sky button:focus-visible { outline: 2px solid var(--belt-accent); outline-offset: 1px; }
 .bh-belt__btn {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; margin: 0;
@@ -125,6 +130,20 @@
 .bh-belt__log { font-size: 11px; color: var(--belt-muted); max-height: 120px; overflow: auto; margin: 4px 0; padding: 0 0 0 16px; }
 .bh-belt__error { margin: 8px 0 0; font-size: 13px; color: #b3261e; }
 .bh-belt[data-shown="night"] .bh-belt__error { color: #ffb4a8; }
+/* Send, always in sight at the card's lower edge. */
+.bh-belt__foot { position: sticky; bottom: -16px; margin: 12px -18px -16px; padding: 10px 18px 14px; background: var(--belt-paper); border-top: 1px solid var(--belt-line); }
+.bh-belt__foot .bh-belt__send, .bh-belt__foot .bh-belt__error { margin: 0; }
+.bh-belt__foot .bh-belt__error:not([hidden]) + .bh-belt__send { margin-top: 8px; }
+.bh-belt__adds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.bh-belt__add { position: relative; cursor: pointer; }
+.bh-belt__add:focus-within { outline: 2px solid var(--belt-accent); outline-offset: 1px; }
+.bh-belt .bh-belt__card .bh-belt__file { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; overflow: hidden; }
+.bh-belt__reply { margin: 0 0 4px; font-size: 13px; color: var(--belt-ink); }
+/* The pictures that go with a note, each with a way to leave it out. */
+.bh-belt__pics { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 2px 0 8px; padding: 0; }
+.bh-belt__pics li { position: relative; }
+.bh-belt__pics img { display: block; max-width: 150px; max-height: 96px; border-radius: 8px; border: 1px solid var(--belt-line); background: #fff; }
+.bh-belt .bh-belt__off { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--belt-line); padding: 0; background: var(--belt-paper); color: var(--belt-ink); font-size: 15px; line-height: 1; cursor: pointer; }
 .bh-belt__send { display: flex; justify-content: flex-end; margin: 10px 0 0; }
 .bh-belt__sky { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 3px; border-radius: 999px; border: 1px solid var(--belt-line); }
 .bh-belt__sky button { color: var(--belt-ink); border: 0; margin: 0; padding: 5px 12px; border-radius: 999px; background: transparent; font-size: 13.5px; cursor: pointer; }

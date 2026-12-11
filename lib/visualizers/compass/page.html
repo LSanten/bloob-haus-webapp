@@ -902,6 +902,8 @@ We meet about once a month, for three hours: a part to learn and a part to simpl
       route: () => String(location.href).slice(0, 300),
       sky: { choices: ["auto", "day", "dawn", "night"], fallback: "auto", apply: applySky },
       point: pointOnPage,
+      // The picture of what was pointed at shows where things are; every word on this page is its maker's, so all of them are dots.
+      hide: "body",
       context: { label: "Send what is open on the page with it: which point, day or night, screen size.", read: context },
       privacyLine: "What is written on this compass is never sent, only your note and what you point at.",
     });

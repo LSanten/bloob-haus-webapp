@@ -1098,6 +1098,8 @@ guiToggle.addEventListener('click', () => setGui(!document.body.classList.contai
       route: () => String(location.href).slice(0, 300),
       sky: false,
       point: pointOnPage,
+      // The picture of what was pointed at shows where things are; every word on this page is its maker's, so all of them are dots.
+      hide: "body",
       context: {label: 'Send how the page is set up with it (tools, style, screen size).', read: context},
       privacyLine: 'What is written in the cells is never sent, only your note and what you point at.',
       tools: [

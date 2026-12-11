@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "fs";
-import { initialsOf, skyChoice, shownSky, sidesOf, describeSpot, noteBody, sendNote, TOOLS, SKIES, placeFor, layoutOf, toolsFor, CORNER_WIDTH } from "../../lib/visualizers/_engine/belt.js";
+import { initialsOf, skyChoice, shownSky, sidesOf, describeSpot, noteBody, sendNote, TOOLS, SKIES, placeFor, layoutOf, toolsFor, CORNER_WIDTH, dotted, xmlSafe, PICTURES_MAX } from "../../lib/visualizers/_engine/belt.js";
 
 // The one tool belt (D5; Leon's 9b3b9224, 2026-12-02 evening). Pure parts here; the browser part is
 // measured in the post office's local e2e, which mounts this same file.
@@ -89,7 +89,7 @@ describe("the belt's own rules", () => {
   });
   it("never sets a style attribute (sealed pages forbid inline styles); only CSS variables by script", () => {
     expect(src).not.toMatch(/setAttribute\(\s*["']style/);
-    expect([...src.matchAll(/\.style\.(\w+)/g)].map((m) => m[1])).toEqual(["setProperty"]);
+    expect(new Set([...src.matchAll(/\.style\.(\w+)/g)].map((m) => m[1]))).toEqual(new Set(["setProperty"]));
   });
   it("keeps the names the post office's tests and doors use", () => {
     for (const s of ['"Settings and feedback"', '"Day or night"', '"Feedback or a wish?"', '"Point at something on the page"', '"Thanks, it\'s in the post."', '"Send another"'])
@@ -155,5 +155,38 @@ describe("a note says how the page is set up (2026-12-03, compass and cells on t
   });
   it("a page without day and night can leave the sky tool out", () => {
     expect(src).toContain('!(t.id === "sky" && opts.sky === false)');
+  });
+});
+
+// Leon, 6216fcde and 77f1d27a (2026-12-10): pictures with a note, an answer when it is done, and a form
+// that behaves on a phone.
+describe("a note can carry pictures and ask for an answer", () => {
+  const png = "data:image/png;base64,AAAA";
+  it("takes drawn pictures only, at most four; an answer is asked for only when ticked", () => {
+    const b = noteBody({ kind: "bug", text: "x", pictures: [png, "https://example.org/a.png", "data:image/svg+xml,<svg/>", png, png, png, png], reply: true });
+    expect(b.pictures).toEqual([png, png, png, png]);
+    expect(PICTURES_MAX).toBe(4);
+    expect(b.reply).toBe(true);
+    const plain = noteBody({ kind: "bug", text: "x", pictures: [] });
+    expect(plain).not.toHaveProperty("pictures");
+    expect(plain).not.toHaveProperty("reply");
+  });
+  it("what someone wrote is dots in the picture: the length stays, the words don't", () => {
+    expect(dotted("Dear Ada,\nI miss you")).toBe("\u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022\n\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022");
+  });
+  it("words can't end the picture's own markup, and letters XML refuses are left out", () => {
+    expect(xmlSafe('</foreignObject><script>"&')).toBe("&lt;/foreignObject&gt;&lt;script&gt;&quot;&amp;");
+    expect(xmlSafe("a\u0000b\u0008c\ud83c\udf19")).toBe("abc\ud83c\udf19");
+  });
+  it("fields are always dotted, and a page can name more", () => {
+    expect(src).toContain("opts.hide ? `${PRIVATE}, ${opts.hide}` : PRIVATE");
+  });
+  it("on a touch screen the fields are 16px, so the phone doesn't zoom in; Send stays in sight", () => {
+    expect(css).toMatch(/@media \(pointer: coarse\), \(max-width: 640px\) \{[^}]*font-size: 16px/);
+    expect(css).toMatch(/\.bh-belt__foot \{ position: sticky;/);
+    expect(css).toContain("var(--belt-lift, 0px)");
+  });
+  it("signed out, the account card says what is kept where", () => {
+    expect(src).toContain("remembered by this browser only. If its data is cleared, they are lost.");
   });
 });

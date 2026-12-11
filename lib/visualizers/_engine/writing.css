@@ -18,5 +18,5 @@
 .bh-write button.bh-write__btn:focus-visible { outline: 2px solid var(--write-accent); outline-offset: 1px; }
 .bh-write button.bh-write__more { padding-left: 2px; font-size: 13.5px; color: var(--write-muted); }
 .bh-write button.bh-write__more u { text-decoration-color: var(--write-accent); text-underline-offset: 2px; }
-.bh-write__own { margin-left: auto !important; }
+.bh-write button.bh-write__own { margin-left: auto; gap: 6px; font-size: 13.5px; color: var(--write-muted); }
 @media (pointer: coarse) { .bh-write button.bh-write__btn { min-width: 40px; height: 40px; } }

@@ -70,6 +70,10 @@ describe("sending a note", () => {
     expect(await sendNote("/api/feedback", { kind: "bug", text: "x" }, f)).toEqual({ signed: true });
     expect(f.mock.calls[0][1]).toMatchObject({ method: "POST", credentials: "include" });
   });
+  it("says how many pictures were kept, so a lost one is never called sent", async () => {
+    expect(await sendNote("/u", {}, async () => answer(201, { ok: true, signed: false, pictures: 1 }))).toEqual({ signed: false, pictures: 1 });
+    expect(src).toContain("A picture didn't make it, the words did.");
+  });
   it("shows the server's own words, or a plain line", async () => {
     await expect(sendNote("/u", {}, async () => answer(400, { error: "Too long." }))).rejects.toThrow("Too long.");
     await expect(sendNote("/u", {}, async () => answer(429, {}))).rejects.toThrow("Too many notes for now");

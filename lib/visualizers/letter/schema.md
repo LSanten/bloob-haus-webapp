@@ -80,7 +80,32 @@ from the envelope.
 - A line ends where you press Enter.
 - A pasted web address becomes a link.
 - Raw HTML is shown as text.
-- An image is shown as its description only, so opening a letter never tells another site.
+- `<u>words</u>` underlines, the way Obsidian writes it.
+- An image among the words is shown as its description only, so opening a letter never tells another
+  site.
+
+### Pictures
+
+Pictures a letter **ends with** lie under the paper as polaroids. One line each, and short facts as
+`key: value` lines right under it:
+
+```markdown
+![the lamp at night](media/lamp-1080x720.jpg)
+date: 2026-12-10
+place: the barn (52.51630, 13.37770)
+```
+
+| fact | what it does |
+|---|---|
+| `date` | the day, stamped on the photo |
+| `place` | a name, a spot `(latitude, longitude)`, or both. With a spot, it links to OpenStreetMap |
+| `look` | how the picture is shown. Left out: a polaroid, the only one drawn today |
+
+Only what differs from the default is written. A fact the reader doesn't know is passed over, so new
+ones can be added without changing old letters. A heading "Attachments" above the pictures is only a
+label. `-1080x720` at the end of a name keeps the picture's place before it is there, and can be left
+out. The paper never fetches a picture: the host hands it over. The post office does; a haus doesn't
+yet, so there a polaroid shows its words only.
 
 ## Outside and inside
 

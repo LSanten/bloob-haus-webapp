@@ -1,0 +1,640 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>tender.fleck Frame Editor</title>
+<meta name="claude:search" content="A live editor for Instagram post frames. A photo sits in a see-through, grainy paper border that grows out of its caption card, on a background color you pick. Switch between layouts, drag dials, see the post at phone-grid size, and paste a note with post blocks to fill it in. Also called a post template maker or photo frame designer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Shrikhand&family=Unbounded:wght@800&family=Syne:wght@800&family=Rubik+Puddles&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,700,100,1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Doto:wght@300..900&family=Syncopate:wght@400;700&family=Martian+Mono:wdth,wght@87.5..112.5,100..800&family=Michroma&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@700&family=Gabarito:wght@700&family=Space+Mono:wght@700&family=Instrument+Serif&display=swap">
+<style>
+/* Layout: controls in a left column, the live post (and a strip of the grid) in a sticky right column; one column on phones, preview first. */
+:root {
+  --bg: #f8f7fb; --fg: #17151c; --muted: #67626f; --line: #e2dfe8; --chip: #eeecf3; --field: #ffffff;
+  --accent: #6a3fd6; --gap: #ffffff; --ok: #1f7a4d;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c0b0f; --fg: #f1eff5; --muted: #a39eac; --line: #2a2731; --chip: #1c1a22; --field: #15131a; --accent: #a58bff; --gap: #000000; --ok: #6fd3a0; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0c0b0f; --fg: #f1eff5; --muted: #a39eac; --line: #2a2731; --chip: #1c1a22; --field: #15131a; --accent: #a58bff; --gap: #000000; --ok: #6fd3a0; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.5 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 56px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font: 500 italic clamp(28px, 4.6vw, 40px)/1.05 var(--serif); margin: 0; }
+.intro { color: var(--muted); max-width: 64ch; margin: 6px 0 0; text-wrap: balance; }
+.app { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .app { grid-template-columns: minmax(0, 1fr); } .preview { order: -1; position: static !important; } }
+
+/* controls */
+.controls { display: grid; gap: 12px; min-width: 0; }
+details { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+summary { cursor: pointer; padding: 12px 14px; font: 600 13px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); list-style-position: inside; }
+.group { display: grid; gap: 14px; padding: 2px 14px 16px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+.row > label, .row > .rl { font-size: 14px; }
+.row .val { font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.row .seg, .row input[type=text], .row textarea, .row select, .row .filebox { grid-column: 1 / -1; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: 500 13px/1 var(--sans); color: var(--fg); background: var(--chip); border: 1px solid transparent; border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+input[type=text], textarea, select { font: 400 15px/1.35 var(--sans); color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 84px; resize: vertical; }
+input[type=color] { width: 38px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+.labelrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.labelrow .key { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted); margin-bottom: -4px; }
+.filebox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.filebox .fname { font-size: 13px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.btn { font: 600 14px/1 var(--sans); color: var(--bg); background: var(--fg); border: 0; border-radius: 8px; padding: 11px 14px; cursor: pointer; }
+.btn.quiet { color: var(--fg); background: var(--chip); }
+.btn:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.savebar { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.savebar .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.status { font-size: 13px; color: var(--muted); margin: 0; min-height: 1.3em; }
+.status.ok { color: var(--ok); }
+.hint2 { font-size: 13px; color: var(--muted); margin: 0; }
+.group .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+#yaml { font: 12.5px/1.55 var(--mono); min-height: 280px; }
+
+/* layouts strip + background swatches */
+.looks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr); gap: 14px; overflow-x: auto; padding: 3px 3px 8px; }
+.look { font: 500 14px/1.3 var(--sans); color: var(--fg); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: grid; gap: 8px; min-width: 0; align-content: start; }
+.look .thumb { position: relative; aspect-ratio: 4 / 5; overflow: hidden; width: 100%; box-shadow: 0 0 0 1px var(--line); }
+.look[aria-pressed="true"] .thumb { box-shadow: 0 0 0 3px var(--accent); }
+.looks-h { font: 600 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 -8px; }
+/* each font, written in itself */
+.fonts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fonts button { border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--fg); padding: 9px 10px 7px; cursor: pointer; text-align: left; display: grid; gap: 5px; min-width: 0; }
+.fonts button b { font-size: 17px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fonts button small { font: 400 11.5px/1.2 var(--sans); color: var(--muted); }
+.fonts button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fonts .sub { grid-column: 1 / -1; font: 400 13px/1.2 var(--sans); color: var(--muted); margin-top: 4px; }
+/* only the big picture moves */
+.thumb .post.fades .away, .thumb .post.fades .words, .tile .post.fades .away, .tile .post.fades .words, .thumb .post .zoom, .tile .post .zoom { animation: none; }
+/* the carousel, page by page */
+.film { display: flex; gap: 10px; overflow-x: auto; width: min(100%, 520px); padding: 3px 3px 6px; box-sizing: border-box; }
+.film button { flex: 0 0 74px; width: 74px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 12px/1.3 var(--sans); cursor: pointer; display: grid; gap: 5px; justify-items: start; align-content: start; text-align: left; }
+.film .thumb { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.film button[aria-pressed="true"] { color: var(--fg); }
+.film button[aria-pressed="true"] .thumb { box-shadow: 0 0 0 3px var(--accent); }
+.film .add .thumb { display: grid; place-items: center; background: var(--chip); font: 400 26px/1 var(--sans); color: var(--fg); }
+[hidden] { display: none !important; }
+.swatches { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.swatches button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); padding: 0; cursor: pointer; }
+.swatches button.wide { width: auto; border-radius: 999px; padding: 0 12px 0 8px; display: inline-flex; gap: 7px; align-items: center; background: var(--chip); color: var(--fg); font: 500 13px/1 var(--sans); }
+.swatches button.wide i { width: 18px; height: 18px; border-radius: 50%; }
+.swatches button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swatches input[type=color] { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; }
+
+/* preview */
+.preview { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 12px; justify-items: start; min-width: 0; }
+.ptools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.check { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; cursor: pointer; }
+.stage { position: relative; width: min(100%, 520px); aspect-ratio: 4 / 5; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.stage.drag { box-shadow: 0 0 0 3px var(--accent); }
+.cropmarks { position: absolute; inset: 0; pointer-events: none; }
+.cropmarks::before, .cropmarks::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3.125%; background: rgba(255, 0, 90, .22); }
+.cropmarks::before { left: 0; border-right: 1px dashed rgba(255,0,90,.8); }
+.cropmarks::after { right: 0; border-left: 1px dashed rgba(255,0,90,.8); }
+.gridwrap { width: min(100%, 390px); }
+.gridwrap h2 { font: 600 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 6px 0 8px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: var(--gap); }
+.tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--gap); }
+.tile img.old { width: 100%; height: 100%; object-fit: cover; display: block; }
+.note { width: min(100%, 520px); display: grid; gap: 8px; }
+.note h2 { font: 600 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+#notetpl { font: 12.5px/1.6 var(--mono); min-height: 230px; }
+.note code { font: 12px var(--mono); }
+.btns2 { display: flex; flex-wrap: wrap; gap: 8px; }
+.note pre { margin: 0; background: var(--chip); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.fit { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.saveas { grid-column: 1 / -1; display: flex; gap: 8px; }
+.saveas input { flex: 1; min-width: 0; }
+textarea.blocksrc { min-height: 250px; font: 12.5px/1.5 var(--mono); }
+.pagehint { font: 13px/1.4 var(--sans); color: var(--muted); margin: 0; min-height: 1.4em; }
+/*@postcss*/
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>tender.fleck frame editor</h1>
+    <p class="intro">A post is a few pages. Pick what each page is, then a background. Everything updates as you go.</p>
+  </header>
+  <h2 class="looks-h" id="looks-h">This page is</h2>
+  <section class="looks" id="looks" aria-labelledby="looks-h"></section>
+
+  <div class="app">
+    <div class="controls" id="controls">
+      <details open>
+        <summary>Your note</summary>
+        <div class="group">
+          <div class="row"><label for="blocksrc">Write here, or paste a note. The buttons write in it too.</label>
+            <textarea id="blocksrc" class="blocksrc" spellcheck="false"></textarea>
+            <div class="seg" id="blockpick" role="group" aria-label="Which post in the note"></div>
+            <p class="hint2" id="blockinfo"></p>
+          </div>
+          <div class="btns"><button type="button" class="btn quiet" id="copynote">Copy note</button><button type="button" class="btn quiet" id="newpost">Start over</button></div>
+        </div>
+      </details>
+      <details open>
+        <summary id="pagesum">This page</summary>
+        <div class="group">
+          <div class="row" id="row-photo">
+            <span class="rl">Photos</span>
+            <div class="filebox">
+              <label class="btn quiet" for="photo">Choose photos</label>
+              <input type="file" id="photo" accept="image/*" multiple hidden>
+              <span class="fname" id="fname"></span>
+            </div>
+          </div>
+          <div class="row" id="row-cat"><label for="cat">Label</label>
+            <select id="cat">
+              <option value="">Choose a label</option>
+              <option value="friends">Art from my friends</option>
+              <option value="photo">My photography</option>
+              <option value="myself">About myself</option>
+              <option value="thoughts">My thoughts</option>
+              <option value="made">My recent creations</option>
+            </select>
+          </div>
+          <div class="row" id="row-credit"><label for="credit">Credit or handle</label><input type="text" id="credit" placeholder="@friend.handle"></div>
+          <div class="row" id="row-caption"><label for="caption">Small caption</label><input type="text" id="caption" placeholder="a few words for people who tap"></div>
+          <p class="hint2" id="row-more">Anything you write under these lines in the note shows here too.</p>
+          <label class="check" id="row-fade"><input type="checkbox" id="fade"> Fade the label away and back, as a looping film</label>
+          <p class="hint2" id="row-words">Its words live in the note above, after its <code>type: note</code> line.</p>
+          <div class="btns"><button type="button" class="btn quiet" id="droppage">Take this page away</button></div>
+        </div>
+      </details>
+      <div id="schema"></div>
+      <details>
+        <summary>Labels and their colors</summary>
+        <div class="group" id="labels"></div>
+      </details>
+      <div class="savebar">
+        <div class="btns">
+          <button type="button" class="btn" id="save" disabled>Save this look</button>
+          <button type="button" class="btn quiet" id="copyjson">Copy settings</button>
+        </div>
+        <p class="status" id="status">Connecting to saved settings…</p>
+      </div>
+      <details>
+        <summary>Frame as plain text (frame.md)</summary>
+        <div class="group">
+          <p class="hint2">The same settings as plain text, ready to sit in a frame.md note in Obsidian. Each line is one setting you can change by hand. Paste a changed version back here and apply it to see it.</p>
+          <textarea id="yaml" spellcheck="false" aria-label="Frame settings as plain text"></textarea>
+          <div class="btns">
+            <button type="button" class="btn quiet" id="copyyaml">Copy text</button>
+            <button type="button" class="btn quiet" id="applyyaml">Apply text</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="preview">
+      <div class="ptools">
+        <label class="check"><input type="checkbox" id="crop"> Show what the grid cuts off</label>
+      </div>
+      <div class="film" role="group" aria-label="Pages of this post" id="pages"></div>
+      <div class="stage" id="stage"><div class="cropmarks" id="cropmarks" hidden></div></div>
+      <p class="pagehint" id="pagehint"></p>
+      <div class="gridwrap">
+        <h2>In the grid, at phone size</h2>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*@core*/
+/* ---------- state ---------- */
+let S = clone(PRESETS.h.s), preset = "h", CATS = clone(CATS0);
+let activeCustom = null, stash = null, customs = [], workTimer = 0;
+/* the note is the post: every button and field writes a line in it, and the preview is drawn from it */
+const N = { src: "", post: 0, page: 0 };
+let posts = [], P = {}, T = {}; /* P: the photos in this browser by file name; T: the same, light, for the small pictures */
+const START = `::: ig-post
+type: main
+## Art from my friends
+
+credit: @friend
+caption: a few words
+
+---
+type: note
+
+## A title (optional)
+Write here, in **Markdown**.
+
+---
+type: photos
+:::
+`;
+const view = { crop: false };
+const curPost = () => posts[N.post] || null, curPage = () => curPost()?.pages[N.page] || null, curType = () => curPage()?.type || "main";
+const leadPhoto = () => { const p = curPost(); return (p && p.pages.flatMap((q) => q.images).map((n) => P[n]).find(Boolean)) || { w: 4, h: 5 }; };
+const dial = (path) => dialPath(path, curType());
+/* ---------- scaling boxes ---------- */
+const ro = new ResizeObserver((es) => { for (const e of es) scaleBox(e.target); });
+function scaleBox(box) {
+  const inner = box.querySelector(":scope > .fit"); if (!inner) return;
+  const crop = box.dataset.crop === "1", bw = box.clientWidth, s = crop ? bw / (W - 2 * SAFE) : bw / W;
+  inner.style.transform = `translateX(${crop ? -SAFE * s : 0}px) scale(${s})`;
+}
+function mount(box, html, crop) {
+  box.dataset.crop = crop ? "1" : "0";
+  let inner = box.querySelector(":scope > .fit");
+  if (!inner) { inner = document.createElement("div"); inner.className = "fit"; box.prepend(inner); ro.observe(box); }
+  inner.innerHTML = html; scaleBox(box);
+}
+
+/* ---------- build controls ---------- */
+const schemaEl = document.getElementById("schema");
+const controls = []; /* {path, type, el, valEl} */
+for (const grp of SCHEMA) {
+  const det = document.createElement("details"); det.open = grp.open; if (grp.only) det.dataset.only = grp.only; if (grp.start) det.dataset.start = "1";
+  det.innerHTML = `<summary>${esc(grp.title)}</summary><div class="group"></div>`;
+  const body = det.querySelector(".group");
+  for (const [path, type, label, opt] of grp.items) {
+    const row = document.createElement("div"); row.className = "row";
+    const id = (grp.only === "float" ? "old-" : "c-") + path.replace(/\./g, "-");
+    if (type === "range") {
+      const [min, max, step, unit] = opt;
+      row.innerHTML = `<label for="${id}">${esc(label)}</label><span class="val" id="${id}-v"></span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}">`;
+      const el = row.querySelector("input");
+      el.addEventListener("input", () => { setP(S, dial(path), Number(el.value)); changed(); });
+      controls.push({ path, type, el, valEl: row.querySelector(".val"), unit: unit || "" });
+    } else if (type === "color") {
+      row.innerHTML = `<label for="${id}">${esc(label)}</label><input type="color" id="${id}">`;
+      const el = row.querySelector("input");
+      el.addEventListener("input", () => { setP(S, path, el.value); changed(); });
+      controls.push({ path, type, el });
+    } else if (type === "swatch") {
+      row.innerHTML = `<span class="rl">${esc(label)}</span><div class="swatches" role="group" aria-label="${esc(label)}"><button type="button" class="wide" id="bg-photo"><i></i>From the photo</button>${BACKS.map(([h, n]) => `<button type="button" data-h="${h}" title="${n}" aria-label="${n}" style="background:${h}"></button>`).join("")}<input type="color" id="bg-any" aria-label="Any other color" title="Any other color"></div>`;
+      /* a post with its own background: line keeps it there, so the swatch changes that line instead of the usual look */
+      const set = (kind, hex) => {
+        const at = curPage()?.background ? N.page : curPost()?.background ? 0 : -1;
+        if (at >= 0) return write((l, p) => editBlock(l, p, { key: "background", value: kind === "category" ? "photo" : (BACKS.find(([h]) => h === hex) || [])[1]?.toLowerCase() || hex }, at));
+        S.mat.color = kind; if (hex) S.mat.custom = hex; changed();
+      };
+      row.querySelector("#bg-photo").addEventListener("click", () => set("category"));
+      for (const b of row.querySelectorAll("[data-h]")) b.addEventListener("click", () => set("custom", b.dataset.h));
+      row.querySelector("#bg-any").addEventListener("input", (e) => set("custom", e.target.value));
+      controls.push({ path, type, el: row });
+    } else if (type === "fonts") {
+      row.innerHTML = `<span class="rl">${esc(label)}</span><div class="fonts" role="group" aria-label="${esc(label)}"></div>`;
+      const box = row.querySelector(".fonts");
+      for (const play of [false, true]) {
+        box.insertAdjacentHTML("beforeend", `<span class="sub">${play ? "More playful" : "Easy to read"}</span>`);
+        for (const [k, f] of Object.entries(FONTS)) if (!!f.play === play) {
+          const b = document.createElement("button"); b.type = "button"; b.id = `${id}-${k}`; b.dataset.v = JSON.stringify(k);
+          b.innerHTML = `<b style="font-family:${f.fam};font-weight:${f.w};${f.it ? "font-style:italic;" : ""}${f.fv ? `font-variation-settings:${f.fv};` : ""}"></b><small>${esc(f.name)}</small>`;
+          b.addEventListener("click", () => { setP(S, path, k); changed(); }); box.appendChild(b);
+        }
+      }
+      controls.push({ path, type, el: box });
+    } else {
+      const opts = type === "preset" ? Object.entries(PRESETS).map(([k, p]) => [k, `${k.toUpperCase()} · ${p.name}`]) : opt;
+      row.innerHTML = `<span class="rl">${esc(label)}</span><div class="seg" role="group" aria-label="${esc(label)}"></div>`;
+      const seg = row.querySelector(".seg");
+      for (const [v, t] of opts) {
+        const b = document.createElement("button"); b.type = "button"; b.id = `${id}-${String(v)}`; b.textContent = t; b.dataset.v = JSON.stringify(v);
+        b.addEventListener("click", () => {
+          if (type === "preset") { stashTweaks(); preset = v; activeCustom = null; S = clone(PRESETS[v].s); renderCustoms(); syncControls(); changed(); return; }
+          setP(S, path, JSON.parse(b.dataset.v)); changed();
+        });
+        seg.appendChild(b);
+      }
+      controls.push({ path, type, el: seg });
+    }
+    body.appendChild(row);
+  }
+  schemaEl.appendChild(det);
+}
+
+/* ---------- your presets: saved looks, plus a way back to unsaved tweaks ---------- */
+const startGroup = schemaEl.querySelector("details[data-start] .group");
+const myRow = document.createElement("div"); myRow.className = "row";
+myRow.innerHTML = `<span class="rl">Your presets</span><div class="seg" id="custom-list"></div>
+  <div class="saveas"><input type="text" id="preset-name" placeholder="Name this look, for example soft glassine" aria-label="Preset name"><button type="button" class="btn quiet" id="preset-save" disabled>Save as preset</button></div>`;
+startGroup.appendChild(myRow);
+function stashTweaks() {
+  const base = activeCustom ? (customs.find((p) => p.id === activeCustom) || {}).settings : PRESETS[preset].s;
+  if (JSON.stringify(S) !== JSON.stringify(base)) stash = { S: clone(S), CATS: clone(CATS), preset, activeCustom };
+}
+function renderCustoms() {
+  const el = document.getElementById("custom-list"); el.innerHTML = "";
+  if (stash) {
+    const b = document.createElement("button"); b.type = "button"; b.id = "custom-back"; b.textContent = "Back to my tweaks";
+    b.addEventListener("click", () => { const s = stash; stash = null; S = s.S; CATS = s.CATS; preset = s.preset; activeCustom = s.activeCustom; buildLabels(); syncCatSelect(); renderCustoms(); changed(); });
+    el.appendChild(b);
+  }
+  for (const p of customs) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = p.name || p.id; b.setAttribute("aria-pressed", String(activeCustom === p.id));
+    b.addEventListener("click", () => { stashTweaks(); applySaved(p); activeCustom = p.id; renderCustoms(); changed(); });
+    el.appendChild(b);
+  }
+  if (!el.children.length) el.innerHTML = `<span class="hint2">None yet. Name the current look below and save it.</span>`;
+}
+function saveWorkingSoon() {
+  clearTimeout(workTimer);
+  workTimer = setTimeout(() => { try { localStorage.setItem("fe-working", JSON.stringify({ v: 12, S, CATS, preset, activeCustom, note: N })); } catch (e) {} }, 400);
+}
+/* before page types, a layout was part of the look: take it out again, and say which type of page it was */
+function typeOutOfLook(s) {
+  if (!s.sheet.on) return "main";
+  const t = s.space === "bleed" ? "full" : s.sheet.words === "side" ? "side" : s.sheet.overlap <= s.sheet.bar ? "below" : "main";
+  if (t !== "main") { for (const k of ["width", "bar", "overlap", "span"]) s[t][k] = s.sheet[k]; s.sheet = { ...clone(PRESETS.h.s.sheet), radius: s.sheet.radius }; s.space = "white"; }
+  if (s.card.opacity === 66 && s.card.blur === 20) { s.card.opacity = PRESETS.h.s.card.opacity; s.card.blur = PRESETS.h.s.card.blur; } /* the old defaults, never touched */
+  return t;
+}
+/* what this browser kept from last time. Returns the post from before the note was the source, if there is one to move over. */
+function loadWorking() {
+  try {
+    const raw = localStorage.getItem("fe-working"), w = JSON.parse(raw || "null");
+    const kept = JSON.parse(localStorage.getItem("fe-working-v10") || "null");
+    if (!w || !w.S) return null;
+    /* tweaks from before the one-sheet look: keep them one tap away and open on the new look */
+    const before = !w.S.sheet, old = before ? w : kept; if (before) localStorage.setItem("fe-working-v10", raw);
+    if (old && old.S) stash = { S: merge(clone(BASE), old.S), CATS: { ...clone(CATS0), ...(old.CATS || {}) }, preset: PRESETS[old.preset] ? old.preset : "d", activeCustom: old.activeCustom || null };
+    if (before) { w.S = clone(PRESETS.h.s); w.preset = "h"; w.activeCustom = null; }
+    S = merge(clone(BASE), w.S);
+    if (w.CATS) for (const k of Object.keys(CATS)) if (w.CATS[k]) CATS[k] = { ...CATS[k], ...w.CATS[k] };
+    if (PRESETS[w.preset]) preset = w.preset;
+    activeCustom = w.activeCustom || null;
+    if (w.v >= 12) { Object.assign(N, w.note); return { done: true }; }
+    if (!before) localStorage.setItem("fe-working-v11", raw);
+    return { post: w.post || {}, type: typeOutOfLook(S) };
+  } catch (e) { return null; }
+}
+const working = loadWorking(), hadWorking = !!working;
+/* the fields of the version before, written as a note */
+function noteFromFields(o, type, photo) {
+  if (typeof o.noteSrc === "string" && parsePostBlocks(o.noteSrc).length) {
+    const all = parsePostBlocks(o.noteSrc), at = Math.min(o.blockIdx || 0, all.length - 1), post = all[at], lines = o.noteSrc.split(/\r?\n/); N.post = at;
+    /* the photo on screen was whichever one had been chosen, so the note now names that one */
+    let out = photo && post.pages[0].images[0] !== photo ? editBlock(lines, post, { image: photo }) : lines;
+    if (type !== "main" && !post.pages[0].typed) out = editBlock(out, parsePostBlocks(out.join("\n"))[at], { key: "type", value: type });
+    return out.join("\n");
+  }
+  if (!photo && !o.cat && !o.credit && !o.caption && !o.p2) return START;
+  const words = String(o.p2 || "").split(/^\s*-{3,}\s*$/m).map((t) => t.trim()).filter(Boolean);
+  return `::: ig-post\ntype: ${type}\n## ${CATS[o.cat]?.label || ""}\n${photo ? `[[${photo}]]` : ""}\ncredit: ${o.credit || ""}\ncaption: ${o.caption || ""}\n${words.map((t) => `\n---\ntype: note\n\n${t}\n`).join("")}\n---\ntype: photos\n:::\n`;
+}
+const labelsEl = document.getElementById("labels");
+function buildLabels() {
+  labelsEl.innerHTML = "";
+  for (const [key, cat] of Object.entries(CATS)) {
+    const row = document.createElement("div"); row.className = "labelrow";
+    row.innerHTML = `<span class="key">share: ${esc(key)}</span><input type="text" id="lab-${key}" aria-label="Label text for ${esc(key)}"><input type="color" id="col-${key}" aria-label="Color for ${esc(key)}">`;
+    const t = row.querySelector('input[type=text]'), c = row.querySelector('input[type=color]');
+    t.value = cat.label; c.value = cat.color;
+    t.addEventListener("input", () => { CATS[key].label = t.value; syncCatSelect(); changed(); });
+    c.addEventListener("input", () => { CATS[key].color = c.value; changed(); });
+    labelsEl.appendChild(row);
+  }
+}
+function syncCatSelect() { for (const o of document.querySelectorAll("#cat option")) if (o.value && CATS[o.value]) o.textContent = CATS[o.value].label; }
+function syncControls() {
+  for (const d of schemaEl.querySelectorAll("[data-only]")) d.hidden = (d.dataset.only === "sheet") !== S.sheet.on;
+  for (const c of controls) {
+    if (c.type === "range") { const v = getP(S, dial(c.path)); c.el.value = v; c.valEl.textContent = `${v}${c.unit}`; }
+    else if (c.type === "color") { c.el.value = getP(S, c.path); }
+    else if (c.type === "fonts") {
+      const said = CATS[matchKind(curPost()?.kind || "", CATS)]?.label || curPost()?.kind || "Your label";
+      for (const b of c.el.querySelectorAll("button")) { b.setAttribute("aria-pressed", String(b.dataset.v === JSON.stringify(getP(S, c.path)))); b.firstElementChild.textContent = said; b.firstElementChild.style.textTransform = S.label.caps ? "uppercase" : "none"; }
+    }
+    else if (c.type === "swatch") {
+      const s = curPost() ? lookForPost(S, { type: curType(), background: curPage().background || curPost().background }) : S, acc = accentFor(leadPhoto(), s, CATS[matchKind(curPost()?.kind || "", CATS)]), hex = matHex(s, acc);
+      const ph = c.el.querySelector("#bg-photo"); ph.setAttribute("aria-pressed", String(s.mat.color === "category")); ph.querySelector("i").style.background = acc;
+      for (const b of c.el.querySelectorAll("[data-h]")) b.setAttribute("aria-pressed", String(s.mat.color !== "category" && b.dataset.h === hex));
+      c.el.querySelector("#bg-any").value = hex;
+    }
+    else { const cur = c.type === "preset" ? (activeCustom ? null : preset) : getP(S, c.path); for (const b of c.el.children) b.setAttribute("aria-pressed", String(JSON.stringify(cur) === b.dataset.v)); }
+  }
+}
+
+/* ---------- the note and the fields ---------- */
+const $ = (id) => document.getElementById(id), noteEl = $("blocksrc"), blockPickEl = $("blockpick"), blockInfoEl = $("blockinfo");
+function readNote() {
+  posts = parsePostBlocks(N.src);
+  N.post = Math.max(0, Math.min(N.post, posts.length - 1)); N.page = Math.max(0, Math.min(N.page, (curPost()?.pages.length || 1) - 1));
+}
+/* every button and field: one change to the note's lines */
+function write(change) {
+  if (!curPost()) { N.src = (N.src.trim() ? N.src.trimEnd() + "\n\n" : "") + START; readNote(); N.post = posts.length - 1; }
+  N.src = change(N.src.split(/\r?\n/), curPost()).join("\n"); readNote(); noteEl.value = N.src; changed();
+}
+const put = (change) => write((l, p) => editBlock(l, p, change, N.page));
+for (const id of ["credit", "caption"]) $(id).addEventListener("input", (e) => put({ key: id, value: e.target.value.replace(/\s+$/, "") }));
+$("cat").addEventListener("change", (e) => put({ label: CATS[e.target.value]?.label || "" }));
+$("fade").addEventListener("change", (e) => put({ key: "fade", value: e.target.checked ? "label" : "" }));
+/* the preview follows the cursor: the page you write is the page you see */
+function followCursor() {
+  const line = N.src.slice(0, noteEl.selectionStart).split("\n").length - 1, i = posts.findIndex((p) => line >= p.start && line <= p.end); if (i < 0) return;
+  let j = 0; posts[i].pages.forEach((q, k) => { if (line >= q.from - 1) j = k; });
+  if (i !== N.post || j !== N.page) { N.post = i; N.page = j; changed(); }
+}
+noteEl.addEventListener("input", () => { N.src = noteEl.value; readNote(); followCursor(); changed(); });
+for (const ev of ["click", "keyup"]) noteEl.addEventListener(ev, followCursor);
+$("newpost").addEventListener("click", () => {
+  for (const p of Object.values(P)) URL.revokeObjectURL(p.img);
+  for (const n of Object.keys(P)) IDB.put("photo:" + n, null); IDB.put("photo", null);
+  P = {}; T = {}; N.src = START; N.post = N.page = 0; readNote(); noteEl.value = N.src; $("photo").value = ""; changed(); say("Started over. The look stays as it is.");
+});
+$("droppage").addEventListener("click", () => { const at = N.page; write((l, p) => removePage(l, p, at)); });
+function syncFields() {
+  const post = curPost(), page = curPage(), type = curType(), framed = TYPES[type].framed;
+  if (document.activeElement !== noteEl && noteEl.value !== N.src) noteEl.value = N.src;
+  for (const id of ["credit", "caption"]) if (document.activeElement !== $(id)) $(id).value = page?.[id] || "";
+  $("cat").value = matchKind(page?.kind && framed ? page.kind : post?.kind || "", CATS);
+  $("row-cat").hidden = !framed && N.page > 0; $("row-credit").hidden = $("row-caption").hidden = type === "note"; $("row-words").hidden = type !== "note"; $("row-more").hidden = type === "note"; $("row-fade").hidden = !framed || !S.sheet.on; $("fade").checked = page?.fade === "label";
+  $("pagesum").textContent = post && post.pages.length > 1 ? `Page ${N.page + 1}` : "This page"; $("droppage").hidden = !post || post.pages.length < 2;
+  const want = page?.images || [], missing = want.filter((n) => !P[n]);
+  $("fname").textContent = missing.length ? `Still needed here: ${missing.join(", ")}` : want.length ? want.join(", ") : "or drop them on the preview";
+  blockPickEl.innerHTML = "";
+  if (posts.length > 1) posts.forEach((p, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.id = `post-${i + 1}`; b.textContent = `${i + 1} · ${p.kind || "no label"}${p.pages[0].credit ? " · " + p.pages[0].credit : ""}`;
+    b.setAttribute("aria-pressed", String(N.post === i)); b.addEventListener("click", () => { N.post = i; N.page = 0; changed(); }); blockPickEl.appendChild(b);
+  });
+  const odd = post?.pages.find((p) => p.typed && !typeWord(p.typed)), all = post ? post.pages.flatMap((p) => p.images).filter((n) => !P[n]) : [];
+  blockInfoEl.textContent = !post ? "No post yet. One opens with ::: ig-post and closes with :::." : odd ? `“type: ${odd.typed}” isn’t a kind of page yet. There is ${Object.keys(TYPES).join(", ")}.`
+    : !post.closed ? "Close the post with a line that says only :::." : all.length ? `Choose these photos here to see them: ${[...new Set(all)].join(", ")}` : "A line with only --- starts another page.";
+}
+/* ---------- photos: kept in this browser by file name, so they survive a reload ---------- */
+const IDB = {
+  open() { return new Promise((res, rej) => { try { const r = indexedDB.open("frame-editor", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); },
+  async put(key, val) { try { const d = await IDB.open(); await new Promise((res, rej) => { const tx = d.transaction("files", "readwrite"), st = tx.objectStore("files"); if (val === null) st.delete(key); else st.put(val, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) {} },
+  async all() { try { const d = await IDB.open(); return await new Promise((res, rej) => { const st = d.transaction("files").objectStore("files"), k = st.getAllKeys(), v = st.getAll(); v.onsuccess = () => res(k.result.map((key, i) => [key, v.result[i]])); v.onerror = () => rej(v.error); }); } catch (e) { return []; } },
+};
+function lighter(img, type) { const f = Math.min(1, 560 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * f); cv.height = Math.round(img.naturalHeight * f); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); return cv.toDataURL(type, .86); }
+async function loadPhoto(blob, name) {
+  const url = URL.createObjectURL(blob), img = new Image(); img.src = url;
+  try { await img.decode(); } catch (e) { URL.revokeObjectURL(url); return false; }
+  const p = readPhoto(img, url, !/jpe?g$/.test(blob.type)); P[name] = { ...p, bytes: blob.size }; T[name] = { ...p, img: lighter(img, p.alpha ? "image/png" : "image/jpeg") };
+  return true;
+}
+async function addPhotos(files) {
+  const names = [], bad = [];
+  for (const f of files) {
+    let name = f.name.replace(/[[\]|#^]/g, "-"), n = 2; const dot = name.lastIndexOf(".");
+    while (P[name] && P[name].bytes !== f.size) name = f.name.slice(0, dot).replace(/[[\]|#^]/g, "-") + `-${n++}` + f.name.slice(dot); /* phones call every photo image.jpg */
+    if (await loadPhoto(f, name)) { IDB.put("photo:" + name, { blob: f, name, type: f.type }); names.push(name); } else bad.push(f.name);
+  }
+  if (bad.length) say(`This browser can’t open ${bad.join(", ")}. Save it as JPG first.`);
+  /* a photo the note already names only had to be loaded */
+  const named = new Set((curPost()?.pages || []).flatMap((p) => p.images)), fresh = names.filter((n) => !named.has(n) || curPage()?.images[0] !== n && names.length === 1);
+  if (!fresh.length) return changed();
+  if (TYPES[curType()].framed) {
+    put({ image: fresh[0] }); const rest = fresh.slice(1); if (!rest.length) return;
+    const free = curPost().pages.findIndex((p) => p.type === "photos" && !p.images.length);
+    if (free >= 0) write((l, p) => rest.reduce((a, n) => editBlock(a, parsePostBlocks(a.join("\n"))[N.post], { addImage: n }, free), l)); else write((l, p) => addPage(l, p, photosPage(rest)));
+  } else for (const n of fresh) put({ addImage: n });
+}
+$("photo").addEventListener("change", async (e) => { await addPhotos([...e.target.files]); e.target.value = ""; });
+const stage = document.getElementById("stage");
+stage.addEventListener("dragover", (e) => { e.preventDefault(); stage.classList.add("drag"); });
+stage.addEventListener("dragleave", () => stage.classList.remove("drag"));
+stage.addEventListener("drop", (e) => { e.preventDefault(); stage.classList.remove("drag"); addPhotos([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"))); });
+/* the carousel as small pictures, plus a way to add a page */
+const pagesEl = $("pages");
+function drawInto(box, post, i, photos, crop) { const r = drawPage(post, i, S, CATS, photos, true); mount(box, r.html, crop); return { ...r, size: r.fit ? fitText(box) : null }; }
+const filmButton = (id, cls, inside, label, click) => { const b = document.createElement("button"); b.type = "button"; b.id = id; b.className = cls; b.innerHTML = `<span class="thumb">${inside}</span><span>${esc(label)}</span>`; b.addEventListener("click", click); pagesEl.appendChild(b); return b; };
+function renderFilm() {
+  const post = curPost(), n = post ? post.pages.length : 0;
+  if (pagesEl.children.length !== n + 2) {
+    pagesEl.innerHTML = "";
+    for (let i = 0; i < n; i++) filmButton(`pg${i + 1}`, "", "", "", () => { N.page = i; changed(); });
+    const add = (text) => () => { write((l, p) => addPage(l, p, text)); N.page = curPost().pages.length - 1; changed(); };
+    filmButton("add-note", "add", "+", "Note", add(notePage)); filmButton("add-photos", "add", "+", "Photos", add("type: photos"));
+  }
+  for (let i = 0; i < n; i++) { const b = pagesEl.children[i]; b.setAttribute("aria-pressed", String(i === N.page)); b.lastElementChild.textContent = `${i + 1} · ${TYPES[post.pages[i].type].name}`; drawInto(b.firstElementChild, post, i, T, false); }
+}
+document.getElementById("crop").addEventListener("change", (e) => { view.crop = e.target.checked; changed(); });
+
+/* ---------- what this page is: every type, drawn with this page's own photos and words ---------- */
+const looksEl = $("looks"); let looksTimer = 0;
+for (const [key, t] of Object.entries(TYPES)) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "look"; b.id = "look-" + key; b.innerHTML = `<span class="thumb"></span><span>${esc(t.name)}</span>`;
+  b.addEventListener("click", () => { if (curType() !== key) put({ key: "type", value: key }); });
+  looksEl.appendChild(b);
+}
+function renderLooks() {
+  const post = curPost(); if (!post) return;
+  const here = curPage(), have = [...new Set([...here.images, ...post.pages.flatMap((p) => p.images), ...Object.keys(T)])].filter((n) => T[n]);
+  for (const b of looksEl.children) {
+    const type = b.id.slice(5), page = { ...here, type };
+    b.setAttribute("aria-pressed", String(type === here.type));
+    /* only for this small picture: lend the page a photo or some words when it has none yet */
+    if (type !== here.type) { if (TYPES[type].framed && !here.images.length) page.images = have.slice(0, 1); if (type === "photos" && here.images.length < 2) page.images = [...have.slice(0, 3), "", "", ""].slice(0, 3); if (type !== "note") page.kind = TYPES[here.type].framed ? here.kind : ""; }
+    drawInto(b.querySelector(".thumb"), { ...post, pages: post.pages.map((p, i) => (i === N.page ? page : p)) }, N.page, T, false);
+  }
+}
+
+/* ---------- render ---------- */
+const OLD = ["img/old_dolores.jpg", null, "img/old_sway.jpg", null, "img/old_melt.jpg", null];
+const gridEl = document.getElementById("grid");
+for (const src of OLD) { const t = document.createElement("div"); t.className = "tile"; if (src) t.innerHTML = `<img class="old" src="${src}" alt="current post">`; gridEl.appendChild(t); }
+let raf = 0;
+function changed() { syncFields(); syncControls(); saveWorkingSoon(); if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function render() {
+  const post = curPost(), r = post ? drawInto(stage, post, N.page, P, false) : null, fit = r && r.size;
+  if (!post) mount(stage, "", false);
+  $("cropmarks").hidden = !view.crop || N.page > 0;
+  $("pagehint").textContent = r && r.cut ? "More words than this page can hold. Move some to a note page." : !fit ? "" : fit.fits ? (fit.size < 52 ? `Long page: the text is set smaller (${fit.size}px) to fit.` : "") : "This page is too long to fit, even at the smallest size. Add a line with --- to split it.";
+  clearTimeout(looksTimer); looksTimer = setTimeout(() => { renderFilm(); renderLooks(); if (curPost()) gridEl.querySelectorAll(".tile").forEach((t, i) => { if (!OLD[i]) drawInto(t, curPost(), 0, T, true); }); }, 120);
+  if (document.activeElement !== yamlEl) yamlEl.value = toYaml();
+}
+
+/* ---------- copy + save ---------- */
+const statusEl = document.getElementById("status");
+function say(msg, ok) { statusEl.textContent = msg; statusEl.classList.toggle("ok", !!ok); }
+function snapshot() { return { settings: clone(S), startedFrom: preset, labels: clone(CATS), frameMd: toYaml(), sample: { note: N.src, photos: Object.keys(P), photoColor: leadPhoto().tone || null }, savedAt: new Date().toISOString() }; }
+
+/* ---------- the frame as plain text: one flat line per setting, editable in Obsidian's properties ---------- */
+function toYaml() { return ["---", ...lookLines(S, CATS, preset), "---"].join("\n"); }
+function applyYaml(text) { const r = applyLookText(text, S, CATS); if (r.start) preset = r.start; return r.n; }
+async function copyText(text, what) {
+  try { await navigator.clipboard.writeText(text); say(`${what} copied.`, true); }
+  catch (e) { say(`Couldn’t copy ${what.toLowerCase()} here. Select it by hand instead.`); }
+}
+document.getElementById("copynote").addEventListener("click", () => copyText(N.src, "Note"));
+document.getElementById("copyjson").addEventListener("click", () => copyText(JSON.stringify(snapshot(), null, 2), "Settings"));
+document.getElementById("preset-save").addEventListener("click", async () => {
+  const nameEl = document.getElementById("preset-name"), name = nameEl.value.trim(), btn = document.getElementById("preset-save");
+  if (!db) return;
+  if (!name) { say("Give the look a name first."); nameEl.focus(); return; }
+  const id = name.toLowerCase().replace(/[^a-z0-9_~-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "look";
+  btn.disabled = true;
+  try { await db.collection("presets").doc(id).set({ name, ...snapshot() }); activeCustom = id; stash = null; nameEl.value = ""; renderCustoms(); syncControls(); say(`Saved “${name}” as a preset.`, true); }
+  catch (e) { say(e && e.code === "quota_exceeded" ? "The store is full. Ask Claude to clear old presets." : "Couldn’t save the preset. Try again in a moment."); }
+  finally { btn.disabled = false; }
+});
+const yamlEl = document.getElementById("yaml");
+document.getElementById("copyyaml").addEventListener("click", () => copyText(yamlEl.value, "Plain text"));
+document.getElementById("applyyaml").addEventListener("click", () => {
+  const n = applyYaml(yamlEl.value); buildLabels(); syncCatSelect(); changed();
+  say(n ? `Applied ${n} settings from the text.` : "Nothing in the text matched a setting.", !!n);
+});
+
+let db = null;
+const saveBtn = document.getElementById("save");
+saveBtn.addEventListener("click", async () => {
+  if (!db) return;
+  saveBtn.disabled = true; say("Saving…");
+  try {
+    const doc = snapshot();
+    await db.doc("settings/current").set(doc);
+    await db.collection("saves").doc(doc.savedAt.replace(/[^0-9A-Za-z]/g, "-")).set(doc);
+    say(`Saved at ${new Date(doc.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Claude can read these now.`, true);
+  } catch (e) {
+    say(e && e.code === "quota_exceeded" ? "The store is full. Ask Claude to clear old saves." : "Couldn’t save. Try again in a moment.");
+  } finally { saveBtn.disabled = false; }
+});
+function applySaved(d) {
+  if (d.settings) { S = merge(clone(BASE), d.settings); typeOutOfLook(S); }
+  if (d.labels) for (const k of Object.keys(CATS)) if (d.labels[k]) CATS[k] = { ...CATS[k], ...d.labels[k] };
+  if (d.startedFrom && PRESETS[d.startedFrom]) preset = d.startedFrom;
+  buildLabels(); syncCatSelect(); changed();
+}
+(async () => {
+  const timer = setTimeout(() => say("Saved settings can’t be reached yet. You can still tweak and use Copy settings."), 10000);
+  try {
+    db = window.claude ? await window.claude.use("db") : null;
+    if (!db) { clearTimeout(timer); say(hadWorking ? "Picked up your last tweaks on this device. Saving isn’t available in this view; use Copy settings." : "Saving isn’t available in this view. Use Copy settings instead."); return; }
+    db.collection("presets").onSnapshot((snap) => {
+      customs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
+      renderCustoms();
+    }, () => {});
+    document.getElementById("preset-save").disabled = false;
+    const snap = await db.doc("settings/current").get();
+    clearTimeout(timer); saveBtn.disabled = false;
+    if (hadWorking) say("Picked up your last tweaks on this device.");
+    else if (snap.exists && snap.data().settings && snap.data().settings.sheet) { applySaved(snap.data()); say(`Loaded your settings saved ${new Date(snap.data().savedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}.`); }
+    else say("Nothing saved in the new look yet.");
+  } catch (e) { clearTimeout(timer); say("Saved settings can’t be reached right now. Use Copy settings instead."); if (db) saveBtn.disabled = false; }
+})();
+
+buildLabels(); syncCatSelect(); renderCustoms();
+(async () => {
+  /* a browser that won't open its storage still gets a working page */
+  const kept = await Promise.race([IDB.all(), new Promise((r) => setTimeout(() => r([]), 2500))]); let lone = "";
+  for (const [key, rec] of kept) {
+    if (!rec || !rec.blob) continue;
+    const name = (rec.name || "photo.jpg").replace(/[[\]|#^]/g, "-"), ok = await loadPhoto(rec.type && !rec.blob.type ? new Blob([rec.blob], { type: rec.type }) : rec.blob, name);
+    if (ok && key === "photo") { lone = name; await IDB.put("photo:" + name, rec); await IDB.put("photo", null); }
+  }
+  if (!working?.done) N.src = working ? noteFromFields(working.post, working.type, lone) : START;
+  readNote(); noteEl.value = N.src; changed();
+  if (document.fonts) document.fonts.ready.then(() => render()); /* measure text pages again once the web fonts are in */
+})();
+</script>
+
+</body></html>

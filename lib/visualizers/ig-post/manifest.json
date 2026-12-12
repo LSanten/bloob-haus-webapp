@@ -1,0 +1,8 @@
+{
+  "name": "ig-post",
+  "type": "build-time",
+  "activation": "container",
+  "trigger": "ig-post",
+  "description": "An Instagram post written in a note: pages with photos, films, sound and words, saved as ready-to-post images and films.",
+  "detect": { "selectors": [".ig-post"] }
+}

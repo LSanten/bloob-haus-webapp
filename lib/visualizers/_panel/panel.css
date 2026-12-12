@@ -1,0 +1,64 @@
+/* The sidebar's look. A host sets the --p-* colors; everything else is here, so it feels the same everywhere. */
+.bh-panel { --p-fg: var(--text-normal, var(--text-color, #17151c)); --p-muted: var(--text-muted, #67626f); --p-line: var(--background-modifier-border, var(--border-color, #e2dfe8)); --p-chip: var(--background-modifier-hover, #eeecf3); --p-field: var(--background-primary, #fff); --p-accent: var(--interactive-accent, var(--accent-color, #6a3fd6)); --p-on: var(--text-on-accent, #fff);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: var(--p-fg); font-size: 14px; line-height: 1.4; }
+.bh-panel [hidden] { display: none !important; }
+.bh-panel * { box-sizing: border-box; }
+.bh-panel__main, .bh-panel__empty, .bh-panel__groups, .bh-panel__items, .bh-panel__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.bh-panel__main { gap: 12px; }
+.bh-panel__empty h3 { margin: 4px 0 0; font-size: 17px; line-height: 1.25; }
+.bh-panel__offer { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--p-line); border-radius: 10px; justify-items: start; }
+.bh-panel__offer > span, .bh-panel__tip, .bh-panel__hint, .bh-panel__said { color: var(--p-muted); font-size: 13px; }
+.bh-panel__tip, .bh-panel__hint { margin: 0; text-wrap: pretty; }
+.bh-panel__hint { color: var(--p-fg); }
+.bh-panel__stage { width: min(100%, 52vh); justify-self: center; box-shadow: 0 0 0 1px var(--p-line); }
+.bh-panel__row { gap: 5px; }
+.bh-panel__name { font-size: 13px; color: var(--p-muted); }
+.bh-panel__split { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bh-panel__split output { font-variant-numeric: tabular-nums; }
+.bh-panel__input { width: 100%; min-height: 34px; height: auto; padding: 7px 9px; border: 1px solid var(--p-line); border-radius: 7px; background: var(--p-field); color: var(--p-fg); font: inherit; }
+textarea.bh-panel__input { resize: vertical; min-height: 84px; }
+.bh-panel input.bh-panel__range { width: 100%; max-width: none; margin: 0; accent-color: var(--p-accent); }
+.bh-panel__color { width: 30px; height: 30px; padding: 0; border: 1px solid var(--p-line); border-radius: 50%; overflow: hidden; background: none; cursor: pointer; flex: none; }
+.bh-panel__any { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.bh-panel input.bh-panel__hex { width: 92px; min-height: 30px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+.bh-panel__hex[aria-invalid="true"] { border-color: var(--text-error, #c0392b); }
+.bh-panel__chips, .bh-panel__swatches, .bh-panel__files, .bh-panel__actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.bh-panel button { font: inherit; color: var(--p-fg); cursor: pointer; height: auto; margin: 0; box-shadow: none; white-space: normal; text-align: left; justify-content: stretch; }
+.bh-panel button.bh-panel__chip { padding: 5px 11px; border: 1px solid var(--p-line); border-radius: 999px; background: none; line-height: 1.3; font-size: 13px; }
+.bh-panel button.bh-panel__chip[aria-pressed="true"] { background: var(--p-accent); border-color: var(--p-accent); color: var(--p-on); }
+.bh-panel button.bh-panel__button { padding: 8px 13px; border: 0; border-radius: 8px; background: var(--p-chip); font-weight: 500; line-height: 1.25; text-align: center; justify-content: center; }
+.bh-panel button.bh-panel__main { display: inline-block; background: var(--p-accent); color: var(--p-on); }
+.bh-panel__actions > button.bh-panel__main { flex: 1 1 140px; }
+.bh-panel button:disabled { opacity: .6; cursor: default; }
+.bh-panel button.bh-panel__link { background: none; border: 0; padding: 4px 2px; color: var(--p-muted); text-decoration: underline; text-underline-offset: 2px; font-size: 13px; font-weight: 400; justify-self: start; }
+.bh-panel button.bh-panel__swatch { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--p-line); }
+.bh-panel button.bh-panel__swatch[aria-pressed="true"] { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+.bh-panel__samples { --sans: "Instrument Sans", system-ui, sans-serif; --serif: "Newsreader", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.bh-panel button.bh-panel__sample { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 9px 6px; border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-field); min-width: 0; }
+.bh-panel__sample b { font-size: 16px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bh-panel__sample small, .bh-panel__sub { font-size: 11.5px; color: var(--p-muted); }
+.bh-panel__sub { grid-column: 1 / -1; margin-top: 2px; }
+.bh-panel button.bh-panel__sample[aria-pressed="true"] { border-color: var(--p-accent); box-shadow: 0 0 0 1px var(--p-accent); }
+.bh-panel__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 9px; }
+.bh-panel button.bh-panel__card, .bh-panel button.bh-panel__frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 0; border: 0; background: none; color: var(--p-muted); font-size: 12px; line-height: 1.25; align-content: start; justify-items: stretch; min-width: 0; }
+.bh-panel__thumb { display: block; box-shadow: 0 0 0 1px var(--p-line); }
+.bh-panel [aria-pressed="true"] > .bh-panel__thumb { box-shadow: 0 0 0 2.5px var(--p-accent); }
+.bh-panel button[aria-pressed="true"].bh-panel__card, .bh-panel button[aria-pressed="true"].bh-panel__frame { color: var(--p-fg); }
+.bh-panel__film { display: flex; gap: 9px; overflow-x: auto; padding: 3px 3px 6px; }
+.bh-panel button.bh-panel__frame { flex: 0 0 62px; width: 62px; }
+.bh-panel__plus { display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--p-chip); color: var(--p-fg); font-size: 22px; }
+.bh-panel__group { border: 1px solid var(--p-line); border-radius: 10px; }
+.bh-panel__group > summary { padding: 10px 12px; cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.bh-panel__items { padding: 2px 12px 14px; gap: 13px; }
+.bh-panel__add { display: grid; gap: 8px; }
+.bh-panel__add > label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.bh-panel__add input[type="checkbox"] { margin: 2px 0 0; flex: none; accent-color: var(--p-accent); }
+.bh-panel__addtext { display: grid; gap: 2px; min-width: 0; justify-items: start; }
+.bh-panel__addtext > span { color: var(--p-muted); font-size: 13px; text-wrap: pretty; }
+.bh-panel__inner { padding-left: 25px; display: grid; gap: 10px; }
+.bh-panel code { font-size: 12px; padding: 1px 5px; border-radius: 4px; background: var(--p-chip); color: var(--p-fg); overflow-wrap: anywhere; }
+.bh-panel__written { margin: 0; padding: 8px 10px; max-height: 160px; overflow: auto; border-radius: 7px; background: var(--p-chip); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bh-panel__lines { display: grid; gap: 3px; margin: 0; }
+.bh-panel__lines dd { margin: 0 0 8px; color: var(--p-muted); font-size: 13px; text-wrap: pretty; }
+.bh-panel__audio { width: 100%; height: 34px; }
+.bh-panel button:focus-visible, .bh-panel input:focus-visible, .bh-panel select:focus-visible, .bh-panel textarea:focus-visible, .bh-panel summary:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }

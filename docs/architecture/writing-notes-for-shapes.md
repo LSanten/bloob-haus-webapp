@@ -47,6 +47,70 @@ thing: the same kind of thing is always written the same way.
    who said a quote. A link is best. *(the buffbaby recipe `source:` lineage; the resume vault's
    per-version source links; a letter's postmark.)*
 
+## Leon's preferred layout for a block (a reference to fine-tune)
+
+This is how Leon likes to write a thing inside a note. It was first written for `ig-post`, an
+Instagram post planned inside a longer note (2026-11-28). Leon prefers it in general: the inline
+blocks and also how the inside is arranged. When a shape needs a new grammar for its notes, start
+from this layout and change only what the shape truly needs. It is a reference, not a must. Adjust
+it here as more shapes use it; the derivation is in `shape-authoring-log.md` (2026-11-28).
+
+```markdown
+---
+bloob-shape: note
+---
+
+Journal writing before it.
+
+::: ig-post
+## Art from my friends
+[[7FD23789-6F36-4F40-AD8F-072CB249C66F.png]]
+credit: @made_up_name
+caption: a project we worked on together
+
+---
+
+## A title for this page (optional)
+As long as I want, with any formatting Obsidian has.
+%% a note to myself, never shown %%
+:::
+
+More writing in between.
+
+::: ig-post
+## My photography
+[[dolores at dusk.jpg]]
+caption: the last light on 24th street
+:::
+```
+
+- **One block per thing, as many per note as you like.** Each one opens with `::: name` and closes
+  with a bare `:::` (`shapes.md` → "Shape-named blocks"). The writing around the blocks stays an
+  ordinary note, so a post is written where the thought is.
+- **The first `##` heading inside names what it is.** For `ig-post` that is the kind of post (its
+  label). Another shape may use it as the title; its `schema.md` says which.
+- **The main file comes next, as a plain link:** `[[file.png]]` without `!`, so the note does not
+  fill up with full-size pictures (recommendation 1). `![[file.png]]` is read too (recommendation 5).
+- **Short facts are `key: value` lines,** one per line, under the link. Any of them can be left out
+  (recommendation 4).
+- **A line with only `---` starts the next part:** a carousel page, a slide, a step. Leave a blank
+  line above it. Directly under a line of text, `---` turns that line into a heading (CommonMark's
+  setext heading; *unchecked* in Obsidian's help).
+- **After a break: an optional `##` title, then free Markdown of any length.** Anything Obsidian
+  can format is allowed. The shape decides how to fit it, by shrinking it or spilling it onto
+  another part.
+- **`%% … %%` is a note to yourself.** Obsidian hides it, and shapes drop it before reading.
+- **The note's top block stays about the note.** Everything about the thing lives inside its block.
+
+Reading it forgivingly (recommendation 5): a block whose closing `:::` is missing ends at the next
+opener or at the end of the note. The heading is matched without regard to case, as either the short
+key (`friends`) or the full label (`Art from my friends`). Trailing spaces never matter.
+
+Still open:
+- Per-thing settings (a different look for one post): on the fence (`::: ig-post look=night`, like
+  `bg=dark`) or as a `look: night` line. Decide when the first real setting appears.
+- Whether `---` means "next part" in every shape, or only in shapes that have parts.
+
 ## What the builder already does with every note
 
 - **Title:** `title:` in the top block, else the first `#` heading (removed from the body), else the

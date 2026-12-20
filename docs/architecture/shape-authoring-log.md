@@ -70,6 +70,31 @@ history below used to sit inside them.
 - **Still open:** Q3 (naming the call metaphors in the repo); the call candidates wait for something
   built (P2).
 
+---
+
+## 2026-11-28 — ig-post: Leon's preferred block layout, written down as a reference
+
+Source: a session in Leon's notes vault about planning @tender.fleck Instagram posts from journal
+notes. Leon sketched the block himself, then said this way of writing markdown is his preferred
+one, "not just inline but also the structuring", to be written down here and fine-tuned. The
+layout is in `writing-notes-for-shapes.md` → "Leon's preferred layout for a block".
+
+- **Rejected alternative: one note per post, with the post in the frontmatter** (`share:`,
+  `image:`, `credit:`, `caption:`, with page 2 as the body). It was the first proposal, and Leon
+  replaced it: a longer note holds several `::: ig-post` … `:::` blocks, each closed, next to the
+  writing they come from.
+- **Name:** first sketched as `ig-image`, renamed `ig-post` the same day. Readers accept both.
+- **Load-bearing:** a line with only `---` is the part break (the next carousel page), and every
+  part after the first is free Markdown of any length.
+- **Taste (Leon's):** the first `##` names the kind, the image is a plain link without `!`, short
+  facts go on `key: value` lines, and `%%` marks comments.
+- **Platform gotcha:** `---` directly under a line of text makes that line a setext heading in
+  CommonMark, so the layout puts a blank line before each break.
+- **Forward hinge:** `ig-post` is not a Bloob Haus shape yet. Its parser lives in the tender.fleck
+  frame editor (a claude.ai artifact) and will be reused by a `share-post` skill in
+  `leon-skills-base`. When it becomes a shape (posts published as marbles), or when a second shape
+  uses this layout, move the parser to `lib/visualizers/ig-post/` and turn the layout into a should.
+
 ## 2026-11-14 — The docs loop starts: build from the public guide, correct, distill
 
 Source: cloud session (Leon + Claude) after the "Our Word Map" mockup was built with no markdown

@@ -103,6 +103,12 @@ design. *Leon, 2026-11-23.*
    instead of several pictures side by side. *Default: build it in wherever something shows up
    twice; leaving it out is a choice to say out loud. Leon, 2026-12-08, the Valencia map's spider
    web.*
+36. **Most things can be picked up.** What lies in a place can be dragged, and it stays where you put
+   it, while the others make room. What makes the place holds still: connected rooms, walls, doors.
+   Where the place means something, the note changes with it; where it doesn't, only the picture does.
+   On a phone a finger rests on the thing first, so the page still scrolls. A move that changes the
+   note is also possible without dragging. *Default. Leon, 2026-12-20. Extends #2 and #17. First: the
+   haus, whose boxes and notes move in the picture only.*
 
 ## Moving through space
 

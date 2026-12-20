@@ -6,8 +6,8 @@ and there is a new file in that folder with only those words.
 
 A one-page visualizer (rung 0, `docs/architecture/making-visualizers.md` → "Rungs") in two files:
 
-- `page.html` draws the haus, published at `bloob.haus/visualizers/haus/`. It never saves. On its own
-  it shows a small made-up haus.
+- `page.html` draws the haus, published at `bloob.haus/visualizers/haus/`. It never saves a note. On its
+  own it shows a small made-up haus.
 - `folder.html` opens a folder on your computer and holds it, published one step inside, at
   `bloob.haus/visualizers/haus/folder/`. It is the only one that writes. It needs Chrome or Edge on a
   computer, because other browsers can't open a folder for a page.
@@ -33,9 +33,22 @@ My place/
   (`HOLDS` in `page.html`) and is not given here. The made-up haus uses it.
 - A note with a `bloob-shape:` of its own keeps it. The haus draws sticky notes and pages so far, and
   draws anything else as a page.
-- The note that changed last stands first, after the blank one.
+- The note that changed last stands first, after the blank one, until you put them in another order.
 - Left out, and left alone: files lying at the top or straight in a room, folders inside a box, and
   anything whose name starts with `.` or `_`.
+
+## Where things lie
+
+- **Doors.** Where two rooms lie next to each other there is one door between them. It is part of the
+  picture: no note says anything about it.
+- **Picking up.** A box can be carried to another place in its room, and a thing to another place in its
+  open box. The others make room. Rooms, doors and the blank one hold still, and nothing goes from one
+  room or box to another. A mouse drags, a finger rests on the thing for a quarter of a second first, and
+  with the keys it is Alt and an arrow.
+- **The folder never hears of it.** Where you put things is remembered in this browser only, for each
+  folder by its name: `localStorage`, `bh-haus-places:…`. It holds short marks made from the paths, not
+  the paths. Another browser, or a cleared one, shows the folder's own order.
+- **What came since** has no place yet: a new note stands first, a new box last.
 
 ## What a kept note is
 

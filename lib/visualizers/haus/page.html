@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Haus · Bloob Haus visualizers</title>
 <!-- The haus (2026-12-19), a one-page visualizer: a folder of notes, its folders as rooms, the folders in
-     them as boxes. This page draws and never saves. It hands one small change to whoever holds the folder
-     (folder.html here, another app later) and waits to hear that it was kept. schema.md has the contract. -->
+     them as boxes. This page draws and never saves a note. It hands one small change to whoever holds the
+     folder (folder.html here, another app later) and waits to hear that it was kept. Where you put things it
+     remembers itself, in this browser only. schema.md has the contract. -->
 <style>
 /* The look is the post office's (bloob-haus-cloud post-office.css): glassine on a warm world, one thin
    ochre line, sun from the side. The shared names (docs/architecture/tokens.md) come first; --haus-* is
@@ -18,7 +19,7 @@
   --font-heading:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --haus-glass:rgba(255,252,240,.42);--haus-sheet:rgba(255,252,240,.78);--haus-front:rgba(255,252,240,.8);--haus-inside:rgba(214,182,104,.13);
   --haus-line:rgba(169,124,26,.34);--haus-halo:rgba(226,172,62,.2);--haus-glow:rgba(226,172,62,.42);
-  --haus-veil:rgba(248,241,216,.66);
+  --haus-veil:rgba(248,241,216,.66);--haus-door:#fff8dd;--haus-doorlight:rgba(251,230,164,.6);
   --sun-0:rgba(251,230,164,.6);--sun-1:rgba(226,234,196,.62);--sun-2:rgba(248,220,192,.58);--sun-3:rgba(244,214,222,.5);
   --tint-0:#fcf2c8;--tint-1:#f9e4d0;--tint-2:#eaefd2;--tint-3:#f7e2e7;--haus-paper:#fffdf6;
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .06  0 0 0 1.9 -.78'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--grain-strength:.22}
@@ -28,7 +29,7 @@
   --card-bg:#24211a;--surface-text-color:#f3ecda;--light-x:.85;--light-y:.12;
   --haus-glass:rgba(255,244,214,.05);--haus-sheet:rgba(38,34,25,.82);--haus-front:rgba(50,45,32,.84);--haus-inside:rgba(0,0,0,.2);
   --haus-line:rgba(233,193,98,.32);--haus-halo:rgba(233,193,98,.12);--haus-glow:rgba(233,193,98,.3);
-  --haus-veil:rgba(20,18,13,.66);
+  --haus-veil:rgba(20,18,13,.66);--haus-door:#6f5b33;--haus-doorlight:rgba(233,193,98,.26);
   --sun-0:rgba(150,118,36,.26);--sun-1:rgba(84,106,60,.28);--sun-2:rgba(140,84,50,.26);--sun-3:rgba(126,70,86,.26);
   --tint-0:#4b4531;--tint-1:#4c3d32;--tint-2:#3d4533;--tint-3:#4a3b42;--haus-paper:#2f2b21;
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  0 0 0 1.9 -.78'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--grain-strength:.16}
@@ -39,9 +40,10 @@ body{margin:0;color:var(--text-color);font:16px/1.5 var(--font-body);overflow-x:
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 :focus{outline:none}
 /* The world: soft colour, and grain that breathes. The grain is the world's, never an object's. */
-body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+body::before,.ground{position:fixed;inset:0;pointer-events:none;background:
   radial-gradient(circle at calc(var(--light-x)*100%) calc(var(--light-y)*100%),var(--world-1),transparent 56%),
   radial-gradient(circle at 6% 30%,var(--world-2),transparent 48%),radial-gradient(circle at 48% 100%,var(--world-3),transparent 60%),var(--bg-color)}
+body::before{content:"";z-index:-2}
 body::after{content:"";position:fixed;inset:-50%;z-index:-1;pointer-events:none;background-image:var(--grain);opacity:var(--grain-strength)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){body::after{animation:breath .9s steps(1) infinite}}
 @keyframes breath{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-2%)}80%{transform:translate(3%,2%)}}
@@ -60,13 +62,17 @@ body.is-held .top a{display:none}
   box-shadow:0 0 0 1px var(--haus-line),0 0 18px var(--haus-halo);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .room h2{margin:0 0 13px;font:400 20px/1.25 var(--font-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .boxes{display:flex;flex-wrap:wrap;gap:var(--box-gap);list-style:none;margin:0;padding:0}
+/* A door: where two rooms lie next to each other, a little light between them. It opens both rims. */
+.door{position:absolute;z-index:1;translate:-50% -50%;pointer-events:none;background:var(--haus-door);box-shadow:0 0 22px 7px var(--haus-doorlight)}
+.door--beside{width:var(--deep);height:var(--long);border-block:1px solid var(--haus-line)}
+.door--under{width:var(--long);height:var(--deep);border-inline:1px solid var(--haus-line)}
 .nothing{max-width:46ch;margin:14vh auto 0;text-align:center;font:400 19px/1.5 var(--font-heading);color:var(--text-light)}
 
 /* A box: an open tray of glassine. What is in it peeks out; an empty one shows its empty inside.
    --k is how much bigger than its smallest it is drawn: as big as the rooms have space for. */
 .box{position:relative;display:block;width:var(--box-w);height:var(--box-h);border-radius:5px 5px 13px 13px}
 /* the whole thing is the button, laid over its drawing */
-.press{position:absolute;inset:0;z-index:2;width:100%;height:100%;border-radius:inherit}
+.press{position:absolute;inset:0;z-index:2;width:100%;height:100%;border-radius:inherit;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .box__back{position:absolute;inset:calc(31px*var(--k)) 5px 12px;border-radius:5px;background:var(--haus-inside);box-shadow:inset 0 0 0 1px var(--haus-line);opacity:.75}
 .box__in{position:absolute;inset:0;transition:translate .3s cubic-bezier(.2,.9,.3,1.2)}
 .box__in>.note{position:absolute;left:0;top:0;transform-origin:50% 50%;margin:0;translate:calc(var(--px) - 50%) calc(var(--py) - 50%);scale:var(--peek);rotate:var(--pa);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-color) 17%,transparent)}
@@ -82,7 +88,7 @@ body.is-held .top a{display:none}
   box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-color) 17%,transparent),0 0 12px var(--haus-halo);transition:rotate .3s,box-shadow .25s}
 .note--sticky{background:var(--tint);border-radius:2px;--words:17px}
 .note--page{height:214px;background:var(--haus-paper);border-radius:3px;--words:13.5px}
-.note--file{height:214px;background:linear-gradient(225deg,transparent 15px,var(--haus-paper) 15.5px);border-radius:3px;box-shadow:none;filter:drop-shadow(0 0 1px var(--haus-line));cursor:default}
+.note--file{height:214px;background:linear-gradient(225deg,transparent 15px,var(--haus-paper) 15.5px);border-radius:3px;box-shadow:none;filter:drop-shadow(0 0 1px var(--haus-line))}
 .note--file .note__words{display:grid;place-content:center;text-align:center;color:var(--text-light);font-size:15px;-webkit-mask:none;mask:none}
 .note--draft{background:var(--haus-paper);border-radius:3px;--words:17px}
 .box__in>.note--draft{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent-color) 62%,transparent)}
@@ -102,9 +108,21 @@ body.is-held .top a{display:none}
 .note__words .ref{color:var(--link-color)}
 .note__words a{color:var(--link-color);text-decoration-thickness:1px;text-underline-offset:3px}
 .note:has(>.press:focus-visible){rotate:0deg;box-shadow:0 0 0 1px var(--accent-color),0 0 20px var(--haus-glow)}
-@media (hover:hover){.note:has(>.press:hover){rotate:0deg;box-shadow:0 0 0 1px var(--accent-color),0 0 20px var(--haus-glow)}.note--blank:hover{background:var(--haus-glass)}}
-.note.is-out{background:none;box-shadow:none;outline:1px dashed var(--haus-line);outline-offset:-1px}
-.note.is-out>*{visibility:hidden}
+@media (hover:hover){.note:not(.note--file):has(>.press:hover){rotate:0deg;box-shadow:0 0 0 1px var(--accent-color),0 0 20px var(--haus-glow)}.note--blank:hover{background:var(--haus-glass)}}
+.note.is-out,.is-carried>.note{background:none;box-shadow:none;filter:none;outline:1px dashed var(--haus-line);outline-offset:-1px}
+.note.is-out>*,.is-carried>.note>*,.box.is-carried>*{visibility:hidden}
+.box.is-carried::after{content:"";position:absolute;inset:calc(43px*var(--k)) 0 0;border-radius:4px 4px 13px 13px;outline:1px dashed var(--haus-line);outline-offset:-1px}
+
+/* In the hand: the thing itself, a little nearer. Its gap shows where it would lie. */
+.carried{position:fixed;left:0;top:0;z-index:11;pointer-events:none}
+.carried>*{animation:lift .18s ease both}
+.carried>.note{width:100%;height:100%}
+.carried .box__in{translate:0 -5px}
+.carried>.note:not(.note--file),.carried .box__front{box-shadow:0 0 0 1px var(--accent-color),0 0 28px var(--haus-glow)}
+@keyframes lift{to{scale:1.04;rotate:-1.5deg}}
+@media (prefers-reduced-motion:reduce){.carried>*{animation:none}}
+.is-carrying,.is-carrying *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.is-carrying :is(.plan,.open__body){pointer-events:none}
 
 /* The blank one: the first thing in an open box */
 .note--blank{overflow:visible;rotate:none;background:none;box-shadow:none;border-radius:3px;outline:1px dashed color-mix(in srgb,var(--accent-color) 55%,transparent);outline-offset:-1px;transition:background-color .25s,box-shadow .25s}
@@ -133,7 +151,7 @@ body.is-held .top a{display:none}
 .open__name{position:relative;z-index:4;align-self:flex-start;width:max-content;max-width:100%;margin:0 0 18px;font:400 clamp(25px,2.8vw,32px)/1.2 var(--font-heading);overflow-wrap:anywhere}
 .open__things{position:relative;flex:1;display:grid;grid-template-columns:repeat(auto-fill,176px);gap:24px 22px;justify-content:start;align-content:start;align-items:start;margin:0;padding:0;list-style:none}
 .open__things>li{display:block}
-.hint{position:absolute;left:0;right:0;bottom:13px;margin:0;text-align:center;font-size:13.5px;color:var(--text-light);pointer-events:none}
+.hint{text-wrap:balance;position:absolute;left:0;right:0;bottom:13px;margin:0;text-align:center;font-size:13.5px;color:var(--text-light);pointer-events:none}
 
 /* for whoever comes by keyboard: shown only when it has the focus */
 .way-back{position:fixed;z-index:6;left:50%;top:14px;translate:-50% 0;padding:8px 16px;border-radius:18px;background:var(--card-bg);box-shadow:0 0 0 1px var(--accent-color),0 0 16px var(--haus-glow);font-size:14.5px}
@@ -149,8 +167,18 @@ body.is-held .top a{display:none}
 .reading .note__words h3{font-size:1.6em}
 
 /* What is really happening, in one line */
-.said{position:fixed;z-index:9;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:max-content;max-width:min(620px,calc(100vw - 24px));margin:0;padding:8px 17px;border-radius:20px;background:var(--card-bg);box-shadow:0 0 0 1px var(--haus-line),0 0 18px var(--haus-halo);font-size:14.5px;line-height:1.4;text-align:center;overflow-wrap:anywhere;transition:opacity .3s;pointer-events:none}
+.said{position:fixed;z-index:10;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:max-content;max-width:min(620px,calc(100vw - 24px));margin:0;padding:8px 17px;border-radius:20px;background:var(--card-bg);box-shadow:0 0 0 1px var(--haus-line),0 0 18px var(--haus-halo);font-size:14.5px;line-height:1.4;text-align:center;overflow-wrap:anywhere;transition:opacity .3s;pointer-events:none}
+.said.is-spoken{clip-path:inset(50%)}
 .said:empty{opacity:0}
+/* On a phone the tool belt's button lies at the foot of the screen, where boxes pass. So the ground comes up
+   under it, and what scrolls there fades out before it reaches the button. What it covers cannot be pressed
+   (see covered). A very short window (a page at 300%) keeps its room. */
+.ground{--up:env(safe-area-inset-bottom,0px);display:none;z-index:9;-webkit-mask:linear-gradient(to top,#000 calc(64px + var(--up)),transparent calc(104px + var(--up)));mask:linear-gradient(to top,#000 calc(64px + var(--up)),transparent calc(104px + var(--up)))}
+.ground i{position:absolute;inset:auto 0 0;height:calc(64px + var(--up))}
+@media (max-width:640px) and (min-height:480px){
+  .ground{display:block}
+  html,.open,.reading{scroll-padding-bottom:96px}
+}
 @media (max-width:640px){
   .top{gap:0 18px}.top h1{flex-basis:100%}.open{padding-inline:8px}.open__body{padding-inline:16px}
   .open__things{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:16px 14px}.open__things .note{width:100%;height:auto;aspect-ratio:1}.open__things :is(.note--page,.note--file){aspect-ratio:156/194}
@@ -182,6 +210,7 @@ body.is-held .top a{display:none}
   </header>
   <div class="plan" id="plan"></div>
 </main>
+<div class="ground" aria-hidden="true"><i id="covered"></i></div>
 <p class="said" id="said" role="status"></p>
 
 <!-- The example: a folder of made-up notes, one script for each file. The first is the haus's own page. -->
@@ -346,8 +375,9 @@ const HausCore = (() => {
   /**
    * What is held ({ name, folders, files }) as a haus: its folders are rooms, the folders in a room are
    * boxes, the files in a box are its things. Anything lying elsewhere is left out, and left alone.
+   * places: where someone put things (see placed), by the mark of the room or box they lie in.
    */
-  function hausOf({ name = '', folders = [], files = [] }) {
+  function hausOf({ name = '', folders = [], files = [] }, places = {}) {
     const page = new Map(files.filter((f) => lastOf(f.path) === OWN_PAGE && typeof f.md === 'string').map((f) => [f.path.slice(0, -OWN_PAGE.length - 1), wordsOf(f.md)]));
     const named = (path, fallback) => plain(page.get(path)?.title) || fallback;
     const all = new Set();
@@ -367,9 +397,18 @@ const HausCore = (() => {
       // newest first, as letters stand in a locker: a new note has its place beside the blank one
       const notes = files.filter((f) => f.path.startsWith(path + '/') && f.path.split('/').length === 3 && lastOf(f.path) !== OWN_PAGE)
         .map((f) => thing(f, look)).sort((a, b) => b.at - a.at || inOrder(a.file, b.file));
-      return { path, name: named(path, lastOf(path)), look, notes };
+      return { path, name: named(path, lastOf(path)), look, notes: placed(notes, places[markOf(path)], true) };
     };
-    return { name: named('', name), rooms: inside('', 1).map((path) => ({ path, name: named(path, lastOf(path)), boxes: inside(path, 2).map(box) })) };
+    return { name: named('', name), rooms: inside('', 1).map((path) => ({ path, name: named(path, lastOf(path)), boxes: placed(inside(path, 2).map(box), places[markOf(path)], false) })) };
+  }
+
+  /** A short sign for a path: always the same for the same one, and it says nothing about it. */
+  const markOf = (path) => seedOf(path).toString(36);
+  /** Things in the order someone gave them, as a list of marks. What came since stands first, or last. */
+  function placed(things, marks, newFirst) {
+    if (!Array.isArray(marks) || !marks.length) return things;
+    const at = new Map(marks.map((m, i) => [m, i])), where = (t) => at.get(markOf(t.path)) ?? (newFirst ? -1 : marks.length);
+    return [...things].sort((a, b) => where(a) - where(b)); // a steady sort: things not placed keep their order
   }
 
   /** What is held, with one more file in it. */
@@ -418,6 +457,51 @@ const HausCore = (() => {
       left -= sum; i += row.length;
     }
     return rects;
+  }
+
+  /**
+   * Doors: where two rooms lie next to each other, one opening in the wall they share. Side by side, it is
+   * in the middle; one under the other, it is towards the right (off from the end), clear of the names and
+   * of most boxes. A short wall gets a shorter door, clear of the round corners, or none (under least).
+   */
+  function doorsOf(rects, { corner, long, least, off }) {
+    const doors = [], meet = (a, b) => Math.abs(a - b) < 0.01, wall = (a0, a1, b0, b1) => (meet(a1, b0) ? b0 : meet(b1, a0) ? a0 : null);
+    rects.forEach((a, i) => rects.forEach((b, j) => {
+      if (j <= i) return;
+      const sides = [
+        ['beside', wall(a.x, a.x + a.w, b.x, b.x + b.w), Math.max(a.y, b.y), Math.min(a.y + a.h, b.y + b.h)],
+        ['under', wall(a.y, a.y + a.h, b.y, b.y + b.h), Math.max(a.x, b.x), Math.min(a.x + a.w, b.x + b.w)],
+      ];
+      for (const [way, at, from, to] of sides) {
+        const size = Math.min(long, to - from - 2 * corner);
+        if (at === null || size < least) continue;
+        const along = way === 'beside' ? (from + to) / 2 : Math.max(from + corner + size / 2, to - off - size / 2);
+        doors.push({ rooms: [i, j], way, x: way === 'beside' ? at : along, y: way === 'beside' ? along : at, long: size });
+      }
+    }));
+    return doors;
+  }
+
+  const middleOf = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  /** Which of these places (rectangles) a carried thing lands at: the one its middle is nearest to. */
+  function nearestTo(places, x, y, now) {
+    const far = places.map((r) => { const [a, b] = middleOf(r); return Math.hypot(a - x, b - y); });
+    const best = far.indexOf(Math.min(...far));
+    return far[now] - far[best] < 10 ? now : best; // a little slow to change its mind, so nothing flickers
+  }
+  /** The place one step away, by arrow key: along the row, or the nearest one above or below. */
+  function stepFrom(places, i, key) {
+    if (key === 'ArrowLeft') return Math.max(0, i - 1);
+    if (key === 'ArrowRight') return Math.min(places.length - 1, i + 1);
+    const [x, y] = middleOf(places[i]);
+    let best = i, least = Infinity;
+    places.forEach((r, n) => {
+      const [a, b] = middleOf(r), away = key === 'ArrowUp' ? y - b : b - y;
+      if (away < r.height / 2) return; // not in a row that way
+      const far = away * 4 + Math.abs(a - x); // the next row first, then the nearest in it
+      if (far < least) { least = far; best = n; }
+    });
+    return best;
   }
 
   /** Markdown as a short list of blocks. What it does not know stays plain words. */
@@ -495,7 +579,7 @@ const HausCore = (() => {
     return h >>> 0;
   }
 
-  return { lookOf, readNote, wordsOf, hausOf, withNote, needOf, planOf, blocksOf, inlineOf, plain, seedOf };
+  return { lookOf, readNote, wordsOf, hausOf, markOf, withNote, needOf, planOf, doorsOf, nearestTo, stepFrom, blocksOf, inlineOf, plain, seedOf };
 })();
 </script>
 <script>
@@ -513,14 +597,21 @@ const HausCore = (() => {
   const LEAN = 1.5;                                      // degrees a sticky note leans in the open box
   const OPEN_MS = 480, CLOSE_MS = 340, SETTLE_MS = 420;  // a box opens, closes; a new note finds its place
   const SAY_MS = 8000;                                   // how long a line at the bottom stays
+  // A door (long), at least (least), how far from a round corner and from the right end of a wall, and how
+  // far it lies over the rim of each room.
+  const DOOR = { long: 58, least: 34, corner: 30, off: 56, over: 2 };
+  // Picking up: how long a finger rests on a thing first, how far a press may slip and still be a click, how
+  // near the window's edge the page goes along, and how long the others take to make room.
+  const REST_MS = 250, SLIP = 6, EDGE = 84, ASIDE_MS = 240;
   const EASE = 'cubic-bezier(.3,.85,.25,1)';
 
-  const { hausOf, withNote, planOf, blocksOf, inlineOf, seedOf } = HausCore;
+  const { hausOf, markOf, withNote, planOf, doorsOf, nearestTo, stepFrom, blocksOf, inlineOf, seedOf } = HausCore;
   const $ = (id) => document.getElementById(id);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   let held = { name: '', folders: [], files: [] };   // what the folder says
-  let haus = hausOf(held);                           // the haus it makes
+  let places = {};                                   // where you put things, as marks (see "things stay")
+  let haus = hausOf(held, places);                   // the haus it makes
   let host = null;                                   // who holds the folder (an origin); null: the example on this page
   let cell = WIDE, k = 1;
   let open = null, reading = null;                   // the open box and the thing being read, as drawn
@@ -593,16 +684,18 @@ const HausCore = (() => {
       return n;
     });
   }
+  const KEYS = 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown'; // the way to move something without dragging
   const howMany = (n) => (n === 0 ? 'an empty box' : n === 1 ? 'a box with 1 thing' : `a box with ${n} things`);
   const boxEl = (box) => el('li', { class: 'box', 'data-path': box.path },
     el('span', { class: 'box__back' }),
     el('div', { class: 'box__in', 'aria-hidden': 'true' }, ...peeking(box)),
     el('div', { class: 'box__front' }, el('h3', { class: 'box__name' }, box.name)),
-    el('button', { type: 'button', class: 'press', 'aria-label': `${box.name}, ${howMany(box.notes.length)}`, onclick: () => go(box.path) }));
+    el('button', { type: 'button', class: 'press', 'aria-label': `${box.name}, ${howMany(box.notes.length)}`, 'aria-keyshortcuts': KEYS, onclick: () => go(box.path) }));
   const roomEl = (room, i) => el('section', { class: 'room', 'aria-label': room.name, style: { '--sun': `var(--sun-${i % 4})` } },
     el('h2', {}, room.name), room.boxes.length ? el('ul', { class: 'boxes' }, ...room.boxes.map(boxEl)) : null);
 
   function drawHaus() {
+    letGo();
     $('hausName').textContent = haus.name;
     document.title = `${haus.name} \u00b7 Haus`;
     const plan = $('plan'), had = plan.contains(document.activeElement) && document.activeElement.closest('.box')?.dataset.path;
@@ -613,6 +706,8 @@ const HausCore = (() => {
       const r = laid.rects[i];
       Object.assign(room.style, { left: `${r.x + cell.side}px`, top: `${r.y + cell.apart}px`, width: `${r.w - 2 * cell.side}px`, height: `${r.h - 2 * cell.apart}px` });
     });
+    plan.append(...doorsOf(laid.rects, DOOR).map((d) => el('i', { class: `door door--${d.way}`, 'aria-hidden': 'true', 'data-rooms': d.rooms.join(' '),
+      style: { left: `${Math.round(d.x)}px`, top: `${Math.round(d.y)}px`, '--long': `${Math.round(d.long)}px`, '--deep': `${2 * ((d.way === 'beside' ? cell.side : cell.apart) + DOOR.over)}px` } })));
     if (open) boxAt(open.path)?.classList.add('is-out');
     if (had) boxAt(had)?.querySelector('button').focus({ preventScroll: true });
   }
@@ -651,6 +746,7 @@ const HausCore = (() => {
     show();
   }
   function show() {
+    letGo();
     const parts = here().split('/'), box = boxOf(parts.slice(0, 2).join('/'));
     const note = parts.length > 2 && box?.notes.find((n) => n.path === here() && n.look !== 'file');
     if (reading && reading.path !== note?.path) putBack();
@@ -660,6 +756,8 @@ const HausCore = (() => {
   }
   addEventListener('popstate', show);
   document.addEventListener('keydown', (e) => {
+    if (carried) { if (e.key === 'Escape') { e.preventDefault(); putDown(false); } return; }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.startsWith('Arrow') && e.target.matches?.('.press')) { moveByKey(e); return; }
     if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !(open || reading)) return;
     if (document.querySelector('.bh-belt.is-open, .bh-belt-hint')) return; // the belt closes first
     back();
@@ -668,10 +766,22 @@ const HausCore = (() => {
   /** Empty space is the way back. A press that began on a thing (marking words, say) is not one. */
   function emptyIsBack(view) {
     let began = false;
-    const empty = (t) => !t.closest('.note, button, a');
-    view.addEventListener('pointerdown', (e) => { began = e.button === 0 && empty(e.target); });
-    view.addEventListener('click', (e) => { const yes = began && empty(e.target); began = false; if (yes) { knowsBack = true; back(); } });
+    const empty = (e) => covered(e) || !e.target.closest('.note, button, a');
+    view.addEventListener('pointerdown', (e) => { began = e.button === 0 && empty(e); }, true);
+    view.addEventListener('click', (e) => {
+      const yes = began && empty(e);
+      began = false;
+      if (covered(e)) { e.preventDefault(); e.stopPropagation(); }
+      if (yes) { knowsBack = true; back(); }
+    }, true);
   }
+  /** On a phone the ground covers the foot of the screen. What lies under it is empty space, to a press. */
+  function covered(e) {
+    if (e.type === 'click' && !e.detail) return false; // a key pressed it
+    const r = $('covered').getBoundingClientRect();
+    return r.height > 0 && e.clientY > r.top;
+  }
+  $('plan').addEventListener('click', (e) => { if (covered(e)) e.stopPropagation(); }, true);
 
   // ---- motion ---------------------------------------------------------------------------------------
   const angleOf = (n) => { const a = getComputedStyle(n).rotate; return a === 'none' ? '0deg' : a; };
@@ -680,6 +790,12 @@ const HausCore = (() => {
     // Told only its end, a motion starts from where the thing is. Chrome forgets the angle then, so it is told.
     if (frames.length === 1 && frames[0].rotate) frames = [{ rotate: angleOf(n) }, frames[0]];
     return n.animate(frames, { duration, easing: EASE, fill: 'both', ...more });
+  }
+  /** A thing that lies at its new place already goes there from where it was seen. */
+  function glide(n, from, duration, first) {
+    const far = between(from, flat(n));
+    if (far.split(' ').every((d) => Math.abs(parseFloat(d)) < 1)) return null;
+    return move(n, [{ translate: far, ...first }, { translate: '0px 0px' }], duration, { fill: 'backwards' });
   }
   const mid = (r) => [r.left + r.width / 2, r.top + r.height / 2];
   const between = (a, b) => { const [ax, ay] = mid(a), [bx, by] = mid(b); return `${ax - bx}px ${ay - by}px`; };
@@ -701,17 +817,19 @@ const HausCore = (() => {
   // ---- an open box ----------------------------------------------------------------------------------
   function openBox(box) {
     const coarse = matchMedia('(hover: none)').matches;
-    const list = el('ul', { class: 'open__things' });
+    const list = el('ul', { class: 'open__things' }), back1 = `${coarse ? 'Tap' : 'Click'} the empty space to go back.`;
+    const move1 = box.notes.length < 2 ? '' : coarse ? ' Rest a finger on a note to move it.' : ' Drag a note to move it.';
     const name = el('h2', { class: 'open__name', id: 'openName' }, box.name);
     const sheet = el('div', { class: 'open__sheet' }), cover = el('div', { class: 'open__cover' });
     const view = el('section', { class: 'open', role: 'dialog', 'aria-labelledby': 'openName', tabindex: '-1' },
       el('div', { class: 'open__body' }, sheet, name, list, cover,
-        knowsBack ? null : el('p', { class: 'hint' }, `${coarse ? 'Tap' : 'Click'} the empty space to go back.`),
+        knowsBack ? null : el('p', { class: 'hint' }, back1 + move1),
         el('button', { type: 'button', class: 'way-back', onclick: back }, 'Back to the haus')));
     open = { path: box.path, view, list, name, sheet, cover, things: new Map() };
     list.append(el('li', {}, blankEl(box)));
     fill(box);
     emptyIsBack(view);
+    canPickUp(list);
     const from = boxAt(box.path);
     from?.scrollIntoView({ block: 'nearest' });
     document.body.append(view);
@@ -743,24 +861,26 @@ const HausCore = (() => {
   function grow(box, backwards, o = open) {
     if (still.matches) return;
     const ms = backwards ? CLOSE_MS : OPEN_MS, way = (shut, wide) => (backwards ? [shut] : [shut, wide]);
+    // once it is open nothing is held any more, so a note can straighten under the pointer again
+    const go = (n, frames, time, more) => move(n, frames, time, { fill: backwards ? 'both' : 'backwards', ...more });
     const body = o.view.firstElementChild.getBoundingClientRect(), f = box.querySelector('.box__front').getBoundingClientRect();
     const inset = `${f.top - body.top}px ${body.right - f.right}px ${body.bottom - f.bottom}px ${f.left - body.left}px`;
-    const shut = { inset, borderRadius: '4px 4px 13px 13px' }, wide = { inset: '0px', borderRadius: '24px' };
-    move(o.sheet, way(shut, wide), ms);
-    move(o.cover, way(shut, wide), ms);
+    const shut = { inset, borderRadius: '4px 4px 13px 13px' }, wide = { inset: '0px', borderRadius: getComputedStyle(o.sheet).borderTopLeftRadius };
+    go(o.sheet, way(shut, wide), ms);
+    go(o.cover, way(shut, wide), ms);
     // the front's glass lies over the things until they are out
-    move(o.cover, backwards ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], ms * .5, { delay: backwards ? ms * .4 : 0, easing: 'ease' });
+    go(o.cover, backwards ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], ms * .5, { delay: backwards ? ms * .4 : 0, easing: 'ease' });
     const named = box.querySelector('.box__name').getBoundingClientRect(), name = flat(o.name);
-    move(o.name, way({ translate: between(named, name), scale: (17 * k) / parseFloat(getComputedStyle(o.name).fontSize) }, { translate: '0px 0px', scale: 1 }), ms);
+    go(o.name, way({ translate: between(named, name), scale: (17 * k) / parseFloat(getComputedStyle(o.name).fontSize) }, { translate: '0px 0px', scale: 1 }), ms);
     const peeks = new Map([...box.querySelectorAll('.box__in > .note')].map((n) => [n.dataset.path, n]));
     for (const li of o.list.children) {
       const big = li.firstElementChild, small = peeks.get(li.dataset.path ?? '');
       if (small) {
-        move(big, way({ translate: between(small.getBoundingClientRect(), flat(big)), scale: PEEK.size * k, rotate: small.style.getPropertyValue('--pa') || '0deg' }, { translate: '0px 0px', scale: 1, rotate: angleOf(big) }), ms);
-      } else if (backwards) move(big, [{ opacity: 0 }], ms * .5, { easing: 'ease' });
-      else move(big, [{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], ms, { easing: 'linear' }); // the name has passed by then
+        go(big, way({ translate: between(small.getBoundingClientRect(), flat(big)), scale: PEEK.size * k, rotate: small.style.getPropertyValue('--pa') || '0deg' }, { translate: '0px 0px', scale: 1, rotate: angleOf(big) }), ms);
+      } else if (backwards) go(big, [{ opacity: 0 }], ms * .5, { easing: 'ease' });
+      else go(big, [{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], ms, { easing: 'linear' }); // the name has passed by then
     }
-    for (const quiet of o.view.querySelectorAll('.hint')) move(quiet, backwards ? [{ opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: .85 }, { opacity: 1 }], ms * 1.3, { easing: 'ease' });
+    for (const quiet of o.view.querySelectorAll('.hint')) go(quiet, backwards ? [{ opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: .85 }, { opacity: 1 }], ms * 1.3, { easing: 'ease' });
   }
 
   /** The things in the open box, after the blank one. What is already drawn moves over, nothing is drawn twice. */
@@ -771,7 +891,8 @@ const HausCore = (() => {
       const sign = JSON.stringify([note.look, note.title, note.body]), old = things.get(note.path);
       if (old?.sign === sign) return old.li;
       const drawn = noteEl(note);
-      if (note.look !== 'file') drawn.append(el('button', { type: 'button', class: 'press', 'aria-label': `Read ${note.name}`, onclick: () => go(note.path) }));
+      drawn.append(note.look === 'file' ? el('div', { class: 'press', role: 'group', tabindex: '0', 'aria-label': `${note.name}, a file`, 'aria-keyshortcuts': KEYS })
+        : el('button', { type: 'button', class: 'press', 'aria-label': `Read ${note.name}`, 'aria-keyshortcuts': KEYS, onclick: () => go(note.path) }));
       const li = el('li', { 'data-path': note.path }, drawn);
       things.set(note.path, { sign, li });
       return li;
@@ -782,13 +903,140 @@ const HausCore = (() => {
     for (const li of next) {
       const from = was.get(li) ?? (li.dataset.path === born ? was.get(first) : null);
       if (!from?.width) continue;
-      const far = between(from, flat(li.firstElementChild));
-      if (far.split(' ').every((d) => Math.abs(parseFloat(d)) < 1)) continue;
-      const isBorn = li.dataset.path === born;
-      if (isBorn) li.style.zIndex = 1;
-      const a = move(li.firstElementChild, [{ translate: far, ...(isBorn && { rotate: '0deg' }) }, { translate: '0px 0px' }], SETTLE_MS, { fill: 'backwards' });
-      if (a) a.onfinish = () => { li.style.zIndex = ''; }; else li.style.zIndex = '';
+      const isBorn = li.dataset.path === born, a = glide(li.firstElementChild, from, SETTLE_MS, isBorn && { rotate: '0deg' });
+      if (a && isBorn) { li.style.zIndex = 1; a.onfinish = () => { li.style.zIndex = ''; }; }
     }
+  }
+
+  // ---- picking things up -----------------------------------------------------------------------------
+  // One hand for boxes in their room and things in their open box. A mouse lifts by moving. A finger rests a
+  // moment first, so the page still scrolls. What is carried leaves a gap where it would lie, the others make
+  // room, and rooms, doors and the blank one hold still. Let go elsewhere, or Escape, and it goes back.
+  let carried = null;                                // what is in the hand
+  let putAt = -1e9;                                  // when it was put down: the click that comes with that is no click
+  let ranAt = -1e9;                                  // when the page last scrolled: a finger that stops it picks nothing up
+  const thingAt = (n) => n.closest('.box, .open__things > li[data-path]');
+  const rowOf = (li) => [...li.parentNode.children].filter((n) => n.dataset.path);
+  const bodyOf = (li) => (li.classList.contains('box') ? li : li.firstElementChild);
+  const inside = (path) => path.slice(0, path.lastIndexOf('/'));
+  const slots = (row) => row.map((n) => flat(bodyOf(n)));
+
+  function canPickUp(list) {
+    list.addEventListener('pointerdown', press);
+    // the page holds still under a finger that carries something
+    list.addEventListener('touchmove', (e) => { if (carried && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  addEventListener('scroll', () => { ranAt = performance.now(); if (carried) carryTo(carried.at); }, { capture: true, passive: true });
+  addEventListener('contextmenu', (e) => { if (carried) e.preventDefault(); });
+  addEventListener('pointerdown', () => { putAt = -1e9; }, true);
+  addEventListener('click', (e) => { if (performance.now() - putAt < 400) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
+  function press(e) {
+    const li = e.target.closest('.press') && thingAt(e.target);
+    if (!li || carried || e.button !== 0 || !e.isPrimary || covered(e)) return;
+    const from = { x: e.clientX, y: e.clientY }, finger = e.pointerType !== 'mouse';
+    if (finger && performance.now() - ranAt < 120) return;
+    let now = from, mine = null;
+    const lift = () => { if (!li.isConnected || carried) { stop(); return; } mine = pickUp(li, from); carryTo(now); };
+    const rest = finger ? setTimeout(lift, REST_MS) : 0;
+    const moved = (v) => {
+      if (v.pointerId !== e.pointerId) return;
+      if (!v.buttons) { over(v); return; } // it was let go where the page could not hear it
+      now = { x: v.clientX, y: v.clientY };
+      if (mine) { if (carried === mine) carryTo(now); } else if (Math.hypot(now.x - from.x, now.y - from.y) >= SLIP) { if (finger) stop(); else lift(); }
+    };
+    const over = (v) => {
+      if (v.pointerId !== e.pointerId) return;
+      stop();
+      if (mine && carried === mine) putDown(v.type !== 'pointercancel');
+      if (mine) putAt = performance.now();
+    };
+    const stop = () => { clearTimeout(rest); removeEventListener('pointermove', moved); removeEventListener('pointerup', over); removeEventListener('pointercancel', over); };
+    addEventListener('pointermove', moved); addEventListener('pointerup', over); addEventListener('pointercancel', over);
+  }
+  function pickUp(li, from) {
+    const body = bodyOf(li), r = flat(body), view = li.closest('.open'), thing = body.cloneNode(true);
+    thing.querySelector('.press')?.remove();
+    thing.classList.remove('is-carried');
+    const layer = el('div', { class: 'carried', 'aria-hidden': 'true', style: { width: `${r.width}px`, height: `${r.height}px` } }, thing);
+    for (const v of ['--box-w', '--box-h', '--k', '--peek']) layer.style.setProperty(v, $('plan').style.getPropertyValue(v));
+    document.body.append(layer);
+    document.body.classList.add('is-carrying');
+    li.classList.add('is-carried');
+    carried = { li, layer, home: rowOf(li).indexOf(li), dx: from.x - r.left, dy: from.y - r.top, w: r.width, h: r.height, at: from, startY: from.y,
+      zone: view ? view.firstElementChild : li.closest('.room'), scroller: view ?? document.scrollingElement, frame: 0 };
+    goAlong();
+    return carried;
+  }
+  function carryTo(at) {
+    const c = carried, left = at.x - c.dx, top = at.y - c.dy, x = left + c.w / 2, y = top + c.h / 2, z = c.zone.getBoundingClientRect();
+    const all = [...c.li.parentNode.children], before = all.length - rowOf(c.li).length; // the blank one holds still: over it means first
+    c.at = at;
+    c.layer.style.translate = `${left}px ${top}px`;
+    const within = x > z.left && x < z.right && y > z.top && y < z.bottom;
+    shift(c.li, within ? Math.max(0, nearestTo(slots(all), x, y, all.indexOf(c.li)) - before) : c.home);
+  }
+  /** Near the window's edge the page goes along, as far as it goes. Not where the thing was picked up: the hand has to go there. */
+  function goAlong() {
+    const c = carried;
+    if (!c) return;
+    const top = Math.min(EDGE, c.startY), foot = Math.max(innerHeight - EDGE, c.startY), by = c.at.y < top ? c.at.y - top : Math.max(0, c.at.y - foot);
+    if (by) c.scroller.scrollTop += Math.max(-EDGE, Math.min(EDGE, by)) / 6;
+    c.frame = requestAnimationFrame(goAlong);
+  }
+  /** Gives a thing another place in its row. The others move past it: a finger may rest on it, and must not lose it. */
+  function shift(li, to) {
+    const row = rowOf(li), from = row.indexOf(li);
+    if (to === from) return;
+    const others = to > from ? row.slice(from + 1, to + 1) : row.slice(to, from), was = others.map((n) => bodyOf(n).getBoundingClientRect());
+    if (to > from) li.before(...others); else li.after(...others);
+    others.forEach((n, i) => glide(bodyOf(n), was[i], ASIDE_MS));
+  }
+  function putDown(here) {
+    const { li, layer, home, frame } = carried;
+    carried = null;
+    cancelAnimationFrame(frame);
+    document.body.classList.remove('is-carrying');
+    if (!here) shift(li, home);
+    const row = rowOf(li), body = bodyOf(li), r = flat(body), lies = () => { layer.remove(); if (carried?.li !== li) li.classList.remove('is-carried'); };
+    if (row.indexOf(li) !== home) remember(li, row);
+    move(layer.firstElementChild, [{ scale: 1, rotate: angleOf(body) }], ASIDE_MS);
+    const a = move(layer, [{ translate: layer.style.translate }, { translate: `${r.left}px ${r.top}px` }], ASIDE_MS);
+    if (a) a.onfinish = lies; else lies();
+  }
+  /** Whatever is in the hand is let go at once, where it was: the folder changed, or the box closes. */
+  function letGo() {
+    if (carried) { const { li, home, frame } = carried; carried = null; cancelAnimationFrame(frame); document.body.classList.remove('is-carrying'); shift(li, home); }
+    for (const n of document.querySelectorAll('.carried')) n.remove();
+    for (const n of document.querySelectorAll('.is-carried')) n.classList.remove('is-carried');
+  }
+  function moveByKey(e) {
+    const li = thingAt(e.target), row = rowOf(li), now = row.indexOf(li), to = stepFrom(slots(row), now, e.key), was = bodyOf(li).getBoundingClientRect();
+    e.preventDefault();
+    if (to === now) return;
+    shift(li, to);
+    glide(bodyOf(li), was, ASIDE_MS);
+    remember(li, rowOf(li));
+    li.scrollIntoView({ block: 'nearest' });
+    const { path } = li.dataset, thing = boxOf(path) ?? boxOf(inside(path))?.notes.find((n) => n.path === path);
+    say(`${thing.name} is now ${to + 1} of ${row.length}.`, false, true); // whoever sees it saw it move
+  }
+
+  // ---- things stay where you put them ------------------------------------------------------------------
+  // In this browser only, for each folder. What is kept are marks, not names, so it says nothing about the
+  // folder, and the folder and its notes never hear of it.
+  let recalled = null;                               // whose places these are
+  const placesKey = () => `bh-haus-places:${host ? markOf(held.name) : 'example'}`;
+  function remember(li, row) {
+    places[markOf(inside(li.dataset.path))] = row.map((n) => markOf(n.dataset.path));
+    haus = hausOf(held, places);
+    try { localStorage.setItem(placesKey(), JSON.stringify(places)); } catch { /* this browser keeps nothing: they stay until the page is closed */ }
+  }
+  function recall() {
+    if (recalled === placesKey()) return;
+    recalled = placesKey();
+    places = {};
+    try { places = Object(JSON.parse(localStorage.getItem(recalled))); } catch { /* nothing kept, or not to be read */ }
   }
 
   // ---- read one large --------------------------------------------------------------------------------
@@ -870,7 +1118,8 @@ const HausCore = (() => {
   }
   /** What is held changed: the haus is drawn again, and an open box keeps its place and your words. */
   function settle(born = null) {
-    haus = hausOf(held);
+    recall();
+    haus = hausOf(held, places);
     drawHaus();
     const box = open && boxOf(open.path);
     if (box) fill(box, born);
@@ -881,8 +1130,9 @@ const HausCore = (() => {
 
   // ---- what is really happening, in one line ---------------------------------------------------------
   let quiet = 0;
-  function say(line, stay = false) {
+  function say(line, stay = false, onlySpoken = false) {
     clearTimeout(quiet);
+    $('said').classList.toggle('is-spoken', onlySpoken);
     $('said').textContent = line;
     if (!stay) quiet = setTimeout(() => { $('said').textContent = ''; }, SAY_MS);
   }
@@ -921,6 +1171,7 @@ const HausCore = (() => {
   // ---- the first drawing ------------------------------------------------------------------------------
   const example = [...document.querySelectorAll('script[type="text/markdown"][data-path]')].map((s, i) => ({ path: s.dataset.path, md: s.textContent.replace(/^\n/, ''), at: -i }));
   held = { name: 'A small haus', folders: [], files: example };
+  canPickUp($('plan'));
   settle();
   let due = 0;
   addEventListener('resize', () => { cancelAnimationFrame(due); due = requestAnimationFrame(drawHaus); });

@@ -14,6 +14,7 @@ Development session history and completed work.
 - **`closed.js`**: its outside, a small haus with a lit room for each room, on the shelf and on its card.
 - **`publishPages()`** also publishes the page a visualizer names as `"holder"` in its manifest, at `<name>/folder/`. No other visualizer has the key, so nothing else changes.
 - **Checked on a real disk**, on a copy of a real folder, in Chrome for Testing: twelve awkward notes added (a taken name, other scripts, emoji, only signs, 400 letters), every older file the same to the byte.
+- **Doors and picking up** (December 20): where two rooms lie next to each other there is a door, and boxes in a room and notes in an open box can be carried to another place, by mouse, finger or Alt and an arrow key. The order is remembered in the browser only, as marks without names, and the folder never hears of it. On a phone the ground comes up under the tool belt's round button, so no box lies under it. New interface principle: "Most things can be picked up" (`docs/architecture/ui-principles.md` #36).
 - Found on the way: Chrome takes no invisible characters in a file's name, and forgets an angle when an animation names only its end (`lib/visualizers/haus/DECISIONS.md`).
 - **Not done:** published nowhere yet. The word a box's page uses for what it holds is still a draft.
 

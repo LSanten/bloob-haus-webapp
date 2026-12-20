@@ -24,8 +24,38 @@ from the side, grain in the world and never on a thing. No request leaves the pa
 pointed at by its words. The whole page is `data-private`, and the address goes without its `#` part,
 which is the path into the folder.
 
+## 2026-12-20: doors, and things you can pick up
+
+**A door is worked out, not written down.** `doorsOf` finds every two rooms that share a wall, from
+wherever the plan put them, and gives each pair one door: in the middle when they lie side by side,
+towards the right when one lies under the other, where no name and seldom a box is. A wall that is too
+short has none.
+
+**Where you put things stays in this browser.** The haus only ever adds a file, and the order of things
+is not something the notes say. So nothing is handed to the holder and nothing is written. What is kept
+are marks made from the paths, because other pages at the same address can read the same storage, and a
+list of someone's file names should not lie there. Cost: another browser shows its own order, and two
+folders with the same name share one set of places.
+
+**The others move, the carried one stays in the page.** A finger that rests on something loses it when
+that element is taken out and put back. So `shift()` moves the neighbours past it, and what follows the
+hand is a copy.
+
+**A press has to mean it.** A mouse lifts after 6 px, so a click that slips still opens. A finger rests
+250 ms first, and one that only stops a running page picks nothing up. The page goes along near the
+window's edge only once the hand goes there. Let go elsewhere, Escape, or a folder that changed
+meanwhile: it goes back to where it was.
+
+**On a phone the ground comes up under the round button**, instead of the button moving: it is the tool
+belt's, the same on every visualizer. What scrolls there fades out, and the strip counts as empty space.
+
 ## Found on the way
 
+- **The closed tool belt takes presses beside its button.** An unseen strip, 140 by 40 px, belongs to the
+  tools that show when it opens (`.bh-belt__side`, `_engine/belt.js`). On a phone the haus has only ground
+  there. Every visualizer shares the belt, so it is not changed here.
+- **A page may never hear a button come up**: ctrl and click on a Mac opens a menu instead. A press that
+  moves with no button down is over.
 - **Chrome refuses more names than the disk does.** It was asked about every character: it takes none
   that can't be seen, not even the joiner inside a family emoji, and no name that starts with `.` or
   `~`. `allowed()` in `folder.html` follows that. If it refuses a name anyway, the note is called by the
@@ -46,7 +76,8 @@ which is the path into the folder.
 
 Sizes, timings and how many things peek out are the dials at the top of the page's script. Also only a
 first choice: newest first; a click reads one note large; a file that isn't a note shows its name and
-does not open; "Click the empty space to go back." shows until it was used once.
+does not open; the line at the foot of an open box shows until the empty space was used once; a new box
+stands last; where a door sits in its wall (`DOOR`).
 
 ## Not there yet, on purpose
 

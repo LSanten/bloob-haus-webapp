@@ -6,6 +6,17 @@ Development session history and completed work.
 
 ## Session Log
 
+### Session 78 — December 19, 2026: the haus, rooms and boxes (branch `feat/haus-visualizer`, not merged)
+**Worked on:** the first visualizer that draws a whole folder instead of one note (`lib/visualizers/haus/`).
+
+- **`page.html`** draws it: the folders are rooms on one plane, the folders in them boxes, and what is in a box peeks out of it. A box grows open, a note can be read large, and empty space, Escape and the back button all go back. An open box starts with an empty note to write on. On its own the page shows a small made-up haus.
+- **`folder.html`** opens a folder on your computer (Chrome or Edge), hands it to the page and is the only one that writes. It only adds: one new file with only the words, named after the first of them. The folder is read again when you come back to the tab.
+- **`closed.js`**: its outside, a small haus with a lit room for each room, on the shelf and on its card.
+- **`publishPages()`** also publishes the page a visualizer names as `"holder"` in its manifest, at `<name>/folder/`. No other visualizer has the key, so nothing else changes.
+- **Checked on a real disk**, on a copy of a real folder, in Chrome for Testing: twelve awkward notes added (a taken name, other scripts, emoji, only signs, 400 letters), every older file the same to the byte.
+- Found on the way: Chrome takes no invisible characters in a file's name, and forgets an angle when an animation names only its end (`lib/visualizers/haus/DECISIONS.md`).
+- **Not done:** published nowhere yet. The word a box's page uses for what it holds is still a draft.
+
 ### Session 77 — November 16, 2026: the letter moves in (branch `letter-visualizer`, not merged)
 **Worked on:** H1 of "one home for drawing code" (cloud `docs/DECISIONS.md`, 2026-11-16): the letter's pure drawing code now lives in `lib/visualizers/letter/`.
 

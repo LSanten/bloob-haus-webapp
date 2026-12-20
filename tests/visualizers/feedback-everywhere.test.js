@@ -10,6 +10,8 @@ const belt = read("lib/visualizers/_engine/belt.js");
 const own = {
   cells: read("lib/visualizers/cells/page.html"),
   compass: read("lib/visualizers/compass/page.html"),
+  haus: read("lib/visualizers/haus/page.html"),
+  "haus, opening a folder": read("lib/visualizers/haus/folder.html"),
 };
 
 describe("feedback reads the same everywhere", () => {
@@ -33,6 +35,11 @@ describe("feedback reads the same everywhere", () => {
       expect(src).not.toMatch(/fetch\([^)]*api\/feedback/);
     });
   }
+  it("haus: what people wrote is marked private, so pointing at it never sends a word of it", () => {
+    // belt.js names what you point at by its words, unless it sits in something marked data-private
+    expect(belt).toMatch(/const PRIVATE = "[^"]*\[data-private\]/);
+    expect(own.haus).toMatch(/<body[^>]* data-private[ >]/);
+  });
   it("cells: its own tools ride in the belt, as page tools", () => {
     expect(own.cells).toMatch(/id: 'cells', label: 'Edit the cells'/);
     expect(own.cells).toMatch(/id: 'dials', label: 'Dials: tune the feel'/);

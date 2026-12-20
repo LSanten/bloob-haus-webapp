@@ -100,7 +100,8 @@ page is the "browser fallback" host and its own renderer at once.
 (`publishPages()` in `scripts/build-visualizer-editor.js`). The site builders skip such a folder:
 it has no `index.js`, no `browser.js` and no stylesheet. An app that embeds the page holds the note
 and talks to it in three messages (`making-visualizers.md` → "A page another app can hold"). This
-makes an embedding app another host beside the three below. First: `cells`.
+makes an embedding app another host beside the three below. First: `cells`. A page that reads a whole
+folder is held the same way, and can bring its own holder (`"holder"` in its manifest). First: `haus`.
 
 ---
 

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open a folder · Haus · Bloob Haus visualizers</title>
+<!-- The holder (2026-12-19): it opens a folder on this computer, hands it to the haus (page.html, in the
+     frame), and is the only one that writes. It only ever adds a file. The haus never learns where its
+     notes live, so one day another holder can stand here and the haus stays the same. schema.md has the
+     messages between them. -->
+<style>
+:root{color-scheme:light;
+  --bg-color:#f8f1d8;--world-1:#fbe6a4;--world-2:#f8dcc0;--world-3:#eef0cf;
+  --text-color:#2a2418;--text-light:#6f6347;--accent-color:#a97c1a;--link-color:#7d5a0f;--border-color:rgba(130,100,40,.2);
+  --card-bg:#fffdf6;--surface-text-color:#2a2418;--light-x:1;--light-y:0;
+  --font-heading:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --haus-glass:rgba(255,252,240,.5);--haus-line:rgba(169,124,26,.34);--haus-halo:rgba(226,172,62,.2);--haus-glow:rgba(226,172,62,.42);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .06  0 0 0 1.9 -.78'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--grain-strength:.22}
+:root[data-sky=night]{color-scheme:dark;
+  --bg-color:#1a1812;--world-1:#2f2913;--world-2:#34241a;--world-3:#1c2117;
+  --text-color:#f3ecda;--text-light:#c4b48f;--accent-color:#e9c162;--link-color:#f0cf7e;--border-color:rgba(255,236,190,.16);
+  --card-bg:#24211a;--surface-text-color:#f3ecda;--light-x:.85;--light-y:.12;
+  --haus-glass:rgba(255,244,214,.06);--haus-line:rgba(233,193,98,.32);--haus-halo:rgba(233,193,98,.12);--haus-glow:rgba(233,193,98,.3);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  0 0 0 1.9 -.78'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--grain-strength:.16}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg-color);-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--text-color);font:17px/1.55 var(--font-body);overflow-x:clip}
+[hidden]{display:none!important}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(circle at calc(var(--light-x)*100%) calc(var(--light-y)*100%),var(--world-1),transparent 56%),
+  radial-gradient(circle at 6% 30%,var(--world-2),transparent 48%),radial-gradient(circle at 48% 100%,var(--world-3),transparent 60%),var(--bg-color)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--grain);opacity:var(--grain-strength)}
+.start{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;padding:32px 22px 110px;text-align:center;transition:opacity .3s ease}
+.start svg{width:min(230px,56vw);height:auto;margin-bottom:6px;overflow:visible}
+.start h1{margin:0;font:400 clamp(26px,4vw,34px)/1.2 var(--font-heading);letter-spacing:-.005em}
+.start p{margin:0;max-width:44ch;color:var(--text-light)}
+.start .start__way{font:400 19px/1.5 var(--font-heading);color:var(--text-color)}
+.choose{margin:12px 0 2px;min-height:46px;padding:0 26px;border:0;border-radius:23px;cursor:pointer;color:inherit;font:400 19px/1 var(--font-heading);background:var(--haus-glass);box-shadow:0 0 0 1px var(--accent-color),0 0 18px var(--haus-halo);transition:box-shadow .25s}
+.choose:hover,.choose:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent-color),0 0 26px var(--haus-glow)}
+.choose:disabled{opacity:.6;cursor:default}
+.start a{font-size:14.5px;line-height:34px;color:var(--text-light);text-decoration:none}
+.start a:hover,.start a:focus-visible{outline:none;color:var(--link-color);text-decoration:underline;text-underline-offset:3px}
+.said{min-height:1.55em;overflow-wrap:anywhere}
+/* The haus arrives in its frame; this page's own belt steps aside for the one the haus wears. */
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;visibility:hidden;scale:.97;transition:opacity .42s ease,scale .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s}
+.is-open iframe{opacity:1;visibility:visible;scale:1;transition-delay:0s}
+.is-open .start{opacity:0}
+.is-open .bh-belt{display:none}
+@media (prefers-reduced-motion:reduce){iframe,.start{transition:none;scale:1}}
+</style>
+<script>(function(){try{var s=localStorage.getItem('bh-sky');if(s==='night'||(s==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.sky='night'}catch(e){}})();</script>
+</head>
+<body>
+<main class="start" id="start">
+  <svg viewBox="40 16 180 144" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="color:var(--accent-color)">
+    <path d="M64 71V144a8 8 0 0 0 8 8H188a8 8 0 0 0 8-8V71L130 29Z" fill="var(--haus-glass)" stroke="none"/>
+    <path d="M64 71V144a8 8 0 0 0 8 8H188a8 8 0 0 0 8-8V71M50 80 130 29l80 51"/>
+    <rect x="76" y="84" width="108" height="56" rx="9" stroke-dasharray="3 4" stroke-opacity=".7"/>
+  </svg>
+  <h1>Open a folder as a haus</h1>
+  <p class="start__way">Folders in it become rooms. The folders inside those become boxes.</p>
+  <p id="can">This page only ever adds: a note you write becomes a new file. It never changes, moves or deletes one. Nothing leaves this computer.</p>
+  <p id="cannot" hidden>This browser can't open a folder for a page. Chrome or Edge on a computer can.</p>
+  <button type="button" class="choose" id="choose">Choose a folder</button>
+  <p class="said" id="said" role="status"></p>
+  <a href="../">← the small haus</a>
+</main>
+<iframe id="frame" src="../" title="Your folder as a haus" inert></iframe>
+
+<script id="holder-core">
+// The holder's pure part: what it reads, how it names a new file, and how it adds one. It is handed
+// folder handles (the browser's File System Access API) and knows nothing of how a haus looks.
+// haus.test.js runs this script as it is.
+const HolderCore = (() => {
+  const OWN_PAGE = '_index.md';
+  const LONGEST = 48, MOST_BYTES = 200;      // a file's name: at most this many letters, and bytes (a disk takes 255)
+  const BIG = 1_000_000;                     // a longer file is drawn as a thing with a name, not read
+  const MOST_NOTES = 3000;                   // more than this is not a haus one can look at yet
+
+  const isNote = (name) => /\.md$/i.test(name);
+  // Hidden and system things, and the browser's own half-written files, are not part of the haus.
+  const isOurs = (name) => !/^[._]|\.crswap$/i.test(name) && name !== 'node_modules';
+
+  /** Reads two folders deep: rooms, their boxes, and the files in those. Everything else is left unread. */
+  async function readFolder(root, say = () => {}, most = MOST_NOTES) {
+    const folders = [], files = [], boxes = new Map();
+    let notes = 0;
+    const inside = async (dir) => {
+      const all = [];
+      for await (const e of dir.values()) all.push(e);
+      return all.sort((a, b) => (a.name < b.name ? -1 : 1));
+    };
+    const folderIn = (all) => all.filter((e) => e.kind === 'directory' && isOurs(e.name));
+    const ownPage = async (all, at) => {
+      const page = all.find((e) => e.kind === 'file' && e.name === OWN_PAGE);
+      if (page) files.push({ path: at + OWN_PAGE, md: await (await page.getFile()).text() });
+    };
+    const readThing = async (e, path) => {
+      const f = await e.getFile();
+      return isNote(e.name) && f.size <= BIG ? { path, md: await f.text(), at: f.lastModified } : { path, at: f.lastModified };
+    };
+    const top = await inside(root);
+    await ownPage(top, '');
+    for (const room of folderIn(top)) {
+      folders.push(room.name);
+      const inRoom = await inside(room);
+      await ownPage(inRoom, `${room.name}/`);
+      for (const box of folderIn(inRoom)) {
+        const path = `${room.name}/${box.name}`, inBox = await inside(box);
+        folders.push(path);
+        boxes.set(path, box);
+        await ownPage(inBox, `${path}/`);
+        const things = inBox.filter((e) => e.kind === 'file' && isOurs(e.name));
+        notes += things.filter((e) => isNote(e.name)).length;
+        if (notes > most) throw new Error(`This folder has more than ${most} notes, and the haus can't show that many yet. A smaller folder works.`);
+        files.push(...await Promise.all(things.map((e) => readThing(e, `${path}/${e.name}`))));
+        say({ name: box.name, notes });
+      }
+    }
+    return { name: root.name, folders, files, boxes };
+  }
+
+  /** Whether the folder, read again, still says the same. */
+  function sameAs(a, b) {
+    const print = (h) => JSON.stringify([[...h.folders].sort(), h.files.map((f) => JSON.stringify([f.path, f.at, f.md])).sort()]);
+    return print(a) === print(b);
+  }
+
+  /** A line without its markdown marks: what a person would call it. */
+  const spoken = (line) => line
+    .replace(/^(?:\s*(?:#{1,6}\s|>|[-*+]\s|\d+[.)]\s))+/, '').replace(/^\s*\[[ xX]\]\s/, '')
+    .replace(/!?\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, page, label) => label || page.split('/').pop())
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|__|~~|==|`)/g, '');
+  /** Only what a Mac, Windows, Obsidian and the browser all take in a file's name. (Chrome was asked about
+      every character, 2026-12-19: it takes none that can't be seen, not even the one that joins an emoji.) */
+  const allowed = (text) => text.normalize('NFC').replace(/[\p{Cc}\s]+/gu, ' ').replace(/[\p{Cf}\p{Cs}\p{Cn}]/gu, '')
+    .replace(/["*/:<>?\\|#^[\]]/g, ' ').replace(/\s+/g, ' ')
+    .replace(/^[\s._~-]+/, '').replace(/[\s.,;]+$/, '');
+  const lettersOf = (text) => (Intl.Segmenter ? [...new Intl.Segmenter().segment(text)].map((x) => x.segment) : [...text]);
+  function shortened(text) {
+    const letters = lettersOf(text), size = new TextEncoder();
+    let n = 0, bytes = 0;
+    while (n < letters.length && n < LONGEST && (bytes += size.encode(letters[n]).length) <= MOST_BYTES) n++;
+    if (n === letters.length) return text;
+    const cut = letters.slice(0, n).join(''), word = letters[n] === ' ' ? cut.length : cut.lastIndexOf(' ');
+    return cut.slice(0, word > 16 ? word : cut.length); // at the end of a word, when there is one
+  }
+
+  /** A new file's name: the note's first words. Never one that is taken, whatever its case. */
+  function fileNameFor(words, taken, day) {
+    let name = '';
+    const body = String(words).replace(/^---[ \t]*\r?\n(?:[\s\S]*?\r?\n)??---[ \t]*(?:\r?\n|$)/, ''); // without its top block
+    for (const line of body.split(/\r?\n/)) {
+      const said = spoken(line), stop = /^(.{12,}?)[.!?\u2026]\s+(?=\p{Lu})/u.exec(said);
+      name = allowed(shortened(allowed(stop ? stop[1] : said)));
+      if (name) break;
+    }
+    if (!name) name = `Note ${day}`;
+    if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name)) name = `Note ${name}`; // Windows keeps these for itself
+    const same = (n) => n.normalize('NFC').toLowerCase(), has = new Set(taken.map(same));
+    for (let n = 1; ; n++) {
+      const file = n === 1 ? `${name}.md` : `${name} ${n}.md`;
+      if (!has.has(same(file))) return file;
+    }
+  }
+
+  /** Whether something by this name is in the folder already, a file or a folder. */
+  async function isThere(dir, name) {
+    try { await dir.getFileHandle(name); return true; } catch (e) { if (e.name === 'NotFoundError') return false; if (e.name === 'TypeMismatchError') return true; throw e; }
+  }
+
+  /** Adds one new file that holds only these words. Whatever is there already is never written to. */
+  async function addNote(dir, words, day) {
+    if (!String(words ?? '').trim()) throw new Error('There were no words to keep.');
+    const md = words.replace(/\s+$/, '') + '\n', taken = [];
+    let called = words;
+    for await (const e of dir.values()) taken.push(e.name);
+    for (;;) {
+      const file = fileNameFor(called, taken, day);
+      taken.push(file);
+      try { if (await isThere(dir, file)) continue; } catch (e) {
+        if (e.name !== 'TypeError' || !called) throw e;
+        called = ''; // the browser takes no such name: the note is called by the day instead
+        continue;
+      }
+      const handle = await dir.getFileHandle(file, { create: true });
+      if ((await handle.getFile()).size > 0) continue; // it turned up this very moment, so it is someone's
+      try {
+        const pen = await handle.createWritable();
+        await pen.write(md);
+        await pen.close();
+        const kept = await handle.getFile();
+        if ((await kept.text()) !== md) throw new Error('The disk did not keep the words.');
+        return { file, md, at: kept.lastModified };
+      } catch (e) {
+        throw Object.assign(new Error(e.message), { name: e.name, left: file });
+      }
+    }
+  }
+
+  /** Why a change is turned down, in words, or null when it may be done. Adding is all there is. */
+  function refusal(change, boxes) {
+    if (change?.kind !== 'add') return 'This page only adds notes, so nothing was changed.';
+    if (!boxes.has(change.folder)) return 'This box is no longer in the folder. Your words are still here.';
+    if (typeof change.md !== 'string' || !change.md.trim()) return 'There were no words to keep.';
+    return null;
+  }
+  function inWords(e) {
+    const said = { NotAllowedError: 'The browser did not allow writing in this folder.', NotFoundError: 'This box is no longer in the folder.', QuotaExceededError: 'There is no room left on the disk.' }[e.name] ?? e.message;
+    return `${said} Your words are still here.${e.left ? ` An empty file called \u201c${e.left}\u201d may be in the folder now.` : ''}`;
+  }
+
+  return { readFolder, sameAs, fileNameFor, addNote, refusal, inWords };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const { readFolder, sameAs, addNote, refusal, inWords } = HolderCore;
+  const $ = (id) => document.getElementById(id);
+  const frame = $('frame'), choose = $('choose');
+  let root = null, held = null, ready = false;
+  let line = Promise.resolve();              // one thing at a time: adding a note, reading the folder again
+
+  const say = (text) => { $('said').textContent = text; };
+  const send = (msg) => frame.contentWindow.postMessage(msg, location.origin);
+  const hand = () => { if (ready && held) send({ type: 'bloob-folder', name: held.name, folders: held.folders, files: held.files }); };
+  const today = () => { const d = new Date(), two = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+
+  if (!('showDirectoryPicker' in window)) { choose.hidden = $('can').hidden = true; $('cannot').hidden = false; }
+
+  choose.addEventListener('click', async () => {
+    say('');
+    let dir;
+    try { dir = await showDirectoryPicker({ id: 'bloob-haus', mode: 'readwrite' }); }
+    catch (e) { say(e.name === 'AbortError' ? 'No folder was opened.' : `The browser did not open this folder: ${e.message}`); return; }
+    choose.disabled = true;
+    try {
+      held = await readFolder(dir, ({ name, notes }) => say(`Reading ${name}. ${notes} ${notes === 1 ? 'note' : 'notes'} so far.`));
+      root = dir;
+    } catch (e) { say(e.name === 'NotAllowedError' ? 'The browser did not allow reading this folder.' : e.message); return; }
+    finally { choose.disabled = false; }
+    hand();
+    history.pushState({ open: true }, '', '#open');
+    show();
+  });
+
+  /** The folder is open, or you are at the door. The back button goes from one to the other. */
+  function show() {
+    const on = !!(held && history.state?.open);
+    document.body.classList.toggle('is-open', on);
+    document.title = on ? `${held.name} \u00b7 Haus` : 'Open a folder \u00b7 Haus \u00b7 Bloob Haus visualizers';
+    $('start').inert = on;
+    frame.inert = !on;
+    say('');
+    if (on) frame.focus(); else choose.focus({ preventScroll: true });
+  }
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search); // a reload shuts the folder
+  addEventListener('popstate', show);
+
+  /** Something may have changed in the folder while you were elsewhere, so it is read again when you are back. */
+  function look() {
+    line = line.then(async () => {
+      if (!root || document.hidden) return;
+      try {
+        const now = await readFolder(root);
+        if (!sameAs(now, held)) { held = now; hand(); }
+      } catch { /* the folder is away for a moment: what is drawn stays */ }
+    });
+  }
+  addEventListener('focus', look);
+  document.addEventListener('visibilitychange', look);
+
+  async function keep({ id, change }) {
+    const why = refusal(change, held?.boxes ?? new Map());
+    if (why) { send({ type: 'bloob-folder-refused', id, why }); return; }
+    try {
+      const made = await addNote(held.boxes.get(change.folder), change.md, today());
+      const file = { path: `${change.folder}/${made.file}`, md: made.md, at: made.at };
+      held = { ...held, files: [...held.files, file] };
+      send({ type: 'bloob-folder-kept', id, file });
+    } catch (e) { send({ type: 'bloob-folder-refused', id, why: inWords(e) }); }
+  }
+  addEventListener('message', (e) => {
+    if (e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'bloob-ready') { ready = true; frame.contentWindow.addEventListener('focus', look); hand(); }
+    if (e.data.type === 'bloob-folder-change') { const asked = e.data; line = line.then(() => keep(asked)); }
+  });
+
+  // ---- the one tool belt, while you are at the door (the haus in the frame wears its own) --------------
+  const bloobHref = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && (x.hostname === 'bloob.haus' || x.hostname.endsWith('.bloob.haus')) ? x.href : null; } catch { return null; } };
+  let signIn = 'https://post-office.bloob.haus/login?callbackURL=' + encodeURIComponent(location.origin + location.pathname);
+  const who = () => fetch('/viz/mine.json', { credentials: 'same-origin', cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => { if (j && typeof j.signIn === 'string' && bloobHref(j.signIn)) signIn = bloobHref(j.signIn); return j && j.signedIn ? { name: j.name || '', email: j.email || '' } : null; }, () => null);
+  const mount = (B) => B.mountBelt({
+    who,
+    signIn: () => signIn,
+    links: [{ label: 'Your visualizers', href: 'https://bloob.haus/viz/mine' }],
+    send: (body) => B.sendNote('https://post-office.bloob.haus/api/feedback', body),
+    route: () => location.origin + location.pathname,
+    sky: { choices: ['auto', 'day', 'night'], fallback: 'day', apply: (choice, shown) => { document.documentElement.dataset.sky = shown; } },
+    hide: "iframe, .said",
+    privacyLine: 'The folder you open is never sent, only your note and where you point.',
+  });
+  if (window.BloobBelt) mount(window.BloobBelt); else addEventListener('bloob-belt', () => mount(window.BloobBelt), { once: true });
+})();
+</script>
+<!-- bh:belt -->
+</body>
+</html>

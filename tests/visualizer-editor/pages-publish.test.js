@@ -19,6 +19,14 @@ describe("publishing one-page visualizers", () => {
   it("its writing card travels with it", async () => {
     expect(await fs.readFile(path.join(out, "cells", "schema.md"), "utf-8")).toContain("bloob-note");
   });
+  it("a visualizer that opens a folder brings the page that holds it, one step inside, with the belt in", async () => {
+    const at = path.join(out, "haus", "folder", "index.html");
+    expect(await fs.pathExists(at)).toBe(true);
+    const html = await fs.readFile(at, "utf-8");
+    expect(html).toContain('src="../"');
+    expect(html).not.toContain("<!-- bh:belt -->");
+    expect(html).toContain("window.BloobBelt");
+  });
   it("publishes only one-page visualizers", async () => {
     expect(published).not.toContain("note");
     expect(await fs.pathExists(path.join(out, "note", "index.html"))).toBe(false);

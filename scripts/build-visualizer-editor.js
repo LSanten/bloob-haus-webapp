@@ -181,6 +181,12 @@ export async function publishPages(outDir = OUT) {
     // The one tool belt goes in at the page's bh:belt mark (belt-inline.js), so the page stays one file.
     const page = withBelt(await fs.readFile(path.join(dir, "page.html"), "utf-8"), await beltFiles.js(), await beltFiles.css());
     await fs.outputFile(path.join(outDir, entry.name, "index.html"), page);
+    // A visualizer that reads a whole folder names the page that holds one ("holder" in its manifest):
+    // folder.html goes to <name>/folder/, one step inside, with the belt in too. The drawing never saves; it does.
+    if (manifest.holder) {
+      const holder = withBelt(await fs.readFile(path.join(dir, manifest.holder), "utf-8"), await beltFiles.js(), await beltFiles.css());
+      await fs.outputFile(path.join(outDir, entry.name, path.basename(manifest.holder, ".html"), "index.html"), holder);
+    }
     if (await fs.pathExists(path.join(dir, "schema.md"))) await fs.copy(path.join(dir, "schema.md"), path.join(outDir, entry.name, "schema.md"));
     published.push(entry.name);
   }

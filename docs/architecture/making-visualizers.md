@@ -154,6 +154,15 @@ workspace), which then owns the note. The page and its host speak three messages
 With `?note=` and these three messages, a host needs no new work for a new visualizer, only its
 name. Reference: `lib/visualizers/cells/` (`page.html`, and the contract in its `schema.md`).
 
+**A page that reads a whole folder** (2026-12-19, first: the haus). It draws many notes, so it is handed
+a folder instead of one note: `{type: 'bloob-folder', name, folders, files}`. It still never saves. It
+hands over one small change, `{type: 'bloob-folder-change', id, change}`, and draws it only once the
+holder answers `bloob-folder-kept`; on `bloob-folder-refused` the words stay where they were typed.
+Such a visualizer can bring a holder of its own: a second page, named in its manifest (`"holder":
+"folder.html"`) and published one step inside, at `<name>/folder/`. The haus's opens a folder on
+the visitor's computer and only ever adds a file to it. Reference: `lib/visualizers/haus/`
+(`folder.html`, and the contract in its `schema.md`).
+
 ### Climbing
 
 - **To rung 1:** move the page's reading into `parser.js` and its drawing into `renderer.js`, both

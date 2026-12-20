@@ -4,6 +4,7 @@ import { pageExample } from "../../scripts/build-visualizer-editor.js";
 import { parseFlatFrontmatter } from "../../lib/visualizer-editor/render-note.js";
 import * as compass from "../../lib/visualizers/compass/closed.js";
 import * as cells from "../../lib/visualizers/cells/closed.js";
+import * as haus from "../../lib/visualizers/haus/closed.js";
 
 // Everything has a shape (Leon, 2026-12-02: "things feel real once they have a shape, always have a
 // shape. so we need to force visualizers to have an outside shape always - can be simple - but needs to
@@ -21,7 +22,7 @@ const objectMakers = folders.filter((n) => { const m = manifest(n); return m && 
 
 describe("every object-making visualizer has an outside", () => {
   it("finds the ones that make objects (so a new one cannot slip past)", () => {
-    for (const n of ["compass", "cells", "letter", "marble", "note", "vinyl-sleeve"]) expect(objectMakers).toContain(n);
+    for (const n of ["compass", "cells", "haus", "letter", "marble", "note", "vinyl-sleeve"]) expect(objectMakers).toContain(n);
   });
   for (const name of objectMakers) {
     it(`${name} ships one`, () => {
@@ -40,7 +41,7 @@ describe("every object-making visualizer has an outside", () => {
   }
 });
 
-const outsides = { compass, cells };
+const outsides = { compass, cells, haus };
 for (const [name, mod] of Object.entries(outsides)) {
   const example = pageExample(read(`${name}/page.html`));
   const { data, body } = parseFlatFrontmatter(example);
@@ -127,5 +128,30 @@ describe("the cells' outside shows the note's shape", () => {
   it("from the top block alone, its cluster is seeded from the title", () => {
     expect(cells.renderClosed({ title: "Garden" })).toBe(cells.renderClosed({ title: "Garden" }));
     expect(cells.renderClosed({ title: "Garden" })).not.toBe(cells.renderClosed({ title: "Kitchen" }));
+  });
+});
+
+describe("the haus's outside is a haus, with a lit room for each room", () => {
+  const rooms = (svg) => (svg.match(/class="room"/g) || []).length;
+  it("the example's card shows as many rooms as the example has", () => {
+    const page = read("haus/page.html"), has = new Set([...page.matchAll(/data-path="([^"/]+)\//g)].map((m) => m[1]));
+    expect(has.size).toBe(3);
+    expect(rooms(haus.renderClosed(parseFlatFrontmatter(pageExample(page)).data))).toBe(3);
+  });
+  it("from the top block alone, how many rooms it shows is seeded from the title", () => {
+    for (const title of ["Garden", "Kitchen", "Workshop", "A small haus"]) {
+      expect(rooms(haus.renderClosed({ title }))).toBeGreaterThanOrEqual(2);
+      expect(rooms(haus.renderClosed({ title }))).toBeLessThanOrEqual(4);
+    }
+    expect(haus.renderClosed({ title: "Garden" })).not.toBe(haus.renderClosed({ title: "Kitchen" }));
+  });
+  it("a host that has the folder says how many rooms there are, up to the six that fit", () => {
+    for (const n of [1, 2, 3, 5, 6]) expect(rooms(haus.renderClosed({ title: "T" }, { rooms: n }))).toBe(n);
+    expect(rooms(haus.renderClosed({ title: "T" }, { rooms: 40 }))).toBe(6);
+  });
+  it("a folder without rooms is still a haus, with nothing lit", () => {
+    const svg = haus.renderClosed({ title: "T" }, { rooms: 0 });
+    expect(rooms(svg)).toBe(0);
+    expect(svg).toMatch(DRAWN);
   });
 });

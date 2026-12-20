@@ -1,0 +1,12 @@
+{
+  "name": "haus",
+  "format": "page",
+  "rung": 0,
+  "holder": "folder.html",
+  "description": "A folder of notes as a haus: its folders are rooms, the folders in them are boxes, and a blank note in an open box becomes a new file.",
+  "detect": {
+    "selectors": [
+      ".bloob-haus-page"
+    ]
+  }
+}

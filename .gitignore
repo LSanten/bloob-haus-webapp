@@ -36,3 +36,6 @@ CLAUDE.local.md
 
 # superpowers workspaces (plans, ledgers, mockups)
 .superpowers/
+
+# git worktrees made by Claude sessions, each is its own checkout
+.claude/worktrees/

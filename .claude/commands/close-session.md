@@ -18,7 +18,7 @@ All paths below are relative to the `bloob-haus-webapp/` repo root.
    - **Delete rows that got fixed.** Never leave a "✅ Done" row; the history belongs in CHANGELOG. A row's existence *is* its status.
    - Use the next free ID from the header, then increment it. IDs are stable and never reused — code comments reference them by number.
 
-6. Update `docs/next-steps.md` — move completed items out of "Immediate Next Steps" and add a summary line to "What's Done". Delete finished items rather than ticking them. Update the "Last updated" line.
+6. Update `docs/next-steps.md` — delete finished items; their history is the changelog entry from step 2. Update the "Last updated" line.
 
 7. **If settings changed**, update `docs/architecture/settings-registry.md` (the single source of truth for all settings across all themes), and note that the "All Possible Settings" table in each vault's `_bloob-settings.md` is handwritten and needs the same change by hand.
 

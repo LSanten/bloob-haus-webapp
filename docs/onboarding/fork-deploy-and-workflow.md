@@ -170,8 +170,9 @@ git push
 
 > **Important:** the exact remote layout and the rules about which direction is safe to push differ by
 > setup, and getting this wrong can overwrite someone's repo. The authoritative rules live in the
-> repo's root [`CLAUDE.md`](../../CLAUDE.md) under **"Git Remotes"**. Read that section before pushing
-> anything you're unsure about. In short: push to *your own* fork freely; **never** `git push upstream
+> repo's root [`CLAUDE.md`](../../CLAUDE.md) under **"Git Remotes"**, with the steps in
+> [the fork skill](../../.claude/skills/working-on-a-fork/SKILL.md). Read both before pushing anything
+> you're unsure about. In short: push to *your own* fork freely; **never** `git push upstream
 > main`.
 
 ### Sending your improvements back (pull requests)

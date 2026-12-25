@@ -10,6 +10,9 @@ https://claude.ai/artifact/KU5P9Fs6Dp3FCaSzjmWwwR (private, Leon's).
 under the right heading with the date and where it came from. Don't design here; collect. When the
 workbench gets built, this is its brief.
 
+**Where it will live (Leon, 2026-12-24):** inside the app the team is building, not as a page of its own on bloob.haus.
+This file stays its brief, and drawing code stays here until the workbench exists.
+
 **Order (Leon, 2026-11-01):** the engine first (fills a shape's files from a note, plus the shared
 toolbox below), then the note and the marble, with the `bloob-haus-26` theme alongside. The
 workbench UI comes right after the engine exists, as a thin face on it, and the "how to create a

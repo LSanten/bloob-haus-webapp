@@ -6,6 +6,10 @@ who are helping shape the platform by being among the first to fork it and build
 If you're a solo self-serve user with no relationship to the maintainer, you don't need anything here.
 Go to [`../onboarding/`](../onboarding/) instead.
 
+**On the team, with write access to this repo?** This kit isn't for you either, and its words ("the maintainer", "send
+changes back") don't describe how the team works: you're equals here. Clone this repo, work on a branch and open a pull
+request. A fork is still a good home for your own site.
+
 ---
 
 ## What this kit is for

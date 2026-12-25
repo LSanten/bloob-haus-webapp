@@ -6,6 +6,17 @@ Development session history and completed work.
 
 ## Session Log
 
+### Session 78 — December 25, 2026: a guide that works on everyone's computer (documents only)
+By Claude for LSanten.
+
+- **`CLAUDE.md` is a third shorter.** What only matters in one place loads when you open those files (`.claude/rules/`) or
+  need it (`.claude/skills/`: debugging a site build, working on a fork). It says what to do when a sibling repo isn't on
+  your computer.
+- **New documents are signed:** GitHub name and date at the top ("Documentation Rules").
+- `docs/CLAUDE_CONTEXT.md` keeps only what is true now; its history is in this file. `docs/next-steps.md`, the onboarding
+  guide and the two commands are current again.
+- **Not checked:** `docs/CLAUDE_CONTEXT.md` still lists melt as "in development".
+
 ### Session 77 — November 16, 2026: the letter moves in (branch `letter-visualizer`, not merged)
 **Worked on:** H1 of "one home for drawing code" (cloud `docs/DECISIONS.md`, 2026-11-16): the letter's pure drawing code now lives in `lib/visualizers/letter/`.
 

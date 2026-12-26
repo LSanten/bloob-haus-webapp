@@ -61,6 +61,8 @@ body.is-held .top a{display:none}
   background:radial-gradient(120% 95% at calc(var(--light-x)*100%) calc(var(--light-y)*100%),var(--sun),transparent 72%),var(--haus-glass);
   box-shadow:0 0 0 1px var(--haus-line),0 0 18px var(--haus-halo);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .room h2{margin:0 0 13px;font:400 20px/1.25 var(--font-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* what the room is for, under its name. The room gets the space for it (see more), up to six lines */
+.room__for{margin:-10px 0 14px;max-width:62ch;font-size:14.5px;line-height:1.4;color:var(--text-light);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 .boxes{display:flex;flex-wrap:wrap;gap:var(--box-gap);list-style:none;margin:0;padding:0}
 /* A door: where two rooms lie next to each other, a little light between them. It opens both rims. */
 .door{position:absolute;z-index:1;translate:-50% -50%;pointer-events:none;background:var(--haus-door);box-shadow:0 0 22px 7px var(--haus-doorlight)}
@@ -223,6 +225,7 @@ A made-up place, to look around in.
 </script>
 <script type="text/markdown" data-path="Garden room/_index.md">
 # Garden room
+## Where things grow, and nothing has to be finished
 </script>
 <script type="text/markdown" data-path="Garden room/Seeds/_index.md">
 ---
@@ -281,6 +284,8 @@ holds: sticky note
 </script>
 <script type="text/markdown" data-path="Kitchen/_index.md">
 # Kitchen
+
+What we cook for each other
 </script>
 <script type="text/markdown" data-path="Kitchen/Recipes/_index.md">
 ---
@@ -380,6 +385,8 @@ const HausCore = (() => {
   function hausOf({ name = '', folders = [], files = [] }, places = {}) {
     const page = new Map(files.filter((f) => lastOf(f.path) === OWN_PAGE && typeof f.md === 'string').map((f) => [f.path.slice(0, -OWN_PAGE.length - 1), wordsOf(f.md)]));
     const named = (path, fallback) => plain(page.get(path)?.title) || fallback;
+    // the first line under a room's name says what the room is for, as a subheading or in plain words
+    const purposeOf = (path) => { const [first] = blocksOf(page.get(path)?.body); return first?.kind === 'heading' ? plain(first.text) : first?.kind === 'text' ? plain(first.lines.join(' ')) : ''; };
     const all = new Set();
     const withParents = (parts) => { for (let i = 1; i <= parts.length; i++) all.add(parts.slice(0, i).join('/')); };
     for (const p of folders) withParents(p.split('/'));
@@ -399,7 +406,7 @@ const HausCore = (() => {
         .map((f) => thing(f, look)).sort((a, b) => b.at - a.at || inOrder(a.file, b.file));
       return { path, name: named(path, lastOf(path)), look, notes: placed(notes, places[markOf(path)], true) };
     };
-    return { name: named('', name), rooms: inside('', 1).map((path) => ({ path, name: named(path, lastOf(path)), boxes: placed(inside(path, 2).map(box), places[markOf(path)], false) })) };
+    return { name: named('', name), rooms: inside('', 1).map((path) => ({ path, name: named(path, lastOf(path)), purpose: purposeOf(path), boxes: placed(inside(path, 2).map(box), places[markOf(path)], false) })) };
   }
 
   /** A short sign for a path: always the same for the same one, and it says nothing about it. */
@@ -424,18 +431,20 @@ const HausCore = (() => {
   /**
    * Rooms as shapes on one plane: each gets its share of it, the biggest first, as square as it can be
    * (a squarified treemap). The plane grows taller until every box fits. Returns a rectangle per room.
+   * cell.more(room, width), if there is one, says how much more space a room needs than its boxes take.
    */
   function planOf(counts, width, height, cell) {
     if (!counts.length) return { rects: [], height };
+    const need = (i, w) => needOf(counts[i], w, cell) + (cell.more?.(i, w) ?? 0);
     if (width < 2.6 * (cell.w + 2 * cell.pad)) {
       let y = 0;
-      const rects = counts.map((n) => { const r = { x: 0, y, w: width, h: needOf(n, width, cell) }; y += r.h; return r; });
+      const rects = counts.map((_, i) => { const r = { x: 0, y, w: width, h: need(i, width) }; y += r.h; return r; });
       return { rects, height: y };
     }
     const share = counts.map((n) => Math.max(1, n) + 0.7);
     for (let h = height, tries = 0; ; h = Math.ceil(h * 1.05), tries++) {
       const rects = cut(share, width, h);
-      if (tries > 80 || rects.every((r, i) => r.h >= needOf(counts[i], r.w, cell) && r.w >= cell.w + 2 * cell.pad)) return { rects, height: h };
+      if (tries > 80 || rects.every((r, i) => r.h >= need(i, r.w) && r.w >= cell.w + 2 * cell.pad)) return { rects, height: h };
     }
   }
   function cut(share, W, H) {
@@ -692,7 +701,7 @@ const HausCore = (() => {
     el('div', { class: 'box__front' }, el('h3', { class: 'box__name' }, box.name)),
     el('button', { type: 'button', class: 'press', 'aria-label': `${box.name}, ${howMany(box.notes.length)}`, 'aria-keyshortcuts': KEYS, onclick: () => go(box.path) }));
   const roomEl = (room, i) => el('section', { class: 'room', 'aria-label': room.name, style: { '--sun': `var(--sun-${i % 4})` } },
-    el('h2', {}, room.name), room.boxes.length ? el('ul', { class: 'boxes' }, ...room.boxes.map(boxEl)) : null);
+    el('h2', {}, room.name), room.purpose ? el('p', { class: 'room__for', title: room.purpose }, room.purpose) : null, room.boxes.length ? el('ul', { class: 'boxes' }, ...room.boxes.map(boxEl)) : null);
 
   function drawHaus() {
     letGo();
@@ -711,20 +720,31 @@ const HausCore = (() => {
     if (open) boxAt(open.path)?.classList.add('is-out');
     if (had) boxAt(had)?.querySelector('button').focus({ preventScroll: true });
   }
+  /** How much space a room's purpose takes, at a width: measured with the purpose itself, out of sight. */
+  const ruler = el('p', { class: 'room__for', 'aria-hidden': 'true', style: { position: 'absolute', visibility: 'hidden' } });
+  function more(i, width) {
+    const { purpose } = haus.rooms[i];
+    if (!purpose) return 0;
+    ruler.style.width = `${Math.floor(width - 2 * cell.pad)}px`;
+    ruler.textContent = purpose;
+    return ruler.offsetHeight + 4; // the space above and below it, together
+  }
   /** Where each room goes on the plane, and how big a box can be in them. The same folder gives the same plan. */
   function layOut() {
     const plan = $('plan'), wide = plan.clientWidth, counts = haus.rooms.map((r) => r.boxes.length);
     const tall = Math.max(340, innerHeight - flat(plan).top - scrollY - 92); // where it lies, even while the page still grows in
     let laid = null;
+    plan.append(ruler);
     if (wide < 457) {
       k = 1;
-      cell = { ...PHONE, w: Math.min(PHONE.w, Math.floor((wide - 2 * PHONE.pad - PHONE.gap) / 2)) };
+      cell = { ...PHONE, more, w: Math.min(PHONE.w, Math.floor((wide - 2 * PHONE.pad - PHONE.gap) / 2)) };
       laid = planOf(counts, wide, tall, cell);
     } else for (k of BIGGER) {
-      cell = { ...WIDE, w: Math.round(WIDE.w * k), h: Math.round(WIDE.h * k), gap: Math.round(WIDE.gap * k) };
+      cell = { ...WIDE, more, w: Math.round(WIDE.w * k), h: Math.round(WIDE.h * k), gap: Math.round(WIDE.gap * k) };
       laid = planOf(counts, wide, tall, cell);
       if (laid.height <= tall) break;
     }
+    ruler.remove();
     const set = { '--box-w': `${cell.w}px`, '--box-h': `${cell.h}px`, '--box-gap': `${cell.gap}px`, '--k': k, '--peek': PEEK.size * k };
     for (const [name, v] of Object.entries(set)) plan.style.setProperty(name, v);
     return laid;

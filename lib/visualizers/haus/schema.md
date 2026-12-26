@@ -28,6 +28,9 @@ My place/
 
 - A room or a box is called what its `_index.md` says (`title:`, or else the first `#` line), or else
   by its folder's name. It needs no `_index.md`.
+- A room says what it is for in the first line under its name in `_index.md`: a subheading (`## ...`) or
+  plain words. The haus shows it under the name, and the room gets the space for it. A sentence is best: after six
+  lines it ends in dots.
 - One line at the top of a box's `_index.md` says what the box holds: sticky notes or pages. Without it,
   pages. The word for that line is a draft and not settled, so it stands in one place in the code
   (`HOLDS` in `page.html`) and is not given here. The made-up haus uses it.

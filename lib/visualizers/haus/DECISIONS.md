@@ -83,3 +83,11 @@ stands last; where a door sits in its wall (`DOOR`).
 
 Carrying things from room to room, changing or deleting a note, doors that close, 3D, accounts, a
 server, more than 3000 notes, files outside a box, boxes in boxes.
+
+## 2026-12-26: a room says what it is for
+
+**The first line under a room's name is its purpose** (Leon, 2026-12-26: "declare the purpose of every room
+in a subheading"). It lies in the room's own page, `_index.md`, as `## ...` or as plain words, so any editor
+can write it. A room gets as much more space as its purpose takes at that width, so a sentence is never cut
+off, and never pushes a box out. The haus shows it and can't change it yet: that would be the first time a holder changes a
+file that is there already, and it comes with making and deleting rooms.

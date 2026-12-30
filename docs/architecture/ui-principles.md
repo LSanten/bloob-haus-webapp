@@ -36,6 +36,10 @@ design. *Leon, 2026-11-23.*
    that opens on hover opens *from* the hovered icon, which stays put while the others spread out
    relative to it. *Firm. Leon, 2026-11-15: starting a new letter added a tab above the paper and
    pushed it down; the haus share bar slides the hovered icon away to reveal the others.*
+36. **What opens, opens close to the hand.** A menu or a shelf comes up right beside the thing that was
+    pressed, so the next press is a short way off and the pointer hardly has to travel. On a phone it stays
+    clear of the keyboard. *Soft, nice to have. Leon, 2026-12-29: "the pop up is close to my cursor so I
+    don't have to move so much".*
 17. **Things move with memory.** A thing returns to where it was, so a place builds memory over
     time: an arrangement may look organic, but underneath it is deterministic (the same notes give
     the same layout, every visit). How things move is still open: easing closed at the pace something

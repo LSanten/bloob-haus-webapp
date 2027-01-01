@@ -41,6 +41,11 @@ surfaces" and means "text on `--card-bg`", whatever color that is.
 Not tokens: what belongs to one visualizer's own material (the marble's glass strength, its pearl
 shine) stays in that visualizer as a setting.
 
+The letter's own are the `--bh-*` names, listed at the top of `lib/visualizers/letter/styles.css`. Five of
+them are for a look in plain lines, such as an e-ink screen: `--bh-edge-width`, `--bh-fold-width`,
+`--bh-mark-width`, `--bh-fibers` and `--bh-behind` (what each does: the letter's `schema.md`, "For a host").
+(By Claude for LSanten, 2027-01-01)
+
 ## Who else reads them: the one tool belt
 
 The tool belt (`lib/visualizers/_engine/belt.css`, on every Bloob Haus page) takes its colours from

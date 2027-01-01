@@ -31,7 +31,9 @@ This is the contract: the mechanism every shape (visualizer, bloob object) obeys
 >    shared code.
 > 6. **For now, public and unlisted are plaintext; private is locked.** Unlisted means reachable
 >    only by its long link, encrypted on disk, readable by Bloob Haus. Private means the server
->    cannot read it. Unlisted may be encrypted later.
+>    cannot read it, with one exception for now: for a signed-in account Bloob Haus keeps a spare
+>    key, so it could. An account whose key only its person holds is planned. Unlisted may be
+>    encrypted later.
 > 7. **Nothing is wrong, only more or less defined.** A pile of notes is a valid state; objects
 >    stabilize over time.
 >
@@ -289,6 +291,9 @@ is one rule and one function:
   state needs the body (garden's canvas flatten) is not lockable until it attaches an envelope-only
   closed state at lock time. Locking is decided per **file** (a public page is never locked; a
   letter in the post office always is); the shape only says whether it *can* be.
+- **A draft has no outside yet** (By Claude for LSanten, 2027-01-01). A letter still being written is locked whole on the
+  account, envelope and pictures included, so nothing draws its closed state from there. It gets its readable outside when
+  it is sent.
 - **`renderClosed(envelope) → HTML string`** — pure, the closed-state face. **One input: the
   envelope.** Door facts reach it **as envelope keys** — the post
   office stamps `date_postmarked`, `fetched` and `opened` onto the served copy before anything

@@ -72,6 +72,43 @@ Sealed on a haus is a ritual, not privacy: the words are in the page for anyone 
 screen readers and for search engines. A letter only its reader can open is sealed in the post
 office.
 
+## Its wrapping: `wrapping` (a draft, 2027-01-01)
+
+*By LSanten, 2027-01-01. The word and the facts below are proposals, not agreed yet.*
+
+| `wrapping` | what the letter comes in |
+|---|---|
+| left out, or a word nobody knows | the envelope |
+| `pouch` | a cloth pouch, tied with string, with a tag for `to`, `from` and every other line |
+
+**A pouch shows what lies in it.** It has no seal and nothing to tear: whoever can read the letter sees the
+pouch with its things, slightly through the cloth, their names under it, and the words beside it. So
+`state` says nothing there. To a host that can't read the inside, for instance one that draws a link
+preview, it is a closed pouch with its tag. `wrapping` is never typed on the outside.
+
+**A link alone on its line is a thing in the pouch.** A link inside a sentence stays a link. A click opens
+its page in a new tab. What the pouch keeps of it are facts right under it, as for pictures:
+
+```markdown
+[The lake at six](https://example.org/the-lake-at-six)
+shape: marble
+color: #d9a46c
+picture: media/lake-256x256.jpg
+```
+
+| fact | what it does |
+|---|---|
+| `shape` | what it is. A `marble` is drawn with the marble's own glass |
+| `color` | the marble's colour |
+| `picture` | the small picture in the marble, which travels with the letter. 256 by 256 as a JPEG (about 16 KB) still looks sharp zoomed in four times |
+
+They are kept from the moment it was put in, so drawing a pouch asks no other site anything. Any other
+address is a small paper tag with the link's words and the site's name, drawn from the link alone.
+
+In an envelope, a link alone on its line that says its `shape` lies on the paper where it was written.
+
+`bloob-bump: yes` draws something round pressing through an envelope (an idea to look at, not agreed).
+
 ## The inside (body)
 
 Markdown, kept plain: the paper holds only what you type. No greeting and no signature are added
@@ -131,6 +168,15 @@ and remembers the opening in this browser.
 sticks out of the torn envelope (inside the envelope the paper stays blank), folded to fit; `{ lines }` only makes the blank paper as long as the letter. A sealed envelope and
 `renderEnvelopeSvg` never show it.
 
+**A pouch** is drawn by the same functions, which ask `wrappingOf(envelope)`. There `inside` is `{ holds }`,
+a list of `{ name, href, html, round }`: each thing's name, address and own outside as safe HTML. Left out,
+the host doesn't know what lies in it and the pouch is closed; an empty list is an empty pouch. `holdsOf`
+(`index.js`) makes that list from any things with a name, an address and a look, and `thingsIn(markdown)`
+(`paper.js`) reads them from a note. `renderHeld(holds)` are the names. Tears and `opened` change nothing,
+so a host leaves out its tearing step. `renderPaperBody(markdown, here, { all: true })` leaves the things
+off the paper. `site.js` draws a website as a `tag`, a `pebble` or a `stamp` (three ideas, one to be chosen).
+`POUCH` and `BUMP` (`renderer.js`) are its measures.
+
 The look is `styles.css`, with its own `--bh-*` tokens and a fallback for each.
 
 A host that wants plain lines, for example black on white for an e-ink screen, also has these. Left
@@ -143,6 +189,16 @@ unset, the letter looks as it always did:
 | `--bh-mark-width` | the lines of the stamp and the postmark | `0.8` | `1.3` |
 | `--bh-fibers` | how strong the paper's fibres are, 0 to 1 | `1` | `0` |
 | `--bh-behind` | what lies behind the words on the envelope, so no fold runs through them | nothing | `#fff` |
+
+The pouch's own:
+
+| token | what it is | left unset |
+|---|---|---|
+| `--bh-pouch`, `--bh-pouch-line`, `--bh-ribbon`, `--bh-ribbon-width` | the cloth, how strong its outline is, its string | the card's colour, `0.72`, the line's colour, `1.7` |
+| `--bh-pouch-solid` | how little shows through, 0 to 1 | `0.4` |
+| `--bh-pouch-shut` | the same where nobody knows what lies in it | `0.9` |
+| `--bh-arrive`, `--bh-fall`, `--bh-fall-next`, `--bh-fall-turn` | how it arrives on a page, once; not at all with less motion | `700ms`, `900ms`, `130ms`, `150deg` |
+| `--bh-thing`, `--bh-bump` | in an envelope: a marble on the paper, how strong the bump is | `150px`, `1` |
 
 `--bh-behind` is a line around the drawn words, and a background behind the words of an envelope that
 is being written on. The fields there are the host's own, so the host gives them the same background.

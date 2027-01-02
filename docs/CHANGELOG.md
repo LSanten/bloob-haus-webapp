@@ -6,6 +6,17 @@ Development session history and completed work.
 
 ## Session Log
 
+### January 1, 2027: a letter in a pouch (a draft to look at, not agreed)
+By Claude for LSanten.
+
+- **A letter has a second wrapping.** `wrapping: pouch` draws a cloth pouch with a tag where the envelope would be. The
+  things in it, links alone on their line, are seen through the cloth, with their names under it and the words beside it.
+  What is kept of each thing, and what a host passes: the letter's `schema.md`.
+- **A marble can be drawn from what someone kept of it** (`lib/visualizers/marble/outside.js`): name, colour, small picture.
+- **A website is a small paper thing** (`lib/visualizers/letter/site.js`), drawn from its link alone: tag, pebble or stamp.
+- **Letters in an envelope are as they were**, unless a line in them has the new `shape:` fact under a link.
+- **Open:** the word `wrapping`, the names of the facts, which of the three looks a website gets.
+
 ### January 1, 2027: the letter's dials for a look in plain lines
 By Claude for LSanten.
 

@@ -190,6 +190,11 @@ describe("a note can carry pictures and ask for an answer", () => {
     expect(css).toMatch(/\.bh-belt__foot \{ position: sticky;/);
     expect(css).toContain("var(--belt-lift, 0px)");
   });
+  it("signing out is offered only by a page that can do it, and never goes past what a page asks first", () => {
+    expect(src).toContain("opts.signOut ? signOutRow() : null");
+    expect(src).toContain('"Sign out anyway"');
+    expect(src).toContain('"Stay signed in"');
+  });
   it("signed out, the account card says what is kept where", () => {
     expect(src).toContain("remembered by this browser only. If its data is cleared, they are lost.");
   });

@@ -144,7 +144,8 @@
 .bh-belt__pics li { position: relative; }
 .bh-belt__pics img { display: block; max-width: 150px; max-height: 96px; border-radius: 8px; border: 1px solid var(--belt-line); background: #fff; }
 .bh-belt .bh-belt__off { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--belt-line); padding: 0; background: var(--belt-paper); color: var(--belt-ink); font-size: 15px; line-height: 1; cursor: pointer; }
-.bh-belt__send { display: flex; justify-content: flex-end; margin: 10px 0 0; }
+.bh-belt__send { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 10px 0 0; }
+.bh-belt__ask { margin: 12px 0 0; font-size: 13px; }
 .bh-belt__sky { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 3px; border-radius: 999px; border: 1px solid var(--belt-line); }
 .bh-belt__sky button { color: var(--belt-ink); border: 0; margin: 0; padding: 5px 12px; border-radius: 999px; background: transparent; font-size: 13.5px; cursor: pointer; }
 .bh-belt .bh-belt__sky button[aria-pressed="true"] { background: var(--belt-ink); color: var(--belt-paper); }

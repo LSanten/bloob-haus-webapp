@@ -37,7 +37,9 @@ Roots: this whole project traces to Leon's 2024 Master's thesis, including an in
 >    shared code.
 > 6. **For now, public and unlisted are plaintext; private is locked.** Unlisted means reachable
 >    only by its long link, encrypted on disk, readable by Bloob Haus. Private means the server
->    cannot read it. Unlisted may be encrypted later.
+>    cannot read it, with one exception for now: for a signed-in account Bloob Haus keeps a spare
+>    key, so it could. An account whose key only its person holds is planned. Unlisted may be
+>    encrypted later.
 > 7. **Nothing is wrong, only more or less defined.** A pile of notes is a valid state; objects
 >    stabilize over time.
 >
@@ -233,6 +235,8 @@ decisions, in plain words:
   letter's renderer, and nothing records which look a letter was sent with.)
 - **A kept thing can change.** A room, a garden, a compass, the haus: inhabited, tended for years,
   where sent things land. It always follows the newest version of its visualizer.
+- **A draft is a kept thing until it is sent.** It can change, and it follows its writer from device to device (By Claude
+  for LSanten, 2027-01-01). Sending makes a new, sent thing of it, and the draft is gone.
 
 Both decide real things today: every letter lands in a locker, and letters are never edited. A room
 *receives* a sent thing and does something with it — that is the membrane / metabolism, seen from

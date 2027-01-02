@@ -8,6 +8,12 @@
 
 **User-facing settings** live in `_bloob-settings.md` in each content repo. This file is the *developer* reference: what exists, what scope it has, which themes implement it, and HOW to wire it into a new theme.
 
+**The rule (Leon, 2026-12-08; `CLAUDE.md` → Development Principles, rule 6):** anything a site owner
+might want to change must be settable from the content repo, `_bloob-settings.md` for the whole site
+and frontmatter for one page. A theme or `sites/*.yaml` may give the default; the content repo wins.
+Before adding a setting, look here for one that already does the job (a page drops its frame with
+`hide_nav` / `hide_footer`, not a new word).
+
 **Not built yet:** `docs/settings-backlog.md` (shared with `../bloob-haus-cloud`).
 
 **Last Updated:** 2026-11-14

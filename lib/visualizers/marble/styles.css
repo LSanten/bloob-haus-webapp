@@ -29,6 +29,12 @@
   /* the shadow falls away from the light (top right by day) */
   filter: drop-shadow(calc(var(--light-x, 0.7) * -14px + 6px) 14px 18px var(--object-shadow, rgba(60, 40, 20, 0.25)));
 }
+/* kept by someone else (outside.js): a round thing in its own colour until the glass is live */
+.marble-ball--kept { display: block; cursor: inherit; background: radial-gradient(circle, color-mix(in srgb, var(--marble-tint, #d9a46c) 14%, #fbf4e2), color-mix(in srgb, var(--marble-tint, #d9a46c) 30%, #f1ecdf) 58%, color-mix(in srgb, var(--marble-tint, #d9a46c) 62%, #cfcbe0)); }
+.marble-ball--kept.is-live { background: none; transition: opacity 0.35s; }
+/* it shows whole: while its glass is on the way it waits unseen, then fades in. Without script, or when the glass fails, it is the round thing above */
+.marble-ball--kept[data-live-watched=""]:not(.is-live) { opacity: 0; }
+@media print { .marble-ball--kept { opacity: 1 !important; } }
 /* a glint that twinkles now and then: it's a shiny object */
 .marble-ball::before {
   content: "";

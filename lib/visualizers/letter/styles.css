@@ -14,6 +14,13 @@
    --bh-edge-width (the outline), --bh-fold-width (folds, seams, the tear), --bh-mark-width (the
    stamp's and postmark's lines), --bh-fibers (how strong the paper's fibres are, 0 to 1),
    --bh-behind (what lies behind the words on the envelope, so no fold runs through them).
+   For the pouch, the letter's other wrapping (2027-01-01): --bh-pouch (the cloth's colour),
+   --bh-pouch-solid (how little shows through it, 0 to 1), --bh-pouch-shut (the same where nobody knows
+   what lies in it), --bh-pouch-line (how strong its outline is), --bh-ribbon, --bh-ribbon-width (its
+   string), --bh-arrive, --bh-fall, --bh-fall-next, --bh-fall-turn (how it arrives: the pouch set down,
+   one thing falling in, the wait before the next, how far it turns).
+   --bh-bump (how strong something round presses through an envelope), --bh-thing (how large a marble
+   lies on the paper of a letter in an envelope).
    The words on the envelope are laid out by counting characters, so --bh-mono must be monospaced. */
 
 /* ---------- the envelope ---------- */
@@ -272,3 +279,94 @@
 .bh-env__drawing .words-said { font-size: 11.04px; font-weight: 300; }
 .bh-env__drawing .words-who { font-size: 11.52px; font-weight: 400; }
 .bh-env__drawing .k { fill: var(--bh-muted, #6f6347); }
+
+/* ---------- the pouch: the letter's other wrapping (renderer.js, 2027-01-01) ----------
+   A back and a front, and between them what lies in it. Same width as an envelope, same paper, line,
+   folds and grain. Its outline is stronger than the envelope's quiet edge: it has no corners to be
+   known by. One state: it has no seal, and nothing to open. */
+.bh-env svg.bh-pouch__front { overflow: visible; border-radius: 0; z-index: 2; pointer-events: none; filter: drop-shadow(0 0 5px var(--bh-glow, rgba(236, 140, 172, 0.32))); }
+.bh-pouch__front text { pointer-events: auto; }
+.bh-env svg.bh-pouch__back { position: absolute; inset: 0; overflow: visible; border-radius: 0; z-index: 0; }
+.bh-pouch .cloth { fill: var(--bh-pouch, var(--card-bg, #fffdf6)); fill-opacity: var(--bh-pouch-solid, 0.4); }
+.bh-pouch .cloth--shut { fill-opacity: var(--bh-pouch-shut, 0.9); }
+.bh-pouch .in { fill: var(--bh-ink, #2a2418); fill-opacity: 0.07; }
+.bh-pouch :is(.rim, .seam) { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-edge-width, 1px); stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: var(--bh-pouch-line, var(--bh-marks, 0.72)); }
+.bh-pouch .ribbon { fill: none; stroke: var(--bh-ribbon, var(--bh-line, #d4698d)); stroke-width: var(--bh-ribbon-width, 1.7); stroke-linecap: round; stroke-linejoin: round; }
+.bh-pouch .ribbon--thin { stroke-width: calc(0.6 * var(--bh-ribbon-width, 1.7)); }
+.bh-pouch .tag { fill: var(--bh-pouch, var(--card-bg, #fffdf6)); stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-edge-width, 1px); vector-effect: non-scaling-stroke; stroke-opacity: var(--bh-pouch-line, var(--bh-marks, 0.72)); }
+.bh-pouch .hole { fill: var(--bh-paper, rgba(255, 252, 240, 0.39)); stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-mark-width, 0.8); }
+/* what lies in it, each thing with its own look */
+.bh-pouch__in { position: absolute; inset: 0; z-index: 1; }
+.bh-pouch__held { position: absolute; display: grid; place-items: center; aspect-ratio: 1; color: inherit; text-decoration: none; transition: filter 0.25s; }
+.bh-pouch__held--round { border-radius: 50%; }
+.bh-pouch__held .bloob-object--marble { display: block; width: 100%; max-width: none; margin: 0; }
+.bh-pouch__held .marble-ball { width: 100%; height: auto; aspect-ratio: 1; filter: none; }
+.bh-pouch__held .marble-ball::before { display: none; }
+.bh-env .bh-pouch__held > svg { display: block; position: static; width: 136%; height: auto; } /* an outside with its name under it: the picture counts, the name stands below the pouch */
+.bh-env .bh-pouch__held > svg.bh-site { width: 100%; }
+.bh-pouch .gather { stroke-width: var(--bh-fold-width, 1); opacity: calc(0.56 * var(--bh-folds, 0.39) * var(--bh-fibers, 1)); }
+.bh-pouch__slip { display: grid; place-items: center; box-sizing: border-box; width: 100%; aspect-ratio: 1.3; padding: 6%; overflow: hidden; border-radius: 0.8cqi; text-align: center; overflow-wrap: anywhere; font: 400 3cqi/1.25 var(--bh-serif, Georgia, serif); color: var(--bh-ink, #2a2418); background: var(--bh-pouch, var(--card-bg, #fffdf6)); box-shadow: 0 0 0 var(--bh-edge-width, 1px) var(--bh-halo, rgba(236, 140, 172, 0.4)); }
+/* the names under it. A thing and its name are one: point at either and both light up (browser.js) */
+.bh-held { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin: 10px 0 0; padding: 0; list-style: none; font: 400 1.02rem/1.35 var(--bh-serif, Georgia, serif); text-align: center; }
+.bh-held li { margin: 0; }
+.bh-held a { display: inline-block; padding: 9px 0; color: var(--bh-ink, #2a2418); overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--bh-line, #d4698d) 55%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-shadow 0.25s, text-decoration-color 0.25s; }
+.bh-held a.is-lit { text-decoration-color: var(--bh-line, #d4698d); text-shadow: 0 0 12px var(--bh-halo, rgba(236, 140, 172, 0.4)); }
+.bh-held a:focus-visible { outline: 2px solid var(--bh-line, #d4698d); outline-offset: 3px; border-radius: 3px; }
+.bh-pouch__held.is-lit { filter: drop-shadow(0 0 1.2cqi var(--bh-line, #d4698d)) drop-shadow(0 0 3cqi var(--bh-halo, rgba(236, 140, 172, 0.4))); }
+
+/* ---------- a letter in a pouch, on a page ----------
+   The pouch and its note side by side where there is room, else one above the other. Nothing waits to be
+   opened. It arrives once: the pouch is set down, what lies in it falls into place, the note unfolds. */
+.bh-letter--pouch { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px clamp(24px, 5vw, 54px); max-width: 860px; }
+.bh-letter--pouch .bh-letter__outside { flex: 1 1 250px; width: auto; max-width: 340px; margin: 0; }
+.bh-letter--pouch .bh-paper { flex: 1 1 320px; box-sizing: border-box; min-width: 0; max-width: 520px; padding: 30px clamp(20px, 5vw, 38px) 34px; animation: bh-unfold 0.75s cubic-bezier(.2, .7, .2, 1) calc(0.5 * var(--bh-arrive, 700ms)) both; --bh-paper-from: 0; }
+.bh-letter--pouch .bh-pouch { animation: bh-set-down var(--bh-arrive, 700ms) cubic-bezier(.25, .8, .3, 1) both; }
+.bh-letter--pouch .bh-pouch__held { animation: bh-fall-in var(--bh-fall, 900ms) calc(0.35 * var(--bh-arrive, 700ms) + var(--i, 0) * var(--bh-fall-next, 130ms)) both; }
+.bh-letter--pouch .bh-held { animation: bh-appear-in 0.5s ease var(--bh-arrive, 700ms) both; }
+@keyframes bh-set-down { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@keyframes bh-appear-in { from { opacity: 0; } to { opacity: 1; } }
+/* from the neck down to its place, a little too far, and still. Its own way there is in --dx and --dy. */
+@keyframes bh-fall-in {
+  0% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) rotate(calc(var(--way, 1) * var(--bh-fall-turn, 150deg))) scale(0.5); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  15% { opacity: 1; }
+  55% { transform: translate(calc(var(--dx, 0) * 0.28), 2%) rotate(calc(var(--way, 1) * var(--bh-fall-turn, 150deg) * 0.3)) scale(1); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  82% { transform: translate(calc(var(--dx, 0) * -0.04), 0) rotate(calc(var(--way, 1) * var(--bh-fall-turn, 150deg) * -0.05)); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bh-letter--pouch :is(.bh-pouch, .bh-pouch__held, .bh-held, .bh-paper) { animation: none; }
+  :is(.bh-pouch__held, .bh-held a) { transition: none; }
+}
+@media print { .bh-letter--pouch :is(.bh-pouch, .bh-pouch__held, .bh-held, .bh-paper) { animation: none; } }
+
+/* ---------- something round in an envelope ---------- */
+.bh-env__drawing .bump { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-fold-width, 1); stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: calc(0.55 * var(--bh-bump, 1)); }
+.bh-env__drawing .bump--soft { stroke-width: 6; opacity: calc(0.14 * var(--bh-bump, 1) * var(--bh-fibers, 1)); }
+.bh-env__drawing .bump--pull { opacity: calc(0.32 * var(--bh-bump, 1)); }
+
+/* ---------- a thing that lies on the paper, in an envelope (paper.js, 2027-01-01) ----------
+   Where the writer put its link. It keeps its own look: the letter only gives it a place and its name. */
+.bh-things { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 26px 30px; margin: 30px 0 22px; }
+.bh-thing { display: block; box-sizing: border-box; flex: 0 1 auto; max-width: min(100%, 300px); text-align: center; text-decoration: none; color: inherit; border-radius: 12px; }
+.bh-thing__look { display: block; }
+.bh-thing .bloob-object--marble { display: block; width: var(--bh-thing, 150px); max-width: 100%; margin: 0 auto; }
+.bh-thing .marble-ball { width: 100%; height: auto; aspect-ratio: 1; }
+.bh-thing__name { display: block; max-width: calc(var(--bh-thing, 150px) + 40px); margin: 12px auto 0; font-size: 1.02rem; line-height: 1.35; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--bh-line, #d4698d) 55%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.bh-thing:hover .bh-thing__name { text-decoration-color: var(--bh-line, #d4698d); }
+.bh-thing:focus-visible { outline: 2px solid var(--bh-line, #d4698d); outline-offset: 6px; }
+.bh-thing__look > svg { display: block; width: 230px; max-width: 100%; height: auto; margin: 0 auto; }
+.bh-thing--slip .bh-thing__look { display: grid; place-items: center; width: min(190px, 60vw); min-height: 96px; padding: 16px 18px; border-radius: 4px; background: var(--bh-pouch, var(--card-bg, #fffdf6)); box-shadow: 0 0 0 var(--bh-edge-width, 1px) var(--bh-halo, rgba(236, 140, 172, 0.4)), 0 0 11px var(--bh-halo-soft, rgba(236, 140, 172, 0.2)); }
+.bh-thing--slip .bh-thing__name { margin: 0 auto; }
+.bh-env__sheet .bh-things { display: none; } /* the paper that sticks out of an envelope shows words only */
+
+/* ---------- a website as a small thing (site.js): a tag, a pebble or a stamp ---------- */
+.bh-site text { text-anchor: middle; fill: var(--bh-ink, #2a2418); font-family: var(--bh-serif, Georgia, serif); }
+.bh-site .body { fill: var(--bh-pouch, var(--card-bg, #fffdf6)); stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-mark-width, 0.8); stroke-linejoin: round; }
+.bh-site .site { fill: var(--bh-muted, #6f6347); font-family: var(--bh-sans, system-ui, sans-serif); }
+.bh-site :is(.string, .vein, .hair) { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-mark-width, 0.8); stroke-linecap: round; }
+.bh-site .vein { opacity: calc(0.45 * var(--bh-fibers, 1)); }
+.bh-site .hole { fill: var(--bh-paper, rgba(255, 252, 240, 0.39)); stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-mark-width, 0.8); }
+.bh-site .perf { stroke-width: 2.4; stroke-dasharray: 0 4.6; stroke-linecap: round; }
+.bh-site--stamp .first { fill: var(--bh-line, #d4698d); }
+.bh-site--pebble .site { fill: var(--bh-ink, #2a2418); }
+.bh-thing__look > svg.bh-site { width: calc(0.86 * var(--bh-thing, 150px)); }

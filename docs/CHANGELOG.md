@@ -6,6 +6,16 @@ Development session history and completed work.
 
 ## Session Log
 
+### January 1, 2027: the letter's dials for a look in plain lines
+By Claude for LSanten.
+
+- **Five new dials in the letter's stylesheet** (`--bh-edge-width`, `--bh-fold-width`, `--bh-mark-width`, `--bh-fibers`,
+  `--bh-behind`), so a host can draw it in black lines on white for an e-ink screen. What they do: the letter's `schema.md`.
+- **Nothing changes where they aren't set.** Thirteen faces (sealed, opened, torn, turned, the paper, the envelope being written
+  on) were compared before and after in Chromium, by day and by night, at two sizes: no pixel differs.
+- **Learned:** a transparent stroke on SVG text still changes how the browser draws the edges of the letters, so the fallback
+  there is `none`.
+
 ### Session 78 — December 25, 2026: a guide that works on everyone's computer (documents only)
 By Claude for LSanten.
 

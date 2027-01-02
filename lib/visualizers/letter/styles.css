@@ -10,6 +10,10 @@
    --bh-ink, --bh-muted, --bh-edge, --bh-glow, --bh-halo, --bh-halo-soft, --bh-sheet-edge,
    --bh-words, --bh-sheet-words, --bh-marks, --bh-folds, --bh-tear, --bh-env-grain,
    --bh-env-grain-a, --bh-sheet-grain-a, --bh-grain-ink, --bh-mono, --bh-sans, --bh-serif.
+   For a look in plain lines, such as black on white for an e-ink screen (2027-01-01):
+   --bh-edge-width (the outline), --bh-fold-width (folds, seams, the tear), --bh-mark-width (the
+   stamp's and postmark's lines), --bh-fibers (how strong the paper's fibres are, 0 to 1),
+   --bh-behind (what lies behind the words on the envelope, so no fold runs through them).
    The words on the envelope are laid out by counting characters, so --bh-mono must be monospaced. */
 
 /* ---------- the envelope ---------- */
@@ -24,7 +28,7 @@
   position: relative; z-index: 1; box-sizing: border-box; aspect-ratio: 320 / 200; border-radius: 3.75cqi;
   display: grid; grid-template-rows: 1fr auto; row-gap: 2.5cqi; padding: 9cqi 6cqi 5cqi 7cqi;
   background: var(--bh-paper, rgba(255, 252, 240, 0.39));
-  box-shadow: 0 0 0 1px var(--bh-edge, rgba(212, 105, 141, 0.14)), 0 0 11px 0 var(--bh-glow, rgba(236, 140, 172, 0.32));
+  box-shadow: 0 0 0 var(--bh-edge-width, 1px) var(--bh-edge, rgba(212, 105, 141, 0.14)), 0 0 11px 0 var(--bh-glow, rgba(236, 140, 172, 0.32));
   transition: box-shadow 0.3s;
 }
 /* The paper's grain (look A, 2026-11-15): vector noise, one tile per envelope width, so it is the
@@ -39,22 +43,22 @@
 /* The flap lines run from the corners, and the corners are round: clip them to the envelope's own
    outline, or their ends poke out past it (triage 4589062a). Same radius as .bh-env__body. */
 .bh-env__lines { inset: 0; width: 100%; height: 100%; clip-path: inset(0 round 3.75cqi); }
-.bh-env__lines .flap, .bh-env__drawing .flap { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: calc(0.56 * var(--bh-folds, 0.39)); }
-.bh-env__lines .fiber-soft, .bh-env__drawing .fiber-soft { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: 0.5; vector-effect: non-scaling-stroke; opacity: calc(0.32 * var(--bh-folds, 0.39)); }
+.bh-env__lines .flap, .bh-env__drawing .flap { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-fold-width, 1); vector-effect: non-scaling-stroke; opacity: calc(0.56 * var(--bh-folds, 0.39)); }
+.bh-env__lines .fiber-soft, .bh-env__drawing .fiber-soft { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: 0.5; vector-effect: non-scaling-stroke; opacity: calc(0.32 * var(--bh-folds, 0.39) * var(--bh-fibers, 1)); }
 /* the tear keeps its height however tall the envelope grows: its own strip along the top */
 .bh-env__rip { top: 0; left: 0; width: 100%; height: 12.5cqi; }
 /* softer beside look A's quiet outline (Leon, 2026-11-15: "the tear line should be a bit softer") */
-.bh-env__rip .tear { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: var(--bh-tear, 0.55); }
-.bh-env__rip .fiber { stroke: var(--bh-line, #d4698d); stroke-width: 0.6; vector-effect: non-scaling-stroke; opacity: calc(0.72 * var(--bh-tear, 0.55)); }
+.bh-env__rip .tear { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-fold-width, 1); vector-effect: non-scaling-stroke; opacity: var(--bh-tear, 0.55); }
+.bh-env__rip .fiber { stroke: var(--bh-line, #d4698d); stroke-width: 0.6; vector-effect: non-scaling-stroke; opacity: calc(0.72 * var(--bh-tear, 0.55) * var(--bh-fibers, 1)); }
 .bh-env__stamp { top: 8cqi; right: 5cqi; width: 19cqi; }
 .bh-env__stamp, .bh-env__postmark { opacity: var(--bh-marks, 0.72); }
 .bh-env__postmark { top: 26cqi; left: 66.8cqi; width: 36cqi; }
 .bh-stamp .perf { fill: var(--bh-paper, rgba(255, 252, 240, 0.56)); stroke: var(--bh-line, #d4698d); stroke-width: 1.7; stroke-dasharray: 0 3.3; stroke-linecap: round; }
-.bh-stamp .hair, .bh-stamp .pic { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: 0.8; stroke-linejoin: round; stroke-linecap: round; }
+.bh-stamp .hair, .bh-stamp .pic { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-mark-width, 0.8); stroke-linejoin: round; stroke-linecap: round; }
 .bh-stamp text { fill: var(--bh-line, #d4698d); text-anchor: middle; font-family: var(--bh-sans, system-ui, sans-serif); }
 .bh-stamp .words { font-weight: 650; letter-spacing: 0.2px; }
 .bh-stamp .sub { font-size: 5px; font-weight: 400; letter-spacing: 0.2px; }
-.bh-postmark circle, .bh-postmark .wave { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: 0.8; }
+.bh-postmark circle, .bh-postmark .wave { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-mark-width, 0.8); }
 .bh-postmark circle { opacity: 0.85; }
 .bh-postmark .wave { opacity: 0.5; }
 .bh-postmark .arc { fill: none; stroke: none; }
@@ -69,6 +73,10 @@
 .bh-env__said::before { content: ""; float: right; width: 29cqi; height: 33.5cqi; margin-left: 1.5cqi; }
 .bh-env__said > span { display: block; }
 .bh-env .k { color: var(--bh-muted, #6f6347); }
+/* What lies behind the words while they are being written (--bh-behind): behind each word only, never
+   its whole row, which reaches under the stamp. The fields are the host's, and so is their background:
+   a host that sets --bh-behind gives it to its fields too. */
+.bh-env__body .k { background-color: var(--bh-behind, transparent); box-shadow: 0 0 0 3px var(--bh-behind, transparent); }
 .bh-env .d { white-space: nowrap; }
 .bh-env__who { grid-row: 2; align-self: end; font-weight: 400; font-size: 3.6cqi; line-height: 1.35; color: var(--bh-ink, #2a2418); }
 .bh-env__who > span { display: inline-block; margin-right: 1.4em; }
@@ -79,7 +87,7 @@
 .bh-env__peek {
   position: absolute; z-index: 0; left: 9%; right: 9%; top: -5.6cqi; height: 30cqi; border-radius: 3px;
   background: var(--bh-sheet, rgba(255, 255, 255, 0.72));
-  box-shadow: 0 0 0 1px var(--bh-halo, rgba(236, 140, 172, 0.4)), 0 0 12px var(--bh-halo-soft, rgba(236, 140, 172, 0.2));
+  box-shadow: 0 0 0 var(--bh-edge-width, 1px) var(--bh-halo, rgba(236, 140, 172, 0.4)), 0 0 12px var(--bh-halo-soft, rgba(236, 140, 172, 0.2));
 }
 /* The paper when the host knows the inside (renderer.js, Inside). It is folded like a real letter:
    as long as the letter is, and never longer than the envelope it has to fit in, where only its
@@ -125,7 +133,7 @@
 .bh-env--back .bh-env__body { display: block; aspect-ratio: auto; padding: 0; }
 .bh-env__lines--back .flap-paper { fill: var(--bh-paper, rgba(255, 252, 240, 0.39)); opacity: 0.42; }
 .bh-env__lines--back .flap { opacity: calc(0.9 * var(--bh-folds, 0.39) + 0.12); }
-.bh-env__lines--back .seam { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: calc(0.56 * var(--bh-folds, 0.39)); }
+.bh-env__lines--back .seam { fill: none; stroke: var(--bh-line, #d4698d); stroke-width: var(--bh-fold-width, 1); vector-effect: non-scaling-stroke; opacity: calc(0.56 * var(--bh-folds, 0.39)); }
 .bh-env__rip--back { transform: scaleX(-1); }
 .bh-env .bh-env__seal { left: 50%; top: 56%; width: 11cqi; margin: -5.5cqi 0 0 -5.5cqi; opacity: var(--bh-marks, 0.72); }
 .bh-env__seal .disc { fill: var(--bh-paper, rgba(255, 252, 240, 0.39)); stroke: var(--bh-line, #d4698d); stroke-width: 0.9; }
@@ -160,7 +168,7 @@
   position: relative; border-radius: 4px; color: color-mix(in srgb, var(--bh-ink, #2a2418) var(--bh-sheet-words, 84%), transparent);
   padding: 40px clamp(22px, 6vw, 52px) 44px;
   background: var(--bh-sheet, rgba(255, 255, 255, 0.55));
-  box-shadow: 0 0 0 1px var(--bh-sheet-edge, rgba(212, 105, 141, 0.08)), 0 0 11px var(--bh-glow, rgba(236, 140, 172, 0.32));
+  box-shadow: 0 0 0 var(--bh-edge-width, 1px) var(--bh-sheet-edge, rgba(212, 105, 141, 0.08)), 0 0 11px var(--bh-glow, rgba(236, 140, 172, 0.32));
   font-family: var(--bh-serif, Georgia, serif); line-height: 1.65;
   transform-origin: 50% 0;
   /* a host may hold the sheet back (--bh-paper-wait) and start it unseen (--bh-paper-from) while
@@ -259,7 +267,8 @@
 .bh-env__drawing .grain { opacity: var(--bh-env-grain-a, 0.11); }
 .bh-env__drawing .grain-ink { flood-color: var(--bh-grain-ink, rgb(51, 38, 15)); }
 .bh-env__drawing .marks { opacity: var(--bh-marks, 0.72); }
-.bh-env__drawing .words-said, .bh-env__drawing .words-who { font-family: var(--bh-mono, ui-monospace, Menlo, monospace); fill: var(--bh-ink, #2a2418); opacity: var(--bh-words, 0.73); }
+.bh-env__drawing .words-said, .bh-env__drawing .words-who { font-family: var(--bh-mono, ui-monospace, Menlo, monospace); fill: var(--bh-ink, #2a2418); opacity: var(--bh-words, 0.73); paint-order: stroke; stroke: var(--bh-behind, none); stroke-width: 5px; stroke-linejoin: round; }
+/* none, not transparent: a stroke nobody sees still makes the browser draw the letters' edges another way. */
 .bh-env__drawing .words-said { font-size: 11.04px; font-weight: 300; }
 .bh-env__drawing .words-who { font-size: 11.52px; font-weight: 400; }
 .bh-env__drawing .k { fill: var(--bh-muted, #6f6347); }

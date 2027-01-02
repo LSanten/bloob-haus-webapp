@@ -133,6 +133,20 @@ sticks out of the torn envelope (inside the envelope the paper stays blank), fol
 
 The look is `styles.css`, with its own `--bh-*` tokens and a fallback for each.
 
+A host that wants plain lines, for example black on white for an e-ink screen, also has these. Left
+unset, the letter looks as it always did:
+
+| token | what it is | left unset | in plain lines |
+|---|---|---|---|
+| `--bh-edge-width` | the outline of the envelope and the paper | `1px` | `2px` |
+| `--bh-fold-width` | folds, seams and the tear | `1` | `2` |
+| `--bh-mark-width` | the lines of the stamp and the postmark | `0.8` | `1.3` |
+| `--bh-fibers` | how strong the paper's fibres are, 0 to 1 | `1` | `0` |
+| `--bh-behind` | what lies behind the words on the envelope, so no fold runs through them | nothing | `#fff` |
+
+`--bh-behind` is a line around the drawn words, and a background behind the words of an envelope that
+is being written on. The fields there are the host's own, so the host gives them the same background.
+
 ## Example
 
 ```markdown
